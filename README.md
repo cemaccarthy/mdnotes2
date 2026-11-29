@@ -97,5 +97,26 @@ See the **Markdown field guide** note, which you can add from Settings → GitHu
 - Brackets, quotes and Markdown markers close themselves, and ` ``` ` creates a code block for you.
 - **Export as standard .md** (⋯ menu) removes the syntax only mdnotes understands, so the file reads cleanly in other apps.
 
+## Moving between notes
+- Each note keeps its own **Write / Read** view. Switching one note to Read doesn't change any other note.
+- For **20 minutes** after you leave a note, it remembers exactly where you were: the scroll position and, in Write, the cursor. This survives the app being closed. After 20 minutes the note opens from the top again, still in its own view.
+- Tap the **open note** in the sidebar again to close it and return to the "no note open" page.
+
+## Sounds
+Interface sounds (Settings → Editor → Sound) are modelled on real ones rather than electronic beeps:
+
+| Action | Sound |
+|---|---|
+| Buttons | A fingertip tap on a wooden desk |
+| Switches and toggles | A small switch pressed and released |
+| Ticks and confirmations | A light ceramic tick |
+| Opening a note | A page turning |
+| Creating something | Two soft marimba notes |
+| Deleting | Paper crumpled and dropped in a bin |
+| Errors | Two muted knocks on wood |
+| Typewriter keys (optional) | The click and thump of a mechanical key |
+
+They play in a small, soft room so they sound natural and never harsh.
+
 ## Shortcuts
 `⌘K` search · `⌘E` write ⇄ read · `⌘⇧F` full screen · `⌘S` save to GitHub · `⌘B` bold · `⌘I` italic · `⌘U` underline · `⌘⇧X` strikethrough · `⌘⇧P` PDF
