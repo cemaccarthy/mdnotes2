@@ -1,1 +1,101 @@
-# mdnotes2
+# mdnotes
+
+A Markdown notes app for iPad, styled like a terminal. It's a single `index.html` file that you can add to your home screen.
+
+Since **v2.8**, your notes live in **a GitHub repository you own**. Every folder in the repository is a folder in the app, and every `.md` file is a note. The app keeps a working copy so it opens quickly and works offline. Changes are committed back to GitHub automatically.
+
+---
+
+## Setting up
+
+### 1. Create a repository for your notes
+On github.com, create a new **private** repository, for example `my-notes`. It can be empty, or it can already contain Markdown files and folders.
+
+> Use a separate private repository for your notes. The repository that hosts the app on GitHub Pages is public.
+
+### 2. Create an access key
+1. Go to **Settings → Developer settings → Personal access tokens → Fine-grained tokens**, then select **Generate new token**.
+2. Under **Repository access**, choose **Only select repositories** and pick your notes repository.
+3. Under **Permissions → Repository permissions**, set **Contents** to **Read and write**. Nothing else is needed.
+4. Generate the key and copy it. It starts with `github_pat_`.
+
+### 3. Link it in the app
+1. Open mdnotes and tap **link github repository**. This opens **Settings → GitHub**.
+2. Paste the **access key**, then enter the **repository** as `owner/name`. Suggestions appear once the key is pasted.
+3. Optional: **Branch** sets which branch to use. Leave it empty for the default branch.
+4. Optional: **Folder in repository** sets which folder acts as the master folder. Leave it empty to use the whole repository.
+5. Tap **Link repository**.
+
+If the repository is empty, the app offers to add the **guide notes**. You can also add them later from Settings → GitHub.
+
+### Starting the app
+- **A fresh launch**, after the app has been fully closed, shows a single **link github repository** button. Tap it to reconnect. Your repository and key are remembered, so you don't need to enter them again.
+- **Switching back** to the app while it's still running goes straight to your notes.
+
+---
+
+## How notes map to the repository
+
+| In the app | In the repository |
+|---|---|
+| A folder or subfolder | A folder. An empty one gets a hidden `.gitkeep` file, because Git can't store empty folders. |
+| A note | A `.md` file. New notes ask for a file name first. |
+| Rename a note (⋯ → *Rename file…*) | The file is renamed. |
+| Move a note | The file moves to the other folder. |
+| Delete a note or folder | The file is removed. It can still be recovered from the repository's history. |
+| An image you add | A file in `assets/`, linked as `![alt](/assets/…)`, so it also shows on github.com. |
+| Pins, manual order, created/edited dates | `.mdnotes.json` at the top of the master folder. |
+
+Other files in the repository, such as PDFs or a `README.txt`, are left untouched and aren't shown. Folders whose names start with `.`, and the `assets/` folder, are hidden from the sidebar.
+
+---
+
+## Saving and syncing
+
+- **Automatic (default):** changes are committed a few seconds after you stop typing, or when you leave the app. Several changes made close together become a single commit.
+  - **Settings → GitHub → After a pause of** sets the delay, from 2 to 30 seconds.
+- **Manual:** turn off **Save to GitHub automatically**. Changes then wait until you press **⌘S** or tap **Save to GitHub now**. The status bar shows how many are unsaved.
+- **Pulling changes:** edits made elsewhere (github.com, a computer or another device) are picked up when the app opens, when you return to it, every two minutes while it's open, and whenever you save.
+- **Offline:** keep writing. The status bar shows `offline · N waiting`, and the changes upload once you're back online.
+- **Conflicts:** if the same note was changed in the app and elsewhere before syncing, both versions are kept. The repository's version keeps the original name, and yours is saved alongside it as `Name (conflict).md`.
+
+The status bar at the bottom always shows the state: `saved to GitHub 14:32`, `waiting to save…`, `saving to GitHub…`, `N unsaved · ⌘S`, `offline · N waiting` or `GitHub error`. Hover over or tap the status to see the error message.
+
+---
+
+## Notes from earlier versions
+
+Before v2.8, notes were stored inside the app on the device. These are no longer shown. If any are still on the device, **Settings → GitHub → Notes from earlier versions** offers three options:
+
+- **Upload them to the repository:** each note is saved as a file, its folders are recreated, and its images go into `assets/`.
+- **Download a backup (.json):** saves a copy of them as a file.
+- **Delete them from this device:** removes them permanently.
+
+After an upload or a delete, the old copies are removed from the device.
+
+---
+
+## Privacy and security
+- The access key is stored only on your device, in the app's local storage. It can only reach the one repository you chose, and you can revoke it on GitHub at any time.
+- The app talks directly to `api.github.com`. There's no server in between.
+- **Unlink** (Settings → GitHub) forgets the key and removes the working copy from the device. Your notes stay safe in the repository.
+
+## Limits
+- GitHub allows about 5,000 requests an hour for a personal key. Normal writing uses a tiny fraction of that.
+- Very large repositories (tens of thousands of files) may not load completely.
+- Syncing needs an internet connection. Reading and writing don't.
+
+---
+
+## Writing
+
+See the **Markdown field guide** note, which you can add from Settings → GitHub. Highlights:
+
+- `**bold**`, `*italic*`, `~underline~`, `~~strikethrough~~`, `` `code` ``
+- `==highlight==` in yellow, or `==<red>…==`, `<orange>`, `<green>`, `<blue>`, `<purple>`. The colours follow the current theme.
+- ` ```nomnoml ` blocks are drawn as diagrams in Read view and in PDFs.
+- Brackets, quotes and Markdown markers close themselves, and ` ``` ` creates a code block for you.
+- **Export as standard .md** (⋯ menu) removes the syntax only mdnotes understands, so the file reads cleanly in other apps.
+
+## Shortcuts
+`⌘K` search · `⌘E` write ⇄ read · `⌘⇧F` full screen · `⌘S` save to GitHub · `⌘B` bold · `⌘I` italic · `⌘U` underline · `⌘⇧X` strikethrough · `⌘⇧P` PDF
