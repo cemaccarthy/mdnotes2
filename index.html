@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v2.8
+  mdnotes — a markdown notes console for iPad  ·  v2.9
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -814,7 +814,7 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v2.8</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v2.9</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1038,7 +1038,7 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v2.8 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v2.9 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -3048,7 +3048,9 @@ function seedData(){
     "## Ways to look at a note",
     "- **Write** — raw markdown with live syntax highlighting",
     "- **Read** — a clean document with ==no markdown symbols== in sight",
-    "- **Full screen** — just the text, in Write *or* Read (`⌘⇧F` or the ⤢ button, `Esc` to leave)","",
+    "- **Full screen** — just the text, in Write *or* Read (`⌘⇧F` or the ⤢ button, `Esc` to leave)",
+    "- Each note **remembers** whether you last had it in Write or Read, and for 20 minutes it also remembers **exactly where you were** — hop to another note and back without losing your place",
+    "- Tap the **open note** in the sidebar again to close it","",
     "## Try it now",
     "- [x] Open mdnotes",
     "- [ ] Switch to **Read** and tick this box *from the preview*",
@@ -3681,10 +3683,10 @@ async function ghConnect(){
     if(GH.error&&!GH.head){GH.linked=false;showGate(GH.error);return false;}
   }
   ui.folderId=folders.some(f=>f.id===prefs.lastFolder)?prefs.lastFolder:null;
+  VIEWS=loadViews();
   $("gate").hidden=true;
   const start=byId(activeId)||scopeNotes()[0]||notes[0]||null;
   openNote(start?start.id:null,{silent:true});
-  setMode(prefs.mode==="read"?"read":"write",true);
   syncChips();renderList(true);updateStats();ghStatus();syncGhSettings();
   if(st)ghSync("link");
   else if(!notes.length)toast("This repository has no notes yet",{icon:IC.info,action:"Add guide notes",dur:8000,onAction:addGuideNotes});
@@ -3820,46 +3822,120 @@ function addGuideNotes(){
   toast("Guide notes added",{kind:"ok",icon:IC.check,dur:2200});
 }
 
-/* ============================== AUDIO ============================== */
-let AC=null,master=null,noiseBuf=null,lastType=0;
+/* ============================== AUDIO ==============================
+   Every sound is modelled on a real one rather than a synth beep: resonant bodies (wood,
+   marimba bars, ceramic) are built from their own inharmonic partials, paper and keys from
+   shaped noise, and everything plays in a small, soft room so it sits naturally. */
+let AC=null,master=null,room=null,noiseBuf=null,lastType=0;
 function ensureAudio(){
   if(AC)return;
   const Ctx=window.AudioContext||window.webkitAudioContext;
   if(!Ctx)return;
   try{
-    AC=new Ctx();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);
-    const len=AC.sampleRate*.03;noiseBuf=AC.createBuffer(1,len,AC.sampleRate);
-    const d=noiseBuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+    AC=new Ctx();
+    const comp=AC.createDynamicsCompressor();
+    comp.threshold.value=-20;comp.knee.value=18;comp.ratio.value=3;comp.attack.value=.003;comp.release.value=.2;
+    comp.connect(AC.destination);
+    master=AC.createGain();master.gain.value=.8;master.connect(comp);
+    /* a small, damped room: decaying stereo noise that gets darker as it fades */
+    const sr=AC.sampleRate,len=Math.floor(sr*.6),ir=AC.createBuffer(2,len,sr);
+    for(let ch=0;ch<2;ch++){
+      const d=ir.getChannelData(ch);let lp=0;
+      for(let i=0;i<len;i++){const k=i/len,cut=.9-.82*k;lp+=(Math.random()*2-1-lp)*cut;d[i]=lp*Math.pow(1-k,3.4)*(i<sr*.004?i/(sr*.004):1);}
+    }
+    room=AC.createConvolver();room.buffer=ir;
+    const wet=AC.createGain();wet.gain.value=.22;room.connect(wet);wet.connect(comp);
+    noiseBuf=AC.createBuffer(1,sr,sr);
+    const n=noiseBuf.getChannelData(0);for(let i=0;i<sr;i++)n[i]=Math.random()*2-1;
   }catch(e){}
 }
-function tone(f,dur,type,g,slide){
-  if(!AC)return;
-  const o=AC.createOscillator(),gn=AC.createGain(),t=AC.currentTime;
-  o.type=type;o.frequency.setValueAtTime(f,t);
-  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
-  gn.gain.setValueAtTime(g,t);gn.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  o.connect(gn);gn.connect(master);o.start(t);o.stop(t+dur+.02);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+let BOOST=1;   /* per-sound level, so quiet sounds and full ones sit at an even loudness */
+const SFX_LEVEL={tap:3,toggle:3,tick:3.5,open:4,create:.8,delete:.75,error:.6,type:5};
+function route(node,pan,send){
+  if(BOOST!==1){const b=AC.createGain();b.gain.value=BOOST;node.connect(b);node=b;}
+  let last=node;
+  if(pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan;node.connect(p);last=p;}
+  last.connect(master);
+  if(room&&send){const g=AC.createGain();g.gain.value=send;last.connect(g);g.connect(room);}
+}
+/* a struck resonant body: partials = [ratio, amplitude, relative decay] */
+function body(f,partials,{gain=.1,decay=.3,when=0,attack=.0015,pan=0,send=.35}={}){
+  const t=AC.currentTime+when,out=AC.createGain();out.gain.value=gain;
+  for(const[r,a,d]of partials){
+    const fr=f*r;if(fr>AC.sampleRate/2.2)continue;
+    const o=AC.createOscillator(),g=AC.createGain(),end=t+decay*d;
+    o.frequency.value=fr;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+attack);g.gain.exponentialRampToValueAtTime(.0001,end);
+    o.connect(g);g.connect(out);o.start(t);o.stop(end+.03);
+  }
+  route(out,pan,send);
+}
+/* shaped noise: paper, felt, the click of a key */
+function hiss({when=0,dur=.05,type="bandpass",freq=2000,to=0,q=1,gain=.05,attack=.002,pan=0,send=.25}={}){
+  const t=AC.currentTime+when,src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+  src.buffer=noiseBuf;
+  f.type=type;f.Q.value=q;f.frequency.setValueAtTime(freq,t);if(to)f.frequency.exponentialRampToValueAtTime(to,t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  src.connect(f);f.connect(g);route(g,pan,send);
+  src.start(t,Math.random()*.7,dur+.05);
+}
+const WOOD=[[1,1,1],[2.76,.32,.45],[5.4,.1,.25]];
+const MARIMBA=[[1,1,1],[3.93,.22,.32],[9.2,.05,.12]];
+const CERAMIC=[[1,1,1],[2.32,.42,.6],[4.25,.2,.42],[6.63,.08,.26]];
+const KNOCK=[[1,1,1],[2.6,.3,.5],[4.1,.1,.3]];
+function paper(when,span,grains,{lo=2200,hi=5200,gain=.035,pan=0}={}){
+  for(let i=0;i<grains;i++){
+    const k=i/grains,env=Math.sin(Math.PI*Math.min(1,k*1.15));
+    hiss({when:when+k*span+rnd(0,span/grains),dur:rnd(.012,.03),type:"bandpass",freq:rnd(lo,hi),q:rnd(.5,1.2),gain:gain*(.35+.65*env)*rnd(.6,1),pan:pan+rnd(-.15,.15),send:.3});
+  }
 }
 function sfx(kind){
   if(!prefs.sound||!AC)return;
   if(AC.state==="suspended")AC.resume();
+  BOOST=SFX_LEVEL[kind]||1;
+  try{playSfx(kind);}finally{BOOST=1;}
+}
+function playSfx(kind){
   switch(kind){
-    case"tap":tone(700,.05,"square",.045);break;
-    case"open":tone(520,.06,"sine",.05);setTimeout(()=>tone(780,.07,"sine",.05),45);break;
-    case"create":tone(523,.08,"triangle",.06);setTimeout(()=>tone(784,.1,"triangle",.06),70);break;
-    case"delete":tone(300,.16,"sawtooth",.05,140);break;
-    case"toggle":tone(900,.04,"square",.04);break;
-    case"tick":tone(1200,.03,"sine",.05);break;
-    case"error":tone(180,.14,"square",.06);break;
+    case"tap":      /* fingertip on a wooden desk */
+      body(rnd(1550,1700),WOOD,{gain:.05,decay:.07,send:.25});
+      hiss({dur:.012,freq:3400,q:.8,gain:.025});break;
+    case"toggle":   /* a small switch: press… release */
+      hiss({dur:.014,freq:4300,q:2.5,gain:.05});body(2350,WOOD,{gain:.025,decay:.03,send:.2});
+      hiss({when:.05,dur:.012,freq:3700,q:2.5,gain:.028});body(2050,WOOD,{when:.05,gain:.015,decay:.025,send:.2});break;
+    case"tick":     /* a light ceramic tick */
+      body(2093,CERAMIC,{gain:.03,decay:.32,send:.45});
+      hiss({dur:.008,freq:5200,q:1,gain:.018});break;
+    case"open":     /* turning a page */
+      paper(0,.17,16,{gain:.034,pan:.12});
+      hiss({when:.15,dur:.09,type:"lowpass",freq:900,to:380,q:.7,gain:.03,send:.35});break;
+    case"create":   /* two soft marimba notes */
+      body(784,MARIMBA,{gain:.055,decay:.55,send:.5,attack:.003});
+      body(1174.7,MARIMBA,{when:.095,gain:.05,decay:.6,send:.55,attack:.003});
+      hiss({dur:.01,freq:2500,q:.7,gain:.012});break;
+    case"delete":   /* crumpling paper, dropped in a bin */
+      for(let i=0;i<20;i++)hiss({when:rnd(0,.22),dur:rnd(.006,.022),freq:rnd(900,6000),q:rnd(1,4),gain:rnd(.015,.05),pan:rnd(-.25,.25),send:.25});
+      hiss({dur:.24,type:"highpass",freq:2500,q:.4,gain:.012});
+      body(135,KNOCK,{when:.26,gain:.06,decay:.14,send:.4});
+      hiss({when:.26,dur:.05,type:"lowpass",freq:700,q:.6,gain:.02});break;
+    case"error":    /* two muted knocks on wood */
+      body(205,KNOCK,{gain:.09,decay:.13,send:.35});hiss({dur:.025,type:"lowpass",freq:1100,q:.6,gain:.03});
+      body(196,KNOCK,{when:.13,gain:.075,decay:.12,send:.35});hiss({when:.13,dur:.025,type:"lowpass",freq:1000,q:.6,gain:.025});break;
   }
 }
-function typeSfx(){
+function typeSfx(){  /* a mechanical key: the click of the stem, then the thump of the keycap */
   if(!prefs.sound||!prefs.type||!AC||!noiseBuf)return;
   const t=performance.now();if(t-lastType<28)return;lastType=t;
   if(AC.state==="suspended")AC.resume();
-  const src=AC.createBufferSource(),bp=AC.createBiquadFilter(),gn=AC.createGain();
-  src.buffer=noiseBuf;bp.type="bandpass";bp.frequency.value=2200+Math.random()*900;bp.Q.value=1.2;
-  gn.gain.value=.05;src.connect(bp);bp.connect(gn);gn.connect(master);src.start();
+  const pan=rnd(-.2,.2);
+  BOOST=SFX_LEVEL.type;
+  try{keyClick(pan);}finally{BOOST=1;}
+}
+function keyClick(pan){
+  hiss({dur:rnd(.012,.02),freq:rnd(1900,2900),q:rnd(1.2,2.2),gain:rnd(.03,.045),pan,send:.18});
+  body(rnd(360,470),[[1,1,1],[2.3,.4,.5],[3.9,.12,.3]],{gain:rnd(.025,.035),decay:.05,pan,send:.15});
+  hiss({when:.012,dur:.03,type:"lowpass",freq:rnd(500,700),q:.7,gain:.018,pan,send:.1});
 }
 
 /* ============================== MARKDOWN: EDITOR HIGHLIGHT ============================== */
@@ -5055,7 +5131,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v2.8 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v2.9 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;
@@ -5165,12 +5241,59 @@ function moveThumb(){
   segThumb.style.left=btn.offsetLeft+"px";
   segThumb.style.width=btn.offsetWidth+"px";
 }
-function setMode(m,silent){
-  if(m!=="read")m="write";
+/* ---- per-note memory: each note keeps its own Write/Read view for good, and its place
+   (scroll position and cursor) for 20 minutes after you leave it ---- */
+const VIEW_KEY="mdnotes.views",VIEW_TTL=20*60*1000;
+const loadViews=()=>{try{return JSON.parse(localStorage.getItem(VIEW_KEY)||"{}")||{};}catch(e){return{};}};
+let VIEWS=loadViews(),viewT=null,shownId=null;
+const viewKey=n=>(GH.linked?ghRepoKey():"local")+"|"+(n.file?notePath(n):n.id);
+function viewOf(n){const k=viewKey(n);return VIEWS[k]||(VIEWS[k]={});}
+function saveViewsSoon(){
+  clearTimeout(viewT);
+  viewT=setTimeout(()=>{
+    const keys=Object.keys(VIEWS);
+    if(keys.length>500)keys.sort((a,b)=>(VIEWS[a].t||0)-(VIEWS[b].t||0)).slice(0,keys.length-500).forEach(k=>delete VIEWS[k]);
+    try{localStorage.setItem(VIEW_KEY,JSON.stringify(VIEWS));}catch(e){}
+  },300);
+}
+function capturePos(n){
+  if(!n)return;
+  const v=viewOf(n);
+  v.mode=ui.mode;v.t=Date.now();
+  if(ui.mode==="write"){v.w=ta.scrollTop;v.s=ta.selectionStart;v.e=ta.selectionEnd;}
+  else v.r=previewPane.scrollTop;
+  saveViewsSoon();
+}
+function restorePos(n){
+  const v=VIEWS[viewKey(n)],fresh=!!(v&&v.t&&Date.now()-v.t<VIEW_TTL);
+  if(ui.mode==="write"){
+    const len=ta.value.length;
+    if(fresh&&v.w!=null){try{ta.setSelectionRange(Math.min(v.s||0,len),Math.min(v.e||0,len));}catch(_){}ta.scrollTop=v.w;}
+    else{ta.setSelectionRange(0,0);ta.scrollTop=0;}
+    syncScroll();scheduleCaret();
+  }else{
+    const target=fresh&&v.r!=null?v.r:0;
+    previewPane.scrollTop=target;
+    /* images and diagrams can still be loading: hold the place until they settle, unless you scroll */
+    let last=previewPane.scrollTop;
+    [120,400,900].forEach(ms=>setTimeout(()=>{
+      if(activeId!==n.id||ui.mode!=="read"||Math.abs(previewPane.scrollTop-last)>2)return;
+      previewPane.scrollTop=target;last=previewPane.scrollTop;
+    },ms));
+  }
+}
+function applyMode(m){
   ui.mode=m;prefs.mode=m;app.dataset.mode=m;
   segBtns.forEach(b=>b.classList.toggle("active",b.dataset.mode===m));
   moveThumb();
+}
+function setMode(m,silent){
+  if(m!=="read")m="write";
+  const n=shownId===activeId?activeNote():null,prev=ui.mode;
+  if(n&&prev!==m)capturePos(n);
+  applyMode(m);
   if(m!=="write")renderPreview();
+  if(n){viewOf(n).mode=m;saveViewsSoon();if(prev!==m)restorePos(n);}
   if(m!=="read")requestAnimationFrame(syncScroll);
   markDirty();
   if(!silent)sfx("toggle");
@@ -5179,15 +5302,21 @@ function setMode(m,silent){
 /* ============================== NOTE ACTIONS ============================== */
 function openNote(id,{silent=false,focus=false}={}){
   flushSave();
+  const old=activeNote();
+  if(old&&shownId===old.id)capturePos(old);   /* only a note that is actually on screen has a place to remember */
   const n=byId(id);
+  shownId=n?n.id:null;
   activeId=n?n.id:null;
   app.classList.toggle("no-note",!n);
   if(n){
     ta.value=n.content;
     buildHighlight();
-    ta.setSelectionRange(0,0);ta.scrollTop=0;syncScroll();
+    const v=VIEWS[viewKey(n)];
+    applyMode(v&&v.mode==="read"?"read":"write");
+    ta.setSelectionRange(0,0);ta.scrollTop=0;previewPane.scrollTop=0;
+    if(ui.mode==="read")renderPreview();
+    restorePos(n);
     updateCounts();
-    if(ui.mode!=="write")renderPreview();
     if(focus)ta.focus();
     if(!silent)sfx("open");
   }else{preview.innerHTML="";updateCounts();}
@@ -6007,7 +6136,9 @@ function wire(){
       $("selCount").textContent=ui.selection.size+" selected";
       sfx("tick");return;
     }
-    ensureAudio();openNote(id);
+    ensureAudio();
+    if(id===activeId){openNote(null,{silent:true});sfx("tap");return;}   /* tap the open note again to close it */
+    openNote(id);
   });
   noteList.addEventListener("keydown",e=>{
     if((e.key==="Enter"||e.key===" ")&&e.target.matches(".note-item,.folder-row")){e.preventDefault();e.target.click();}
@@ -6204,7 +6335,7 @@ bindPdfUI();
   if(window.ResizeObserver)new ResizeObserver(()=>scheduleWrapCheck()).observe(ta);
   if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",()=>scheduleWrapCheck());
   document.addEventListener("visibilitychange",()=>{
-    if(document.hidden){flushSave();ghCacheNow();if(GH.linked&&ghCfg.auto&&ghPending())ghSync("auto");}
+    if(document.hidden){flushSave();ghCacheNow();if(activeNote()&&shownId===activeId){capturePos(activeNote());clearTimeout(viewT);try{localStorage.setItem(VIEW_KEY,JSON.stringify(VIEWS));}catch(e){}}if(GH.linked&&ghCfg.auto&&ghPending())ghSync("auto");}
     else{settle();if(GH.linked)ghSync("visible");}
   });
   window.addEventListener("online",()=>{if(GH.linked)ghSync("online");});
