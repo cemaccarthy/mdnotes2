@@ -28,8 +28,18 @@ On github.com, create a new **private** repository, for example `my-notes`. It c
 
 If the repository is empty, the app offers to add the **guide notes**. You can also add them later from Settings → GitHub.
 
+### More than one repository
+- Up to **three** repositories can be linked at once, for example *work*, *personal* and *school*.
+- When you add one (the launch screen's **add another repository**, or Settings → GitHub), give it a **name**. It starts as the repository's name. Change it then, or later with **Rename** in Settings → GitHub. You can also reach Rename from **rename or remove repositories** on the launch screen.
+- Leave the access key empty when adding another, and the saved key is used. One fine-grained key can cover several repositories.
+- **Switching** (Settings → GitHub → **Open**) saves the repository you're leaving first. Each repository keeps its own offline copy and remembered places. The open repository's name is shown at the start of the folder path in the sidebar.
+- **Remove** forgets a repository on this device. Its notes stay on GitHub.
+
 ### Starting the app
-- **A fresh launch**, after the app has been fully closed, shows a single **link github repository** button. Tap it to reconnect. Your repository and key are remembered, so you don't need to enter them again.
+- **No repository yet:** a single **link github repository** button.
+- **One repository:** **connect to *name***, and below it, in a quieter style, **add another repository**.
+- **Two or three:** "Which repository?", with a **connect to *name*** button for each. **Add another repository** appears while there are fewer than three.
+- **A fresh launch**, after the app has been fully closed, shows the launch screen above. Your repositories and key are remembered.
 - **Switching back** to the app while it's still running goes straight to your notes.
 
 ---
@@ -78,7 +88,7 @@ After an upload or a delete, the old copies are removed from the device.
 ## Privacy and security
 - The access key is stored only on your device, in the app's local storage. It can only reach the one repository you chose, and you can revoke it on GitHub at any time.
 - The app talks directly to `api.github.com`. There's no server in between.
-- **Unlink** (Settings → GitHub) forgets the key and removes the working copy from the device. Your notes stay safe in the repository.
+- **Removing** a repository (Settings → GitHub → **Remove**) forgets it and removes its working copy from the device. Your notes stay safe in the repository.
 
 ## Limits
 - GitHub allows about 5,000 requests an hour for a personal key. Normal writing uses a tiny fraction of that.
@@ -96,6 +106,10 @@ See the **Markdown field guide** note, which you can add from Settings → GitHu
 - ` ```nomnoml ` blocks are drawn as diagrams in Read view and in PDFs.
 - Brackets, quotes and Markdown markers close themselves, and ` ``` ` creates a code block for you.
 - **Export as standard .md** (⋯ menu) removes the syntax only mdnotes understands, so the file reads cleanly in other apps.
+
+## The app at a glance
+- **ⓘ** in the top bar opens a short guide to everything specific to mdnotes: its own syntax, typing helpers and shortcuts.
+- The bar above the editor has two buttons: **Photo** (insert an image from the device) and **Link** (insert `[text](url)`, wrapping the selected text if there is any). Other formatting is typed directly, or done with the shortcuts below.
 
 ## Moving between notes
 - Each note keeps its own **Write / Read** view. Switching one note to Read doesn't change any other note.
