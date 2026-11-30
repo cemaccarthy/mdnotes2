@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v3.0
+  mdnotes — a markdown notes console for iPad  ·  v3.1
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -527,9 +527,13 @@ div.wprobe{height:auto;}
 .ln{counter-increment:ln;position:relative;padding-left:calc(var(--gw) + 22px);min-height:var(--lh);}
 .ln::before{content:counter(ln);position:absolute;left:8px;top:0;width:var(--gw);text-align:right;color:var(--gutter-fg);font-size:calc(var(--fs) - 2.5px);line-height:var(--lh);}
 .ln.cur{background:var(--curline);}
+/* every line of a fenced code block, fence to fence, sits on the theme's code colour */
+.ln{--cbx:calc(var(--gw) + 16px);}
+.ln.cb{background:linear-gradient(var(--code-bg),var(--code-bg)) no-repeat var(--cbx) 0/100% 100%;}
+.ln.cb.cur{background:linear-gradient(var(--curline),var(--curline)),linear-gradient(var(--code-bg),var(--code-bg));background-repeat:no-repeat;background-size:100% 100%;background-position:0 0,var(--cbx) 0;}
 .ln.cur::before{color:var(--accent);}
 #editorPane.no-ln #gutterBg{display:none;}
-#editorPane.no-ln .ln{padding-left:18px;}
+#editorPane.no-ln .ln{padding-left:18px;--cbx:12px;}
 #editorPane.no-ln .ln::before{display:none;}
 #editorPane.no-ln #ta{padding-left:18px;}
 .tk-p{color:var(--syn-punc);}
@@ -623,6 +627,7 @@ html[data-group="crt"] .nm{color:inherit;font-weight:inherit;font-style:inherit;
 .md .cb.nn .nn-view{padding:14px;overflow-x:auto;text-align:center;}
 .md .cb.nn .nn-view svg{display:block;margin:0 auto;}
 .md .cb.nn .nn-view:empty{display:none;}
+.md .cb.d2 .d2-wait{padding:18px;font-size:11.5px;color:var(--muted);text-align:center;}
 .md .cb.nn .nn-msg{padding:8px 14px;font-size:11.5px;color:var(--red);border-bottom:1px solid var(--border);text-align:left;white-space:pre-wrap;}
 .md .cb.nn .nn-load{padding:14px;font-size:11.5px;color:var(--muted);}
 .md blockquote{margin:.9em 0;border-left:3px solid var(--muted);background:var(--raised);padding:.45em 1em;border-radius:0 8px 8px 0;color:var(--text);}
@@ -800,7 +805,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
 #app.focus #workspace{justify-content:center;}
 #app.focus #editorPane{flex:1 1 auto;width:100%;max-width:880px;}
 #app.focus #gutterBg{display:none;}
-#app.focus .ln{padding-left:28px;}
+#app.focus .ln{padding-left:28px;--cbx:22px;}
 #app.focus .ln::before{display:none;}
 #app.focus #lines{padding:56px calc(28px + var(--wfix)) 45vh 0;}
 #app.focus #ta{padding:56px 28px 45vh 28px;}
@@ -839,7 +844,7 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v3.0</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v3.1</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -962,7 +967,8 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
     <dd><code>==text==</code> <mark>highlight</mark></dd>
     <dd><code>==&lt;red&gt;text==</code> <mark class="hl-red">red</mark> · also <mark class="hl-orange">orange</mark> <mark class="hl-green">green</mark> <mark class="hl-blue">blue</mark> <mark class="hl-purple">purple</mark></dd>
     <dd><code>~text~</code> <u>underline</u> · <code>~~text~~</code> <s>strikethrough</s></dd>
-    <dd><code>```nomnoml</code> block → diagram in Read and PDF</dd>
+    <dd><code>```nomnoml</code> or <code>```d2</code> block → diagram in Read and PDF</dd>
+    <dd>Code blocks are tinted in Write mode, fence to fence.</dd>
     <dd>⋯ → <i>Export as standard .md</i> strips mdnotes-only syntax.</dd>
     <dt>Typing</dt>
     <dd><code>( [ { &lt; " ' * _ ~ `</code> close themselves; type the closer to step over.</dd>
@@ -1026,7 +1032,7 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
     <div id="pdfPrev" class="pdf-prev"></div>
     <div class="pop-title">CONTENT</div>
     <div class="set-row"><span class="slab">Code blocks</span><span class="selwrap"><select id="pdfCode" class="libsel"><option value="shaded">Shaded</option><option value="bar">Shaded + bar</option><option value="plain">Plain</option></select></span></div>
-    <div class="set-row"><span class="slab">Render nomnoml diagrams</span><label class="switch"><input type="checkbox" id="pdfNomnoml"><i></i></label></div>
+    <div class="set-row"><span class="slab">Render diagrams (nomnoml, D2)</span><label class="switch"><input type="checkbox" id="pdfNomnoml"><i></i></label></div>
     <div class="set-row"><span class="slab">Image size</span><input type="range" id="pdfImg" min="20" max="100" step="5" value="100"><span class="sval" id="pdfImgVal">100%</span></div>
     <div class="set-row"><span class="slab">Diagram size</span><input type="range" id="pdfNn" min="20" max="100" step="5" value="50"><span class="sval" id="pdfNnVal">50%</span></div>
     <div class="set-row"><span class="slab">Line under main title</span><label class="switch"><input type="checkbox" id="pdfRule"><i></i></label></div>
@@ -1077,7 +1083,7 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v3.0 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v3.1 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -3158,13 +3164,21 @@ function seedData(){
     "    return f'hello, {name}'",
     "```","",
     "## Diagrams","",
-    "A `nomnoml` code block is highlighted while you write and drawn as a diagram in Read mode and in PDFs:","",
+    "A `nomnoml` or `d2` code block is highlighted while you write and drawn as a diagram in Read mode and in PDFs, in the theme's own colours:","",
     "```nomnoml",
     "#direction: right",
     "[<abstract> Note|title: string;body: string|render()]",
     "[Folder] 1 - 0..* [Note]",
     "[Note] -> [<actor> You]",
     "```","",
+    "```d2",
+    "# D2 — https://d2lang.com",
+    "you: You {shape: person}",
+    "notes: Notes {shape: cylinder}",
+    "you -> notes: writes",
+    "notes -> github: saved to",
+    "```","",
+    "D2 loads the first time a note needs it, so that needs an internet connection once.","",
     "## Links & images","",
     "[CommonMark spec](https://commonmark.org) · bare URLs autolink: https://developer.mozilla.org","",
     "Images: tap **Photo** above the editor, paste from the clipboard, or drop a file — they're saved to `assets/` in your repository and linked as `![alt](/assets/…)`, so they show on github.com too. Remote URLs work as well: `![alt](https://…)`.","",
@@ -4238,20 +4252,53 @@ function hlNomnoml(src,st){
   }
   return out;
 }
+/* ---- D2: keys, reserved words, arrows, labels, strings, comments — coloured like nomnoml ---- */
+const D2_KW=new Set(("shape style label icon near width height top left direction constraint tooltip link class classes vars layers scenarios steps "+
+  "grid-rows grid-columns grid-gap vertical-gap horizontal-gap source-arrowhead target-arrowhead filled fill stroke stroke-width stroke-dash "+
+  "border-radius opacity font font-size font-color bold italic underline text-transform 3d multiple double-border shadow animated fill-pattern "+
+  "d2-config theme-id dark-theme-id theme-overrides dark-theme-overrides layout-engine pad sketch center md latex code plaintext "+
+  "rectangle square page parallelogram document cylinder queue package step callout stored_data person diamond oval circle hexagon cloud "+
+  "text image sql_table class sequence_diagram null").split(" "));
+const TQ='"""';
+function hlD2(src,st){
+  if(st.block){const e=src.indexOf(TQ);if(e<0)return nmSpan("c",src);st.block=false;return nmSpan("c",src.slice(0,e+3))+hlD2(src.slice(e+3),st);}
+  {const lead=src.match(/^\s*/)[0];if(src.startsWith(TQ,lead.length)&&src.indexOf(TQ,lead.length+3)<0){st.block=true;return esc(lead)+nmSpan("c",src.slice(lead.length));}}
+  const rx=/(\s+)|(#.*$)|("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\])*'?)|(<->|<-+|-+>|--+)|([{}\[\];:,.|])|(-?\d+(?:\.\d+)?(?![\w-]))|([^\s{}\[\];:,.|"'#<>]+?(?=\s*(?:<->|<-|->|--|[{}\[\];:,.|#]|\s|$)))|(.)/gy;
+  let out="",m,label=false;
+  while((m=rx.exec(src))&&m[0]){
+    const [t,ws,com,str,arr,pu,num,word]=m;
+    if(ws){out+=esc(ws);continue;}
+    if(com){out+=nmSpan("c",com);continue;}
+    if(str){out+=nmSpan("dv",str);continue;}
+    if(arr){out+=nmSpan("a",arr);label=false;continue;}
+    if(pu){out+=nmSpan(pu===":"?"p":"b",pu);if(pu===":")label=true;else if(pu==="{"||pu===";")label=false;continue;}
+    if(num){out+=nmSpan("num",num);continue;}
+    if(word){
+      const next=src.slice(rx.lastIndex).match(/^\s*(.)/),nc=next?next[1]:"";
+      if(D2_KW.has(word.toLowerCase()))out+=nmSpan("t",word);
+      else if(label)out+=nmSpan("l",word);
+      else if(nc===":"||nc===".")out+=nmSpan("dk",word);
+      else out+=nmSpan("n",word);
+      continue;}
+    out+=esc(t);
+  }
+  return out;
+}
 const ta=$("ta"),hl=$("hl"),linesEl=$("lines"),editorPane=$("editorPane");
 function buildHighlight(){
   const v=ta.value,ls=v.split("\n");
   editorPane.style.setProperty("--gw",Math.max(2,String(ls.length).length)+"ch");
-  let fence=null,html="",nm=null;
+  let fence=null,html="",nm=null,dd=null;
   for(const raw of ls){
-    let body;
+    let body,inCode=fence!==null;
     const fm=raw.match(/^(\s*)(`{3,}|~{3,})(.*)$/);
     if(fm){
-      if(fence===null){fence=fm[3].trim();nm=fence.toLowerCase()==="nomnoml"?nmNew():null;body=`<span class="tk-fence">${esc(fm[1]+fm[2])}</span><span class="tk-lang">${esc(fm[3])}</span>`;}
+      inCode=true;
+      if(fence===null){fence=fm[3].trim();const lg=fence.toLowerCase();nm=lg==="nomnoml"?nmNew():null;dd=lg==="d2"?{block:false}:null;body=`<span class="tk-fence">${esc(fm[1]+fm[2])}</span><span class="tk-lang">${esc(fm[3])}</span>`;}
       else{fence=null;body=`<span class="tk-fence">${esc(raw)}</span>`;}
-    }else if(fence!==null){body=nm?hlNomnoml(raw,nm):hlCode(raw,fence);}
+    }else if(fence!==null){body=nm?hlNomnoml(raw,nm):dd?hlD2(raw,dd):hlCode(raw,fence);}
     else body=mdLine(raw);
-    html+=`<div class="ln">${body||"<br>"}</div>`;
+    html+=`<div class="ln${inCode?" cb":""}">${body||"<br>"}</div>`;
   }
   if(v==="")html=`<div class="ln"><span class="tk-ghost"># hello, world — start typing…</span></div>`;
   linesEl.innerHTML=html;linesEl.appendChild(caretEl);
@@ -4528,8 +4575,101 @@ function prepImages(root){
 function applyNnSize(){
   document.querySelectorAll(".md .cb.nn .nn-view svg").forEach(nnSizeSvg);
 }
+/* ---- D2 diagrams. The D2 engine (WebAssembly, ~8 MB) is fetched the first time a note needs it;
+   each diagram is drawn in the current theme's colours by overriding D2's own palette. ---- */
+const D2_URL="https://cdn.jsdelivr.net/npm/@terrastruct/d2@0.1.33/dist/browser/index.js";
+let D2P=null;const D2_CACHE=new Map();
+function d2Engine(){
+  if(!D2P)D2P=import(D2_URL).then(async m=>{const d=new m.D2();if(d.ready)await d.ready;return d;}).catch(e=>{D2P=null;throw e;});
+  return D2P;
+}
+function d2Palette(c){
+  const H=v=>hx(v)||[128,128,128],mix=(a,b,t)=>toHex(mixC(H(a),H(b),t));
+  return{N1:c.text,N2:c.text,N3:c.muted,N4:c.muted,N5:c.border,N6:c.raised,N7:c.bg,
+    B1:c.accent,B2:c.accent,B3:mix(c.accent,c.bg,.55),B4:mix(c.accent,c.bg,.26),B5:mix(c.accent,c.bg,.17),B6:mix(c.accent,c.bg,.1),
+    AA2:c.accent2,AA4:mix(c.accent2,c.bg,.24),AA5:mix(c.accent2,c.bg,.12),AB4:mix(c.alt,c.bg,.24),AB5:mix(c.alt,c.bg,.12)};
+}
+function d2ScreenPalette(){
+  const cs=getComputedStyle(document.documentElement),v=k=>cs.getPropertyValue(k).trim();
+  return d2Palette({text:v("--text"),muted:v("--muted"),border:v("--border"),raised:v("--raised"),bg:v("--code-bg")||v("--bg"),
+    accent:v("--accent"),accent2:v("--accent2"),alt:v("--green")||v("--accent2")});
+}
+/* the palette goes in as D2's own config, ahead of the note's code (the note's own config still wins) */
+function d2Prefix(pal){
+  return"vars: {\n  d2-config: {\n    theme-overrides: {\n"+Object.entries(pal).map(([k,v])=>`      ${k}: "${v}"`).join("\n")+"\n    }\n  }\n}\n";
+}
+function d2ErrText(e,off){
+  const raw=e&&e.message?e.message:String(e);
+  const fix=t=>String(t).replace(/index:(\d+):(\d+):\s*/g,(m,l)=>`line ${Math.max(1,l-off)}: `);
+  try{const arr=JSON.parse(raw);if(Array.isArray(arr))return arr.map(x=>fix(x&&x.errmsg||x)).join("\n");}catch(_){}
+  return fix(raw);
+}
+async function d2Svg(code,pal){
+  const pre=d2Prefix(pal),key=pre+code;
+  if(D2_CACHE.has(key))return D2_CACHE.get(key);
+  let d2;
+  try{d2=await d2Engine();}catch(e){const x=new Error("D2 couldn't be loaded — it needs an internet connection the first time it's used");x.load=true;throw x;}
+  let res;
+  try{res=await d2.compile(pre+code,{pad:16});}catch(e){throw new Error(d2ErrText(e,pre.split("\n").length-1));}
+  const svg=await d2.render(res.diagram,{...res.renderOptions,noXMLTag:true,salt:"m"+D2_CACHE.size});
+  if(D2_CACHE.size>=40)D2_CACHE.delete(D2_CACHE.keys().next().value);
+  D2_CACHE.set(key,svg);
+  return svg;
+}
+function putD2(view,svg){
+  view.innerHTML=svg;
+  const sv=view.querySelector("svg");if(!sv)return;
+  const vb=(sv.getAttribute("viewBox")||"").trim().split(/[\s,]+/).map(Number);
+  if(vb.length===4&&vb[2]>0){sv.dataset.w=vb[2];sv.removeAttribute("width");sv.removeAttribute("height");sv.style.height="auto";nnSizeSvg(sv);}
+}
+function renderD2In(root){
+  const views=(root||document).querySelectorAll(".md .cb.d2 .nn-view");
+  if(!views.length)return;
+  const pal=d2ScreenPalette();
+  views.forEach(view=>{
+    const box=view.parentElement,code=CODE_STORE[+view.dataset.ci]||"";
+    box.classList.remove("nn-err");const old=box.querySelector(".nn-msg");if(old)old.remove();
+    if(!code.trim()){view.innerHTML="";return;}
+    const key=d2Prefix(pal)+code;
+    if(D2_CACHE.has(key)){putD2(view,D2_CACHE.get(key));return;}
+    view.innerHTML=`<div class="d2-wait">drawing D2 diagram…</div>`;
+    d2Svg(code,pal).then(svg=>{if(view.isConnected)putD2(view,svg);}).catch(e=>{
+      if(!view.isConnected)return;
+      view.innerHTML="";box.classList.add("nn-err");
+      const m=document.createElement("div");m.className="nn-msg";
+      m.textContent=(e&&e.load?"":"d2 error: ")+(e&&e.message?e.message:e);
+      view.after(m);
+    });
+  });
+}
+/* PDF: the same diagram in the PDF's own colours, as a sharp image, sized by PDF → Diagram size */
+async function drawD2(doc,el,x,w,o){
+  const code=((el.querySelector(".nn-src code")||{}).textContent)||"";
+  if(!code.trim())return false;
+  try{
+    const S=PDFX.sty;
+    let svg=await d2Svg(code,d2Palette({text:"#1f2430",muted:"#5b6474",border:"#c9ced8",raised:"#eef1f6",bg:S.paperHex,accent:S.accentHex,accent2:S.accentHex,alt:S.accentHex}));
+    const tag=(svg.match(/<svg[^>]*>/i)||[""])[0];
+    const vb=((/viewBox="([^"]+)"/.exec(tag)||[])[1]||"").trim().split(/[\s,]+/).map(Number);
+    const nw=vb[2],nh=vb[3];if(!nw||!nh)return false;
+    svg=svg.replace(/<svg/i,`<svg width="${nw}" height="${nh}"`);
+    const im=await loadImgTimeout("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg),10000);
+    const sc=Math.min(3,2800/Math.max(nw,nh));
+    const cw=Math.max(1,Math.ceil(nw*sc)),ch=Math.max(1,Math.ceil(nh*sc));
+    const c=document.createElement("canvas");c.width=cw;c.height=ch;
+    const ctx=c.getContext("2d");ctx.fillStyle=S.paperHex;ctx.fillRect(0,0,cw,ch);ctx.drawImage(im,0,0,cw,ch);
+    const url=c.toDataURL("image/jpeg",.93);
+    const jpg={data:atob(url.split(",")[1]),w:cw,h:ch};
+    const pct=Math.min(100,Math.max(20,+prefs.pdfNnSize||50));
+    let dw=Math.min(w*pct/100,nw*(pct/25)*.75),dh=dw*nh/nw;
+    const maxH=doc.H-doc.margin*2-20;
+    if(dh>maxH){dh=maxH;dw=dh*nw/nh;}
+    doc.y-=2;placeJpeg(doc,jpg,x+(w-dw)/2,dw,dh,o);doc.y-=4;
+    return true;
+  }catch(e){return false;}
+}
 function renderNomnomlIn(root){
-  const views=(root||document).querySelectorAll(".md .cb.nn .nn-view");
+  const views=(root||document).querySelectorAll(".md .cb.nn:not(.d2) .nn-view");
   if(!views.length)return;
   const dirs=nnThemeDirectives();
   views.forEach(view=>{
@@ -4570,6 +4710,10 @@ function renderMD(src,off=0){
       while(i<lines.length&&!lines[i].trimStart().startsWith(f.repeat(3))){buf.push(lines[i]);i++;}
       i++;
       const code=buf.join("\n"),ci=CODE_STORE.push(code)-1;
+      if(lang.toLowerCase()==="d2"){
+        out.push(`<div class="cb nn d2"><div class="cb-h"><span>d2</span><button class="cb-copy" type="button" data-ci="${ci}">${IC.copy}<span>copy</span></button></div><div class="nn-view" data-ci="${ci}"></div><pre class="nn-src"><code>${esc(code)}</code></pre></div>`);
+        continue;
+      }
       if(lang.toLowerCase()==="nomnoml"){
         out.push(`<div class="cb nn"><div class="cb-h"><span>nomnoml</span><button class="cb-copy" type="button" data-ci="${ci}">${IC.copy}<span>copy</span></button></div><div class="nn-view" data-ci="${ci}"></div><pre class="nn-src"><code>${esc(code)}</code></pre></div>`);
         continue;
@@ -5142,7 +5286,8 @@ async function drawBlock(doc,el,x,w,o){
     return;
   }
   if(el.classList&&el.classList.contains("cb")){
-    if(el.classList.contains("nn")&&PDFX.nomnoml&&await drawNomnoml(doc,el,x,w,o))return;
+    if(el.classList.contains("d2")){if(PDFX.nomnoml&&await drawD2(doc,el,x,w,o))return;}
+    else if(el.classList.contains("nn")&&PDFX.nomnoml&&await drawNomnoml(doc,el,x,w,o))return;
     drawCodeBlock(doc,el,x,w,o);return;
   }
   if(tag==="BLOCKQUOTE"){
@@ -5289,7 +5434,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v3.0 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v3.1 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;
@@ -5388,6 +5533,7 @@ function renderPreview(){
   RENDER_DIR=noteRepoDir(n);
   preview.innerHTML=n.content.trim()?renderMD(n.content,0):`<p class="pv-empty">Nothing to render yet — switch to Write.</p>`;
   renderNomnomlIn(preview);
+  renderD2In(preview);
   prepImages(preview);
   ghHydrateImages(preview);
   previewPane.scrollTop=st;
@@ -5832,7 +5978,7 @@ function setTheme(id){
   $("metaTheme").content=t.dots[0];
   $("stTheme").textContent=t.name.toLowerCase();
   syncThemeRows();markDirty();
-  try{renderNomnomlIn(preview);}catch(e){}
+  try{renderNomnomlIn(preview);renderD2In(preview);}catch(e){}
 }
 function setFont(id,silent){
   const f=FONTS.find(x=>x.id===id)||FONTS[0];
