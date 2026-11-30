@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v2.9
+  mdnotes — a markdown notes console for iPad  ·  v3.0
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -716,6 +716,27 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
 .dlg{width:min(340px,90vw);background:var(--raised);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:0 24px 70px rgba(0,0,0,.55);animation:popIn .18s ease;}
 .dlg h3{font-size:13px;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
 .dlg h3 svg{width:16px;height:16px;color:var(--accent);}
+.repo-switch{display:flex;align-items:center;gap:7px;margin:0 10px 8px;padding:7px 10px;border:1px solid var(--border);border-radius:9px;background:var(--raised);font-size:12px;color:var(--text);text-align:left;width:calc(100% - 20px);}
+.repo-switch[hidden]{display:none;}
+.repo-switch:hover{border-color:var(--accent);}
+.repo-switch svg{width:14px;height:14px;flex:none;color:var(--accent);}
+#repoName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;}
+#repoCaret svg{color:var(--muted);transform:rotate(-90deg);}
+.menu-row .mlab small{display:block;font-size:10.5px;color:var(--muted);margin-top:1px;}
+.gh-repo{display:flex;align-items:center;gap:8px;margin:0 10px 6px;padding:8px 8px 8px 11px;border:1px solid var(--border);border-radius:9px;}
+.gh-repo.open{border-color:var(--accent);}
+.gh-rinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--muted);}
+.gh-rinfo b{color:var(--text);font-size:12.5px;word-break:break-all;}
+.gh-badge{font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--accent);}
+.gh-x{width:26px;height:26px;flex:none;}
+.info-pop{width:340px;}
+.info-pop dl{padding:0 12px 10px;font-size:11.5px;line-height:1.5;}
+.info-pop dt{margin:9px 0 3px;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);}
+.info-pop dd{margin:2px 0;color:var(--text);}
+.info-pop code{font-size:10.5px;background:var(--code-bg);padding:1px 4px;border-radius:4px;}
+.info-pop mark{padding:0 3px;}
+.fb-ic{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;}
+.fb-ic svg{width:15px;height:15px;}
 #gate{position:fixed;inset:0;z-index:135;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--bg);padding:24px;}
 #gate[hidden]{display:none;}
 #gateBtn{height:46px;padding:0 22px;font-size:14px;border-radius:11px;}
@@ -814,9 +835,10 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v2.9</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v3.0</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
+    <button id="repoSwitch" class="repo-switch" type="button" hidden><span id="repoIco"></span><span id="repoName"></span><span id="repoCaret"></span></button>
     <div class="sb-tools">
       <div class="searchwrap"><span id="searchIco"></span><input id="search" type="search" placeholder="grep all notes…" autocorrect="off" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Search notes"><kbd>⌘K</kbd></div>
       <button id="btnNewFolder" class="toolbtn" aria-label="New folder" title="New folder"></button>
@@ -874,28 +896,15 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
       </div>
       <button id="btnFocus" class="ib" aria-label="Full screen" title="Full screen (⌘⇧F)"></button>
       <button id="btnPdf" class="ib" aria-label="Export note as PDF" title="Export note as PDF (⌘⇧P)"></button>
+      <button id="btnInfo" class="ib" aria-label="How mdnotes works" title="How mdnotes works"></button>
       <button id="btnSettings" class="ib" aria-label="Settings" title="Settings"></button>
       <button id="btnSound" class="ib" data-sfx aria-label="Toggle sound" title="Sound on/off"></button>
       <button id="btnMore" class="ib" aria-label="Note actions" title="Note actions"></button>
     </header>
 
-    <div id="formatbar" aria-label="Markdown formatting">
-      <button class="fb fb-h" data-cmd="h" title="Heading — cycle H1–H6">#</button>
-      <button class="fb fb-b" data-cmd="b" title="Bold (⌘B)">**</button>
-      <button class="fb fb-i" data-cmd="i" title="Italic (⌘I)">*</button>
-      <button class="fb fb-u" data-cmd="u" title="Underline (⌘U)">~</button>
-      <button class="fb fb-s" data-cmd="s" title="Strikethrough (⌘⇧X)">~~</button>
-      <button class="fb fb-m" data-cmd="mark" title="Highlight">==</button>
-      <button class="fb fb-code" data-cmd="code" title="Inline code">`</button>
-      <button class="fb fb-fence" data-cmd="fence" title="Code block">```</button>
-      <button class="fb fb-link" data-cmd="link" title="Link">[]()</button>
-      <button class="fb fb-img" data-cmd="img" title="Insert image from device">![]()</button>
-      <button class="fb fb-q" data-cmd="quote" title="Blockquote">&gt;</button>
-      <button class="fb fb-li" data-cmd="ul" title="Bullet list">-</button>
-      <button class="fb fb-li" data-cmd="ol" title="Numbered list">1.</button>
-      <button class="fb fb-t" data-cmd="task" title="Task list">[x]</button>
-      <button class="fb fb-table" data-cmd="table" title="Table">| |</button>
-      <button class="fb fb-hr" data-cmd="hr" title="Horizontal rule">---</button>
+    <div id="formatbar" aria-label="Insert">
+      <button class="fb fb-ic" data-cmd="img" title="Insert a photo" aria-label="Insert a photo"><span id="fbImgIco"></span><span>Photo</span></button>
+      <button class="fb fb-ic" data-cmd="link" title="Insert a link" aria-label="Insert a link"><span id="fbLinkIco"></span><span>Link</span></button>
     </div>
 
     <div id="workspace">
@@ -936,6 +945,32 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
   </main>
 </div>
 
+<div id="popRepos" class="pop" hidden></div>
+<div id="popInfo" class="pop info-pop" hidden>
+  <div class="pop-title">HOW MDNOTES WORKS</div>
+  <dl>
+    <dt>Notes</dt>
+    <dd>Notes are <code>.md</code> files in your GitHub repository; folders mirror its folders.</dd>
+    <dd>New note → asks for a file name. ⋯ menu → rename, move, export.</dd>
+    <dd>Tap the open note again to close it.</dd>
+    <dd>Each note keeps its Write/Read view, and your place for 20 min.</dd>
+    <dd>Saves to GitHub after a pause — Settings → GitHub.</dd>
+    <dd>Up to 3 repositories — switch from the top of the sidebar.</dd>
+    <dt>mdnotes syntax</dt>
+    <dd><code>==text==</code> <mark>highlight</mark></dd>
+    <dd><code>==&lt;red&gt;text==</code> <mark class="hl-red">red</mark> · also <mark class="hl-orange">orange</mark> <mark class="hl-green">green</mark> <mark class="hl-blue">blue</mark> <mark class="hl-purple">purple</mark></dd>
+    <dd><code>~text~</code> <u>underline</u> · <code>~~text~~</code> <s>strikethrough</s></dd>
+    <dd><code>```nomnoml</code> block → diagram in Read and PDF</dd>
+    <dd>⋯ → <i>Export as standard .md</i> strips mdnotes-only syntax.</dd>
+    <dt>Typing</dt>
+    <dd><code>( [ { &lt; " ' * _ ~ `</code> close themselves; type the closer to step over.</dd>
+    <dd>Select text, then type a marker or bracket to wrap it.</dd>
+    <dd><code>```</code> at a line start makes a code block.</dd>
+    <dt>Keys</dt>
+    <dd>⌘K search · ⌘E write/read · ⌘⇧F full screen · ⌘S save</dd>
+    <dd>⌘B bold · ⌘I italic · ⌘U underline · ⌘⇧X strike · ⌘⇧P PDF</dd>
+  </dl>
+</div>
 <div id="popSettings" class="pop" hidden>
   <div class="set-tabs">
     <button class="set-tab active" type="button" data-stab="appearance">Appearance</button>
@@ -998,15 +1033,19 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
     <div class="pop-foot">Extra fonts are embedded when you export (first use needs a connection, then they work offline). Image and diagram sizes here only affect PDFs; Editor → Reading sets them on screen. Images and diagrams are centred on the page.</div>
   </div>
   <div id="setGithub" hidden>
-    <div class="pop-title">REPOSITORY</div>
-    <div id="ghState" class="gh-state"></div>
+    <div class="pop-title">REPOSITORIES</div>
+    <div id="ghRepos"></div>
+    <div id="ghFull" class="gh-note" hidden>Three repositories linked — unlink one to add another.</div>
+    <div id="ghAdd">
+    <div class="pop-title" id="ghAddTitle">LINK A REPOSITORY</div>
     <label class="gh-f"><span>Access key</span><input id="ghToken" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
     <label class="gh-f"><span>Repository</span><input id="ghRepo" list="ghRepoList" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="owner/repository"></label>
     <datalist id="ghRepoList"></datalist>
     <label class="gh-f"><span>Branch</span><input id="ghBranch" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="default branch"></label>
     <label class="gh-f"><span>Folder in repository</span><input id="ghRoot" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="whole repository"></label>
-    <div class="gh-btns"><button id="ghLink" class="primary" type="button">Link repository</button><button id="ghUnlink" class="mini" type="button" hidden>Unlink</button></div>
+    <div class="gh-btns"><button id="ghLink" class="primary" type="button">Link repository</button></div>
     <div id="ghMsg" class="gh-msg"></div>
+    </div>
     <div class="pop-title">SAVING</div>
     <div class="set-row"><span class="slab">Save to GitHub automatically</span><label class="switch"><input type="checkbox" id="ghAuto" checked><i></i></label></div>
     <div class="set-row" id="ghDelayRow"><span class="slab">After a pause of</span><input type="range" id="ghDelay" min="2" max="30" step="1" value="4"><span class="sval" id="ghDelayVal">4s</span></div>
@@ -1038,7 +1077,7 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v2.9 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v3.0 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -3044,7 +3083,8 @@ function seedData(){
     "- Images you add are stored in the repository's `assets/` folder; pins and order live in `.mdnotes.json`",
     "- Offline? Keep writing — changes wait and upload when you're back online",
     "- Edited the same note somewhere else too? Both versions are kept, one named “… (conflict)”",
-    "- A fresh launch shows **link github repository**; one tap reconnects","",
+    "- A fresh launch shows **link github repository**; one tap reconnects",
+    "- Link up to **3 repositories** and switch between them from the top of the sidebar","",
     "## Ways to look at a note",
     "- **Write** — raw markdown with live syntax highlighting",
     "- **Read** — a clean document with ==no markdown symbols== in sight",
@@ -3058,7 +3098,8 @@ function seedData(){
     "- [ ] ~Underline~ with `~one tilde~` and ~~strike through~~ with `~~two~~`",
     "- [ ] Type `(`, `[`, `{`, `<`, a quote or `**` — the closing half appears for you",
     "- [ ] Type ``` on a new line — the code block closes itself",
-    "- [ ] Tap `![]()` to add a photo, or paste one straight in",
+    "- [ ] Tap **Photo** above the editor to add a picture (or paste one straight in), and **Link** to add a link",
+    "- [ ] Tap **ⓘ** in the top bar for a one-screen guide to mdnotes' own syntax and shortcuts",
     "- [ ] Open ⚙ Settings → Appearance: try **Paper**, **Latte** or **Terminal**, then pick a typeface like ==JetBrains Mono== or ==VT323==",
     "- [ ] Export this note as a PDF from its ⋯ menu","",
     "## Folders",
@@ -3125,7 +3166,7 @@ function seedData(){
     "```","",
     "## Links & images","",
     "[CommonMark spec](https://commonmark.org) · bare URLs autolink: https://developer.mozilla.org","",
-    "Images: tap `![]()`, paste from the clipboard, or drop a file — they're saved to `assets/` in your repository and linked as `![alt](/assets/…)`, so they show on github.com too. Remote URLs work as well: `![alt](https://…)`.","",
+    "Images: tap **Photo** above the editor, paste from the clipboard, or drop a file — they're saved to `assets/` in your repository and linked as `![alt](/assets/…)`, so they show on github.com too. Remote URLs work as well: `![alt](https://…)`.","",
     "---","",
     "Headings `#` through `######`, rules `---`, tables, blockquotes — rendered without a stray symbol, and exportable as a real PDF."
   ].join("\n");
@@ -3293,7 +3334,20 @@ function resolveImgs(content){
    copy in IndexedDB so it opens instantly and works offline; changes are committed back in
    batches (one commit per pause), and edits made elsewhere are merged in on every sync. */
 const GH_KEY="mdnotes.github",GH_SESSION="mdnotes.session",LEGACY_KEY="mdnotes.legacy";
-let ghCfg=(()=>{try{return{auto:true,delay:4,...JSON.parse(localStorage.getItem(GH_KEY)||"{}")};}catch(e){return{auto:true,delay:4};}})();
+const GH_MAX=3,REPO_FIELDS=["token","owner","repo","branch","root"];
+let ghCfg=(()=>{
+  let c;try{c={auto:true,delay:4,...JSON.parse(localStorage.getItem(GH_KEY)||"{}")};}catch(e){c={auto:true,delay:4};}
+  /* v3.0: from one linked repository to a list of up to three */
+  if(!Array.isArray(c.repos)){c.repos=c.owner&&c.token?[{token:c.token,owner:c.owner,repo:c.repo,branch:c.branch,root:c.root||""}]:[];c.active=c.repos.length?0:-1;}
+  const a=c.repos[c.active];REPO_FIELDS.forEach(k=>{c[k]=a?a[k]:"";});
+  return c;
+})();
+function ghActivate(i){
+  const a=ghCfg.repos[i];ghCfg.active=a?i:-1;
+  REPO_FIELDS.forEach(k=>{ghCfg[k]=a?a[k]||"":"";});
+  saveGhCfg();
+}
+const repoKeyOf=r=>`${r.owner}/${r.repo}@${r.branch}:${(r.root||"").replace(/^\/+|\/+$/g,"")}`;
 const GH={db:null,linked:false,base:{},dirs:[],files:{},head:null,tree:null,pendingAssets:[],assets:new Map(),
   syncing:false,again:false,timer:null,online:true,error:"",lastSync:0,saveT:null};
 function saveGhCfg(){try{localStorage.setItem(GH_KEY,JSON.stringify(ghCfg));}catch(e){}}
@@ -3662,6 +3716,7 @@ function ghStatus(){
 
 /* ---- link screen, connect, unlink ---- */
 function showGate(msg){
+  renderRepoSwitch();
   const g=$("gate");g.hidden=false;
   $("gateMsg").textContent=msg||"";
   $("gateBtn").disabled=false;
@@ -3677,6 +3732,7 @@ async function ghConnect(){
   }else{
     notes=[];folders=[];activeId=null;
     Object.assign(GH,{base:{},dirs:[],files:{},head:null,tree:null,pendingAssets:[],lastSync:0});
+    if($("gate").hidden){openNote(null,{silent:true});renderList();renderRepoSwitch();}
     btn.disabled=true;$("gateMsg").textContent="Loading your repository…";
     await ghSync("link");
     btn.disabled=false;
@@ -3687,43 +3743,77 @@ async function ghConnect(){
   $("gate").hidden=true;
   const start=byId(activeId)||scopeNotes()[0]||notes[0]||null;
   openNote(start?start.id:null,{silent:true});
-  syncChips();renderList(true);updateStats();ghStatus();syncGhSettings();
+  syncChips();renderList(true);updateStats();ghStatus();syncGhSettings();renderRepoSwitch();
   if(st)ghSync("link");
   else if(!notes.length)toast("This repository has no notes yet",{icon:IC.info,action:"Add guide notes",dur:8000,onAction:addGuideNotes});
   return true;
 }
-async function ghUnlink(){
-  const n=ghPending();
-  if(n&&!confirm(`${n} change${n===1?"":"s"} haven't reached GitHub yet and will be lost. Unlink anyway?`))return;
-  if(!n&&!confirm(`Unlink ${ghCfg.owner}/${ghCfg.repo}? Your notes stay safe in the repository.`))return;
-  clearTimeout(GH.timer);
-  await kvDelPrefix("state:"+ghRepoKey());await kvDelPrefix("asset:"+ghRepoKey()+":");
-  ghCfg={auto:ghCfg.auto,delay:ghCfg.delay};saveGhCfg();
-  try{sessionStorage.removeItem(GH_SESSION);}catch(e){}
-  GH.linked=false;GH.assets.clear();notes=[];folders=[];activeId=null;
-  closePop();openNote(null,{silent:true});renderList();showGate();syncGhSettings();
+async function ghUnlinkRepo(i){
+  const rp=ghCfg.repos[i];if(!rp)return;
+  const isOpen=i===ghCfg.active&&GH.linked,n=isOpen?ghPending():0;
+  if(n&&!confirm(`${n} change${n===1?"":"s"} in ${rp.repo} haven't reached GitHub yet and will be lost. Unlink anyway?`))return;
+  if(!n&&!confirm(`Unlink ${rp.owner}/${rp.repo}? Your notes stay safe in the repository.`))return;
+  const key=repoKeyOf(rp);
+  if(isOpen){clearTimeout(GH.timer);await ghWaitIdle();GH.linked=false;GH.assets.clear();}
+  await kvDelPrefix("state:"+key);await kvDelPrefix("asset:"+key+":");
+  ghCfg.repos.splice(i,1);
+  if(isOpen||ghCfg.active>=ghCfg.repos.length)ghActivate(ghCfg.repos.length?0:-1);
+  else if(i<ghCfg.active)ghActivate(ghCfg.active-1);
+  if(isOpen){
+    notes=[];folders=[];activeId=null;openNote(null,{silent:true});renderList();
+    if(ghCfg.repos.length)await ghConnect();
+    else{closePop();try{sessionStorage.removeItem(GH_SESSION);}catch(e){}showGate();}
+  }
+  syncGhSettings();renderRepoSwitch();
+  toast(`Unlinked ${rp.repo}`,{icon:IC.check,dur:2000});
+}
+function ghWaitIdle(){return new Promise(res=>{const t=()=>GH.syncing?setTimeout(t,80):res();t();});}
+async function ghSwitch(i){
+  if(!ghCfg.repos[i])return;
+  if(i===ghCfg.active&&GH.linked){closePop();return;}
+  const prev=ghCfg.active;
+  flushSave();
+  if(GH.linked){
+    if(activeNote()&&shownId===activeId)capturePos(activeNote());
+    clearTimeout(GH.timer);
+    if(ghCfg.auto&&ghPending()&&GH.online)await ghSync("auto");   /* leave nothing behind */
+    await ghWaitIdle();await ghCacheNow();
+    GH.linked=false;GH.assets.clear();
+  }
+  closePop();
+  ghActivate(i);
+  const ok=await ghConnect();
+  if(!ok&&prev>=0&&prev!==i){
+    const msg=GH.error||"Couldn't open that repository";
+    ghActivate(prev);await ghConnect();
+    toast(msg,{kind:"danger",icon:IC.warn,dur:5000});
+  }else if(ok){toast(`Opened ${ghCfg.repo}`,{icon:IC.folder,dur:1600});sfx("open");}
+  renderRepoSwitch();syncGhSettings();
 }
 function parseRepo(s){
   s=String(s||"").trim().replace(/\.git$/,"").replace(/^https?:\/\/github\.com\//i,"").replace(/^\/+|\/+$/g,"");
   const m=s.match(/^([\w.-]+)\/([\w.-]+)$/);return m?{owner:m[1],repo:m[2]}:null;
 }
 async function ghLinkFromSettings(){
-  const token=$("ghToken").value.trim()||ghCfg.token||"";
+  const token=$("ghToken").value.trim()||(GH.linked?ghCfg.token:"")||"";
   const rp=parseRepo($("ghRepo").value),root=$("ghRoot").value.trim().replace(/^\/+|\/+$/g,"");
   const msg=$("ghMsg");
   if(!token){msg.textContent="Paste an access key first.";return;}
   if(!rp){msg.textContent="Enter the repository as owner/name.";return;}
+  if(ghCfg.repos.length>=GH_MAX){msg.textContent=`You can link up to ${GH_MAX} repositories — unlink one first.`;return;}
   msg.textContent="Checking…";$("ghLink").disabled=true;
   try{
     const info=await ghApi("GET",`/repos/${encodeURIComponent(rp.owner)}/${encodeURIComponent(rp.repo)}`,null,token);
-    if(GH.linked){flushSave();await ghCacheNow();}
-    ghCfg={...ghCfg,token,owner:info.owner.login,repo:info.name,branch:$("ghBranch").value.trim()||info.default_branch||"main",root};
-    saveGhCfg();
-    msg.textContent="";
-    GH.error="";
-    const ok=await ghConnect();
-    if(ok){closePop();toast(`Linked to ${ghCfg.owner}/${ghCfg.repo}`,{kind:"ok",icon:IC.check,dur:2600});sfx("create");}
-    else msg.textContent=GH.error||"Couldn't load the repository.";
+    const entry={token,owner:info.owner.login,repo:info.name,branch:$("ghBranch").value.trim()||info.default_branch||"main",root};
+    const dup=ghCfg.repos.findIndex(x=>repoKeyOf(x)===repoKeyOf(entry));
+    msg.textContent="";GH.error="";
+    if(dup>=0){ghCfg.repos[dup].token=token;saveGhCfg();await ghSwitch(dup);return;}
+    ghCfg.repos.push(entry);saveGhCfg();
+    const i=ghCfg.repos.length-1;
+    if(GH.linked){await ghSwitch(i);}
+    else{ghActivate(i);if(!(await ghConnect())){ghCfg.repos.splice(i,1);ghActivate(ghCfg.repos.length?0:-1);msg.textContent=GH.error||"Couldn't load the repository.";return;}}
+    if(GH.linked&&ghCfg.active===i){closePop();toast(`Linked ${ghCfg.owner}/${ghCfg.repo}`,{kind:"ok",icon:IC.check,dur:2600});sfx("create");}
+    renderRepoSwitch();
   }catch(e){
     msg.textContent=e.net?"You're offline — connect to the internet to link.":e.status===404?"Repository not found — check the name, and that the key can access it.":e.message;
   }finally{$("ghLink").disabled=false;syncGhSettings();}
@@ -3740,31 +3830,42 @@ function ghLoadRepoList(){
   },500);
 }
 function fillGhFields(){   /* only when the panel opens, so typing is never overwritten */
-  $("ghToken").value="";
-  $("ghRepo").value=ghCfg.owner?`${ghCfg.owner}/${ghCfg.repo}`:"";
-  $("ghBranch").value=ghCfg.branch||"";
-  $("ghRoot").value=ghCfg.root||"";
+  ["ghToken","ghRepo","ghBranch","ghRoot"].forEach(id=>{$(id).value="";});
   $("ghMsg").textContent="";
 }
 function syncGhSettings(){
   const box=$("setGithub");if(!box)return;
-  const linked=GH.linked&&ghReady();
-  $("ghState").innerHTML=linked
-    ?`<b>${esc(ghCfg.owner)}/${esc(ghCfg.repo)}</b><span>branch ${esc(ghCfg.branch)}${ghRootDir()?" · folder "+esc(ghRootDir()):" · whole repository"}</span><span>${esc($("saveText").textContent)}</span>`
-    :`<b>Not linked</b><span>Notes are stored only in a GitHub repository. Link one below.</span>`;
-  $("ghToken").placeholder=ghCfg.token?"saved — paste a new key to replace it":"github_pat_…";
-  $("ghLink").textContent=linked?"Save & relink":"Link repository";
-  $("ghUnlink").hidden=!linked;
+  const list=ghCfg.repos,full=list.length>=GH_MAX;
+  $("ghRepos").innerHTML=list.length?list.map((rp,i)=>{
+    const open=i===ghCfg.active&&GH.linked;
+    return`<div class="gh-repo${open?" open":""}"><div class="gh-rinfo"><b>${esc(rp.owner)}/${esc(rp.repo)}</b><span>${esc(rp.branch)}${rp.root?" · "+esc(rp.root):""}${open?" · "+esc($("saveText").textContent):""}</span></div>`+
+      (open?`<span class="gh-badge">open</span>`:`<button class="mini" type="button" data-ghopen="${i}">Open</button>`)+
+      `<button class="ib sm gh-x" type="button" data-ghunlink="${i}" aria-label="Unlink ${esc(rp.repo)}" title="Unlink">${IC.x}</button></div>`;
+  }).join(""):`<div class="gh-repo empty"><div class="gh-rinfo"><b>No repository linked</b><span>Notes live only in GitHub. Link up to ${GH_MAX} repositories.</span></div></div>`;
+  $("ghAddTitle").textContent=list.length?`ADD A REPOSITORY (${list.length}/${GH_MAX})`:"LINK A REPOSITORY";
+  $("ghAdd").hidden=full;$("ghFull").hidden=!full;
+  $("ghToken").placeholder=GH.linked?"leave empty to reuse the open repository's key":"github_pat_…";
+  $("ghLink").textContent=list.length?"Add repository":"Link repository";
   $("ghAuto").checked=!!ghCfg.auto;
   $("ghDelay").value=ghCfg.delay||4;$("ghDelayVal").textContent=(ghCfg.delay||4)+"s";
   $("ghDelayRow").hidden=!ghCfg.auto;
-  $("ghNow").disabled=!linked;$("ghGuide").disabled=!linked;
+  $("ghNow").disabled=!GH.linked;$("ghGuide").disabled=!GH.linked;
   const L=legacyGet(),cnt=L&&Array.isArray(L.notes)?L.notes.length:0;
   $("ghLegacy").hidden=!cnt;
   $("ghLegacyTxt").textContent=`${cnt} note${cnt===1?"":"s"} from before GitHub sync are still stored on this device. They're not shown in the app.`;
-  $("ghLegacyUp").disabled=!linked;
+  $("ghLegacyUp").disabled=!GH.linked;
 }
-
+function renderRepoSwitch(){
+  const b=$("repoSwitch");if(!b)return;
+  b.hidden=!ghCfg.repos.length;
+  $("repoName").textContent=ghCfg.repo?ghCfg.repo:"";
+  b.title=ghCfg.owner?`${ghCfg.owner}/${ghCfg.repo} — switch repository`:"";
+}
+function buildRepoPop(){
+  const rows=ghCfg.repos.map((rp,i)=>`<button class="menu-row move-row${i===ghCfg.active?" here":""}" type="button" data-ri="${i}">${IC.folder}<span class="mlab">${esc(rp.repo)}<small>${esc(rp.owner)} · ${esc(rp.branch)}${rp.root?" · "+esc(rp.root):""}</small></span><span class="tcheck">${IC.check}</span></button>`).join("");
+  popRepos.innerHTML=`<div class="pop-title">REPOSITORIES</div>`+rows+
+    `<div class="pop-div"></div><button class="menu-row" type="button" data-rmanage>${IC.gear}<span class="mlab">${ghCfg.repos.length<GH_MAX?"Add or manage repositories…":"Manage repositories…"}</span></button>`;
+}
 /* ---- notes from versions before GitHub sync ---- */
 function legacyGet(){try{return JSON.parse(localStorage.getItem(LEGACY_KEY)||"null");}catch(e){return null;}}
 function legacyClear(){
@@ -5101,7 +5202,7 @@ async function exportPDF(ids){
 const app=$("app"),scrim=$("scrim"),noteList=$("noteList"),
   preview=$("preview"),previewPane=$("previewPane"),workspace=$("workspace"),
   searchEl=$("search"),segThumb=$("segThumb"),toasts=$("toasts"),
-  popSettings=$("popSettings"),popNote=$("popNote"),popFolder=$("popFolder"),popMove=$("popMove"),
+  popSettings=$("popSettings"),popRepos=$("popRepos"),popInfo=$("popInfo"),popNote=$("popNote"),popFolder=$("popFolder"),popMove=$("popMove"),
   dlgWrap=$("dlgWrap"),dlgInput=$("dlgInput");
 const segBtns=[...document.querySelectorAll("#seg button")];
 const mqWide=window.matchMedia("(min-width: 900px)");
@@ -5131,7 +5232,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v2.9 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v3.0 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;
@@ -6062,7 +6163,7 @@ function setIcons(){
   const map={
     btnMenu:IC.menu,sbClose:IC.chevL,searchIco:IC.search,btnNewFolder:IC.folderPlus,btnNew:IC.plus,
     crumbBack:IC.chevL,selToggle:IC.checkSq,selCancel:IC.x,selDelIco:IC.trash,
-    btnBackup:IC.dl,btnImport:IC.ul,btnSettings:IC.gear,btnMore:IC.dots,btnFocus:IC.expand,btnPdf:IC.pdf,
+    btnBackup:IC.dl,btnImport:IC.ul,btnSettings:IC.gear,btnInfo:IC.info,fbImgIco:IC.image,fbLinkIco:IC.link,repoIco:IC.folder,repoCaret:IC.chevL,btnMore:IC.dots,btnFocus:IC.expand,btnPdf:IC.pdf,
     emptyPlus:IC.plus,setUploadIco:IC.ul,setExportIco:IC.dl,setPdfIco:IC.pdf,setResetIco:IC.undo,ghNowIco:IC.ul,ghGuideIco:IC.plus,ghLegacyUpIco:IC.ul,ghLegacyDlIco:IC.dl,ghLegacyDelIco:IC.trash
   };
   for(const[id,svg]of Object.entries(map)){const el=$(id);if(el)el.innerHTML=svg;}
@@ -6168,7 +6269,17 @@ function wire(){
     setTimeout(()=>$("ghToken").focus(),80);
   });
   $("ghLink").addEventListener("click",ghLinkFromSettings);
-  $("ghUnlink").addEventListener("click",ghUnlink);
+  $("ghRepos").addEventListener("click",e=>{
+    const o=e.target.closest("[data-ghopen]");if(o){ghSwitch(+o.dataset.ghopen);return;}
+    const u=e.target.closest("[data-ghunlink]");if(u)ghUnlinkRepo(+u.dataset.ghunlink);
+  });
+  $("repoSwitch").addEventListener("click",()=>{ensureAudio();buildRepoPop();openPop(popRepos,$("repoSwitch"),"left");});
+  popRepos.addEventListener("click",e=>{
+    const m=e.target.closest("[data-rmanage]");
+    if(m){closePop();ui.setTab="github";syncSetTab();popSettings.classList.remove("over-gate");openPop(popSettings,$("btnSettings"));return;}
+    const b=e.target.closest("[data-ri]");if(b)ghSwitch(+b.dataset.ri);
+  });
+  $("btnInfo").addEventListener("click",()=>{ensureAudio();openPop(popInfo,$("btnInfo"));});
   $("ghToken").addEventListener("input",ghLoadRepoList);
   $("ghRepo").addEventListener("focus",ghLoadRepoList);
   $("ghAuto").addEventListener("change",e=>{ghCfg.auto=e.target.checked;saveGhCfg();syncGhSettings();ghStatus();if(ghCfg.auto&&ghPending())ghScheduleSync(500);sfx("toggle");});
