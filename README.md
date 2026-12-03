@@ -109,6 +109,8 @@ See the **Markdown field guide** note, which you can add from Settings → GitHu
   - Each kind has its own size: **nomnoml diagrams** and **D2 diagrams** sliders in Settings → Editor → Reading (on screen) and in Settings → PDF → Content (in exported PDFs), so all four can be set independently.
 - In Write mode, every line of a code block, from its opening ` ``` ` to its closing one, is tinted with the theme's code colour, and nomnoml and D2 code are highlighted.
 - Brackets, quotes and Markdown markers close themselves, and ` ``` ` creates a code block for you.
+- In a list, Return starts the next item, and **Tab** indents the whole item (its bullet, number or checkbox moves with it). **Shift-Tab** brings it back out. A numbered item restarts at 1 when it's indented under a new parent, and carries on the outer count when brought back out.
+- Checklists can mix with plain bullets. A checkbox shows as soon as you type `- [ ]`, even before its text, and a `[ ] task` line counts as a checkbox even without its own `- `. **Export as standard .md** adds the `- ` so other apps see it too.
 - **Export as standard .md** (⋯ menu) removes the syntax only mdnotes understands, so the file reads cleanly in other apps.
 
 ## The app at a glance

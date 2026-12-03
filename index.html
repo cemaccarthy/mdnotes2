@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v3.2
+  mdnotes — a markdown notes console for iPad  ·  v3.3
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -895,7 +895,7 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v3.2</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v3.3</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1136,7 +1136,7 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v3.2 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v3.3 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -3200,6 +3200,7 @@ function seedData(){
     "- Select text first and type a marker or bracket to wrap it",
     "- A space right after an opening marker drops its partner, so `* item` and `a == b` stay as typed",
     "- Backspace inside an empty pair removes both halves",
+    "- In a list, Return starts the next item; **Tab** indents the item (bullet, number or checkbox and all) and **Shift-Tab** brings it back out — a numbered item starts again at 1 under a new parent",
     "- Type ``` at the start of a line and the block closes itself — press Enter to write inside it","",
     "## Lists","",
     "1. Ordered items",
@@ -3207,6 +3208,8 @@ function seedData(){
     "   - Nested bullets work",
     "   - Two spaces deep","",
     "- [ ] Tasks are interactive",
+    "- A plain bullet can sit between them",
+    "[ ] …and a checkbox line works even without its own dash",
     "- [x] Even in Read mode","",
     "## Quotes","",
     "> Simplicity is prerequisite for reliability.",
@@ -4257,7 +4260,11 @@ function mdLine(raw){
     return esc(m[1])+`<span class="tk-hm">${m[2]}</span>`+esc(m[3])+`<span class="tk-h">${inl(esc(m[4]))}</span>`;
   if(m=raw.match(/^(\s*(?:>\s?)+)([\s\S]*)$/))
     return`<span class="tk-qp">${esc(m[1])}</span><span class="tk-q">${inl(esc(m[2]))}</span>`;
-  if(m=raw.match(/^(\s*)([-*+]|\d{1,9}[.)])(\s+)(\[[ xX]\]\s+)?([\s\S]*)$/)){
+  if(m=raw.match(/^(\s*)(\[[ xX]\])(\s+|$)([\s\S]*)$/)){
+    const done=m[2].toLowerCase()==="[x]";
+    return esc(m[1])+`<span class="${done?"tk-tx":"tk-t"}">${esc(m[2])}</span>`+esc(m[3])+inl(esc(m[4]));
+  }
+  if(m=raw.match(/^(\s*)([-*+]|\d{1,9}[.)])(\s+)(\[[ xX]\](?:\s+|$))?([\s\S]*)$/)){
     const done=m[4]&&m[4].trim().toLowerCase()==="[x]";
     const task=m[4]?`<span class="${done?"tk-tx":"tk-t"}">${esc(m[4])}</span>`:"";
     return esc(m[1])+`<span class="tk-li">${esc(m[2])}</span>`+esc(m[3])+task+inl(esc(m[5]));
@@ -4585,6 +4592,9 @@ function inlR(text){
 const isBlank=s=>/^\s*$/.test(s);
 const isHr=s=>/^\s{0,3}([-*_])\s*(?:\1\s*){2,}$/.test(s);
 const LIST_RX=/^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/;
+/* a checklist line written without its own "- " (e.g. under an ordinary bullet) still counts */
+const TASK_LINE=/^(\s*)\[([ xX])\](?:\s+(.*))?$/;
+const isListLine=l=>LIST_RX.test(l)||TASK_LINE.test(l);
 function splitRow(line){
   let s=line.trim().replace(/\\\|/g,"\x01");
   if(s.startsWith("|"))s=s.slice(1);
@@ -4606,7 +4616,7 @@ function renderItems(nodes){
     h+=`<${tag}${ord&&start>1?` start="${start}"`:""}>`;
     while(i<nodes.length&&nodes[i].ordered===ord){
       const n=nodes[i];
-      const task=/^\[([ xX])\]\s+/.exec(n.text);
+      const task=/^\[([ xX])\](?:\s+|$)/.exec(n.text);
       let inner,cls="";
       if(task){
         const done=task[1]!==" ";
@@ -4627,11 +4637,12 @@ function parseList(lines,start,off){
     const l=lines[i];
     if(isBlank(l)){
       let j=i+1;while(j<lines.length&&isBlank(lines[j]))j++;
-      if(j<lines.length&&(LIST_RX.test(lines[j])||/^\s{2,}\S/.test(lines[j]))){i=j;continue;}
+      if(j<lines.length&&(isListLine(lines[j])||/^\s{2,}\S/.test(lines[j]))){i=j;continue;}
       break;
     }
-    const m=l.match(LIST_RX);
-    if(m){items.push({indent:m[1].replace(/\t/g,"  ").length,ordered:/\d/.test(m[2]),marker:m[2],text:m[3],line:i+off,cont:[],children:[]});i++;}
+    const m=l.match(LIST_RX),tm=!m&&l.match(TASK_LINE);
+    if(tm){items.push({indent:tm[1].replace(/\t/g,"  ").length,ordered:false,marker:"-",text:"["+tm[2]+"] "+(tm[3]||""),line:i+off,cont:[],children:[]});i++;}
+    else if(m){items.push({indent:m[1].replace(/\t/g,"  ").length,ordered:/\d/.test(m[2]),marker:m[2],text:m[3],line:i+off,cont:[],children:[]});i++;}
     else if(/^\s{2,}\S/.test(l)&&items.length){items[items.length-1].cont.push(l.trim());i++;}
     else break;
   }
@@ -4839,7 +4850,7 @@ function renderMD(src,off=0){
       while(i<lines.length&&/^\s*>/.test(lines[i])){buf.push(lines[i].replace(/^\s*>\s?/,""));i++;}
       out.push(`<blockquote>${renderMD(buf.join("\n"),off+qs)}</blockquote>`);continue;
     }
-    if(LIST_RX.test(raw)){const r=parseList(lines,i,off);out.push(r.html);i=r.next;continue;}
+    if(isListLine(raw)){const r=parseList(lines,i,off);out.push(r.html);i=r.next;continue;}
     if(isTableAt(lines,i)){
       const aligns=splitRow(lines[i+1]).map(c=>{c=c.trim();const l=c.startsWith(":"),r=c.endsWith(":");return l&&r?"center":r?"right":l?"left":"";});
       const head=splitRow(raw);i+=2;const rows=[];
@@ -4852,7 +4863,7 @@ function renderMD(src,off=0){
     const buf=[raw];i++;
     while(i<lines.length){
       const l=lines[i];
-      if(isBlank(l)||/^#{1,6}\s/.test(l)||/^\s*>/.test(l)||/^\s*(`{3,}|~{3,})/.test(l)||LIST_RX.test(l)||isHr(l)||isTableAt(lines,i))break;
+      if(isBlank(l)||/^#{1,6}\s/.test(l)||/^\s*>/.test(l)||/^\s*(`{3,}|~{3,})/.test(l)||isListLine(l)||isHr(l)||isTableAt(lines,i))break;
       buf.push(l);i++;
     }
     out.push(`<p>${buf.map(inlR).join("<br>")}</p>`);
@@ -5545,7 +5556,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v3.2 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v3.3 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;
@@ -5814,6 +5825,7 @@ function toStandardMd(src){
     if(fence!==null)return line;
     return line.split(/(`[^`\n]*`)/).map((part,i)=>{
       if(i%2)return part;   /* inline code */
+      if(i===0&&/^\s*\[[ xX]\](\s|$)/.test(part))part=part.replace(/^(\s*)/,"$1- ");
       return part
         .replace(/==(?:<(?:yellow|red|orange|green|blue|purple)>)?([^=\n]+)==/gi,"$1")
         .replace(/(^|[^~])~(?!~)([^~\n]+?)~(?!~)/g,"$1$2");
@@ -6666,6 +6678,29 @@ bindPdfUI();
       e.preventDefault();
       const s=ta.selectionStart,en=ta.selectionEnd,v=ta.value;
       const multi=v.slice(s,en).includes("\n");
+      /* on a list line, Tab indents the whole item (bullet and all), Shift-Tab brings it back out */
+      if(!multi){
+        const a=v.lastIndexOf("\n",s-1)+1;let le=v.indexOf("\n",s);if(le<0)le=v.length;
+        const line=v.slice(a,le);
+        if(LIST_RX.test(line)||TASK_LINE.test(line)){
+          let nl,d;
+          if(e.shiftKey){const m=line.match(/^( {1,2}|\t)/);if(!m)return;nl=line.slice(m[0].length);d=-m[0].length;}
+          else{nl="  "+line;d=2;}
+          /* a numbered item starts at 1 under a new parent, and carries on its new list's count when brought out */
+          const om=nl.match(/^(\s*)(\d+)([.)])/);
+          if(om){
+            const ind=om[1].replace(/\t/g,"  ").length;let num=1;
+            const prev=v.slice(0,a).split("\n");prev.pop();
+            for(let i=prev.length-1;i>=0;i--){const pl=prev[i];if(!pl.trim())continue;
+              const pi=(pl.match(/^\s*/)[0]).replace(/\t/g,"  ").length,pm=pl.match(/^\s*(\d+)[.)]\s/);
+              if(pi===ind){if(pm)num=+pm[1]+1;break;}
+              if(pi<ind)break;}
+            const rep=om[1]+num+om[3];d+=rep.length-om[0].length;nl=rep+nl.slice(om[0].length);
+          }
+          replaceRange(a,le,nl,Math.max(a,s+d),Math.max(a,en+d));
+          return;
+        }
+      }
       if(!multi&&!e.shiftKey){ins("  ");return;}
       const[a,b]=lineRange();
       const out=v.slice(a,b).split("\n").map(l=>e.shiftKey?l.replace(/^( {1,2}|\t)/,""):"  "+l).join("\n");
@@ -6675,7 +6710,9 @@ bindPdfUI();
       const v=ta.value,s=ta.selectionStart,a=v.lastIndexOf("\n",s-1)+1,line=v.slice(a,s);
       const fences=(v.slice(0,s).match(/^\s*(```|~~~)/gm)||[]).length;
       if(fences%2===1)return;
-      const m=/^(\s*)(?:(\d+)([.)])|([-*+]|>))\s+(\[[ xX]\]\s+)?/.exec(line);
+      const bt=/^(\s*)\[[ xX]\](?:\s+|$)/.exec(line);
+      if(bt){e.preventDefault();if(line.length===bt[0].length){replaceRange(a,s,"",a,a);return;}ins("\n"+bt[1]+"[ ] ");return;}
+      const m=/^(\s*)(?:(\d+)([.)])|([-*+]|>))\s+(\[[ xX]\](?:\s+|$))?/.exec(line);
       if(!m)return;
       e.preventDefault();
       if(line.length===m[0].length){replaceRange(a,s,"",a,a);return;}
