@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v3.1
+  mdnotes — a markdown notes console for iPad  ·  v3.2
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -430,7 +430,9 @@ mark{background:var(--hl);color:var(--hl-text);border-radius:3px;padding:0 2px;}
 *{scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
 
 /* ============================== APP FRAME ============================== */
-#app{position:fixed;left:0;right:0;top:0;height:100dvh;display:flex;overflow:hidden;
+/* pinned to all four edges: in a Home Screen app with a see-through status bar, iPadOS measures
+   100vh/100dvh as the screen minus the status bar, which left an empty strip along the bottom */
+#app{position:fixed;inset:0;display:flex;overflow:hidden;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
   background:radial-gradient(900px 500px at 12% -8%, var(--glow1), transparent 60%),radial-gradient(800px 600px at 108% 112%, var(--glow2), transparent 60%),var(--bg);}
 #sidebar{width:var(--sbw);flex:none;display:flex;flex-direction:column;min-height:0;background:linear-gradient(180deg,var(--panel),var(--bg) 140%);border-right:1px solid var(--border);transition:margin-left .22s ease;}
@@ -893,7 +895,7 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v3.1</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v3.2</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1049,7 +1051,8 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
     <div class="set-row"><span class="slab">Line numbers</span><label class="switch"><input type="checkbox" id="setLn" checked><i></i></label></div>
     <div class="pop-title">READING</div>
     <div class="set-row"><span class="slab">Image size</span><input type="range" id="setImg" min="20" max="100" step="5" value="100"><span class="sval" id="setImgVal">100%</span></div>
-    <div class="set-row"><span class="slab">Diagram size</span><input type="range" id="setNn" min="20" max="100" step="5" value="50"><span class="sval" id="setNnVal">50%</span></div>
+    <div class="set-row"><span class="slab">nomnoml diagrams</span><input type="range" id="setNn" min="20" max="100" step="5" value="50"><span class="sval" id="setNnVal">50%</span></div>
+    <div class="set-row"><span class="slab">D2 diagrams</span><input type="range" id="setD2" min="20" max="100" step="5" value="50"><span class="sval" id="setD2Val">50%</span></div>
     <div class="set-row"><span class="slab">Page margins</span><input type="range" id="setMargin" min="0" max="30" step="1" value="12"><span class="sval" id="setMarginVal">12%</span></div>
     <div class="pop-title">DISPLAY</div>
     <div class="set-row"><span class="slab">CRT effects</span><label class="switch"><input type="checkbox" id="setCrt" checked><i></i></label></div>
@@ -1083,7 +1086,8 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
     <div class="set-row"><span class="slab">Code blocks</span><span class="selwrap"><select id="pdfCode" class="libsel"><option value="shaded">Shaded</option><option value="bar">Shaded + bar</option><option value="plain">Plain</option></select></span></div>
     <div class="set-row"><span class="slab">Render diagrams (nomnoml, D2)</span><label class="switch"><input type="checkbox" id="pdfNomnoml"><i></i></label></div>
     <div class="set-row"><span class="slab">Image size</span><input type="range" id="pdfImg" min="20" max="100" step="5" value="100"><span class="sval" id="pdfImgVal">100%</span></div>
-    <div class="set-row"><span class="slab">Diagram size</span><input type="range" id="pdfNn" min="20" max="100" step="5" value="50"><span class="sval" id="pdfNnVal">50%</span></div>
+    <div class="set-row"><span class="slab">nomnoml diagrams</span><input type="range" id="pdfNn" min="20" max="100" step="5" value="50"><span class="sval" id="pdfNnVal">50%</span></div>
+    <div class="set-row"><span class="slab">D2 diagrams</span><input type="range" id="pdfD2" min="20" max="100" step="5" value="50"><span class="sval" id="pdfD2Val">50%</span></div>
     <div class="set-row"><span class="slab">Line under main title</span><label class="switch"><input type="checkbox" id="pdfRule"><i></i></label></div>
     <div class="set-row"><span class="slab">Footer text</span><label class="switch"><input type="checkbox" id="pdfFooter"><i></i></label></div>
     <div class="set-row"><span class="slab">Page numbers</span><label class="switch"><input type="checkbox" id="pdfNums"><i></i></label></div>
@@ -1132,7 +1136,7 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v3.1 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v3.2 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -3119,7 +3123,7 @@ function ensureWebFonts(){
 
 /* ============================== STATE ============================== */
 const KEY="mdnotes.v1",OLD_KEY="mdterm.v1";
-const DEF_PREFS={theme:"midnight",mode:"write",fontSize:15,lineNumbers:true,crt:true,sound:true,type:false,sort:"edited",filter:"folder",font:"sf",lastFolder:null,pdfSize:"letter",pdfBody:"sans",nnSize:50,imgSize:100,readMargin:12,pdfNnSize:50,pdfImgSize:100,
+const DEF_PREFS={theme:"midnight",mode:"write",fontSize:15,lineNumbers:true,crt:true,sound:true,type:false,sort:"edited",filter:"folder",font:"sf",lastFolder:null,pdfSize:"letter",pdfBody:"sans",nnSize:50,d2Size:50,pdfD2Size:50,imgSize:100,readMargin:12,pdfNnSize:50,pdfImgSize:100,
   pdfFont:"helv",pdfHeadFont:"same",pdfCodeFont:"courier",pdfFontSize:11,pdfLine:"normal",pdfMargin:"normal",pdfAlign:"left",pdfPaper:"white",pdfTheme:"none",pdfCustom:{head:"#1f2937",bold:"#b3261e",italic:"#5b6b8c",mark:"#ffe14d",link:"#0b6bcb"},pdfCode:"shaded",pdfRule:true,pdfNomnoml:true,pdfFooter:true,pdfNums:true};
 let notes=[],folders=[],activeId=null,prefs={...DEF_PREFS},storageOK=true;
 const ui={query:"",folderId:null,selectMode:false,selection:new Set(),sbOpen:window.innerWidth>=900,mode:"write",focus:false,setTab:"appearance"};
@@ -3261,6 +3265,9 @@ function load(){
     prefs={...DEF_PREFS,...(d.prefs||{})};
     /* v2.7: PDF diagram size used to follow the on-screen one */
     if(d.prefs&&d.prefs.nnSize!=null&&d.prefs.pdfNnSize==null)prefs.pdfNnSize=d.prefs.nnSize;
+    /* v3.2: D2 gets its own sizes, starting from the shared ones it used before */
+    if(d.prefs&&d.prefs.d2Size==null&&d.prefs.nnSize!=null)prefs.d2Size=d.prefs.nnSize;
+    if(d.prefs&&d.prefs.pdfD2Size==null&&(d.prefs.pdfNnSize!=null||d.prefs.nnSize!=null))prefs.pdfD2Size=d.prefs.pdfNnSize??d.prefs.nnSize;
     if(migrated&&prefs.filter==="all")prefs.filter="folder";
     if(!["folder","all","pinned"].includes(prefs.filter))prefs.filter="folder";
     if(!["write","read"].includes(prefs.mode))prefs.mode="write";
@@ -4653,7 +4660,8 @@ function nnThemeDirectives(){
   ].join("\n")+"\n";
 }
 function nnSizeSvg(sv){
-  const pct=Math.min(100,Math.max(20,+prefs.nnSize||50)),w=+sv.dataset.w||0;
+  const d2=!!sv.closest(".cb.d2");
+  const pct=Math.min(100,Math.max(20,+(d2?prefs.d2Size:prefs.nnSize)||50)),w=+sv.dataset.w||0;
   sv.style.width=pct+"%";
   sv.style.maxWidth=w?Math.round(w*pct/25)+"px":"none";
 }
@@ -4745,7 +4753,7 @@ function renderD2In(root){
     });
   });
 }
-/* PDF: the same diagram in the PDF's own colours, as a sharp image, sized by PDF → Diagram size */
+/* PDF: the same diagram in the PDF's own colours, as a sharp image, sized by PDF → D2 diagrams */
 async function drawD2(doc,el,x,w,o){
   const code=((el.querySelector(".nn-src code")||{}).textContent)||"";
   if(!code.trim())return false;
@@ -4763,7 +4771,7 @@ async function drawD2(doc,el,x,w,o){
     const ctx=c.getContext("2d");ctx.fillStyle=S.paperHex;ctx.fillRect(0,0,cw,ch);ctx.drawImage(im,0,0,cw,ch);
     const url=c.toDataURL("image/jpeg",.93);
     const jpg={data:atob(url.split(",")[1]),w:cw,h:ch};
-    const pct=Math.min(100,Math.max(20,+prefs.pdfNnSize||50));
+    const pct=Math.min(100,Math.max(20,+prefs.pdfD2Size||50));
     let dw=Math.min(w*pct/100,nw*(pct/25)*.75),dh=dw*nh/nw;
     const maxH=doc.H-doc.margin*2-20;
     if(dh>maxH){dh=maxH;dw=dh*nw/nh;}
@@ -5227,7 +5235,7 @@ async function drawImageBlock(doc,imgEl,x,w,o){
     doc.ensure(18);doc.text("[image unavailable]",x,doc.y-10,9,"F3",PDFX.sty.gray);doc.y-=18;
   }
 }
-/* nomnoml → SVG → high-res JPEG, sized by PDF → Diagram size with the same rule as reading mode, centred */
+/* nomnoml → SVG → high-res JPEG, sized by PDF → nomnoml diagrams with the same rule as reading mode, centred */
 async function drawNomnoml(doc,el,x,w,o){
   const code=((el.querySelector(".nn-src code")||{}).textContent)||"";
   if(!code.trim()||typeof nomnoml==="undefined")return false;
@@ -5537,7 +5545,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v3.1 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v3.2 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;
@@ -6165,12 +6173,14 @@ function applyPrefs(){
   setFont(prefs.font,true);
   setEditorFontSize(prefs.fontSize);
   $("setSize").value=prefs.fontSize;$("setSizeVal").textContent=prefs.fontSize+"px";
-  $("setNn").value=prefs.nnSize;$("setNnVal").textContent=prefs.nnSize+"%";applyNnSize();
+  $("setNn").value=prefs.nnSize;$("setNnVal").textContent=prefs.nnSize+"%";
+  $("setD2").value=prefs.d2Size;$("setD2Val").textContent=prefs.d2Size+"%";applyNnSize();
   $("setImg").value=prefs.imgSize;$("setImgVal").textContent=prefs.imgSize+"%";applyImgSize();
   $("setMargin").value=prefs.readMargin;$("setMarginVal").textContent=prefs.readMargin+"%";
   document.documentElement.style.setProperty("--read-margin",prefs.readMargin);
   $("pdfImg").value=prefs.pdfImgSize;$("pdfImgVal").textContent=prefs.pdfImgSize+"%";
   $("pdfNn").value=prefs.pdfNnSize;$("pdfNnVal").textContent=prefs.pdfNnSize+"%";
+  $("pdfD2").value=prefs.pdfD2Size;$("pdfD2Val").textContent=prefs.pdfD2Size+"%";
   editorPane.classList.toggle("no-ln",!prefs.lineNumbers);
   $("setLn").checked=prefs.lineNumbers;
   document.documentElement.classList.toggle("no-crt",!prefs.crt);
@@ -6617,6 +6627,8 @@ function wire(){
   });
   $("pdfImg").addEventListener("input",e=>{prefs.pdfImgSize=+e.target.value;$("pdfImgVal").textContent=prefs.pdfImgSize+"%";markDirty();});
   $("pdfNn").addEventListener("input",e=>{prefs.pdfNnSize=+e.target.value;$("pdfNnVal").textContent=prefs.pdfNnSize+"%";markDirty();});
+  $("pdfD2").addEventListener("input",e=>{prefs.pdfD2Size=+e.target.value;$("pdfD2Val").textContent=prefs.pdfD2Size+"%";markDirty();});
+  $("setD2").addEventListener("input",e=>{prefs.d2Size=+e.target.value;$("setD2Val").textContent=prefs.d2Size+"%";applyNnSize();markDirty();});
   $("setLn").addEventListener("change",e=>{prefs.lineNumbers=e.target.checked;editorPane.classList.toggle("no-ln",!prefs.lineNumbers);if(activeNote())buildHighlight();markDirty();sfx("toggle");});
   $("setCrt").addEventListener("change",e=>{prefs.crt=e.target.checked;document.documentElement.classList.toggle("no-crt",!prefs.crt);markDirty();sfx("toggle");});
   $("setSnd").addEventListener("change",e=>{ensureAudio();prefs.sound=e.target.checked;syncSoundUI();markDirty();sfx("toggle");});

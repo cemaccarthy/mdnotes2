@@ -106,7 +106,7 @@ See the **Markdown field guide** note, which you can add from Settings → GitHu
 - ` ```nomnoml ` and ` ```d2 ` blocks are drawn as diagrams in Read view and in PDFs, in the current theme's colours.
   - D2 ([d2lang.com](https://d2lang.com)) is loaded the first time a note uses it (about 8 MB from jsDelivr), so that first time needs an internet connection.
   - D2 mistakes show under the block, with the line number inside the block.
-  - The diagram size sliders (Settings → Editor → Reading, and Settings → PDF) apply to both kinds.
+  - Each kind has its own size: **nomnoml diagrams** and **D2 diagrams** sliders in Settings → Editor → Reading (on screen) and in Settings → PDF → Content (in exported PDFs), so all four can be set independently.
 - In Write mode, every line of a code block, from its opening ` ``` ` to its closing one, is tinted with the theme's code colour, and nomnoml and D2 code are highlighted.
 - Brackets, quotes and Markdown markers close themselves, and ` ``` ` creates a code block for you.
 - **Export as standard .md** (⋯ menu) removes the syntax only mdnotes understands, so the file reads cleanly in other apps.
