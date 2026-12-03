@@ -4187,8 +4187,11 @@ function paper(when,span,grains,{lo=2200,hi=5200,gain=.035,pan=0}={}){
     hiss({when:when+k*span+rnd(0,span/grains),dur:rnd(.012,.03),type:"bandpass",freq:rnd(lo,hi),q:rnd(.5,1.2),gain:gain*(.35+.65*env)*rnd(.6,1),pan:pan+rnd(-.15,.15),send:.3});
   }
 }
+let SFX_LAST=0;const SFX_LOG=[];
 function sfx(kind){
   if(!prefs.sound||!AC)return;
+  SFX_LAST=performance.now();
+  SFX_LOG.push(kind);if(SFX_LOG.length>50)SFX_LOG.shift();
   if(AC.state==="suspended")AC.resume();
   BOOST=SFX_LEVEL[kind]||1;
   try{playSfx(kind);}finally{BOOST=1;}
@@ -5162,7 +5165,17 @@ function makeDoc(W,H,margin){
   const pages=[];let ops=[],y=H-margin;
   const doc={W,H,margin,pages,
     get y(){return y;},set y(v){y=v;},
-    newPage(){if(ops.length)pages.push(ops.join("\n"));ops=[];y=H-margin;},
+    newPage(){if(ops.length)pages.push(ops);ops=[];y=H-margin;},
+    /* where a block starts; behind() later paints under everything drawn since, on every page it spans */
+    mark(){return{page:pages.length,idx:ops.length,y};},
+    behind(m,fn){
+      const last=pages.length;
+      for(let p=m.page;p<=last;p++){
+        const arr=p<last?pages[p]:ops;if(!arr)continue;
+        const add=fn(p===m.page?m.y:H-margin+5,p===last?y:margin);   /* a continued block gets a little room above its text */
+        if(add&&add.length)arr.splice(p===m.page?m.idx:0,0,...add);
+      }
+    },
     ensure(h){if(y-h<margin)doc.newPage();},
     text(str,x,yy,size,font,color,tw){ops.push(`BT /${font} ${size} Tf ${color} rg ${tw?tw.toFixed(3)+" Tw ":""}1 0 0 1 ${x.toFixed(2)} ${yy.toFixed(2)} Tm (${pdfEsc(str)}) Tj${tw?" 0 Tw":""} ET`);},
     rect(x,yy,w,h,color){ops.push(`${color} rg ${x.toFixed(2)} ${yy.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`);},
@@ -5172,7 +5185,7 @@ function makeDoc(W,H,margin){
       const d=paths.map(p=>p.map((q,i)=>`${q[0].toFixed(2)} ${q[1].toFixed(2)} ${i?"l":"m"}`).join(" ")+(mode==="f"?" h":"")).join(" ");
       ops.push(mode==="f"?`${color} rg ${d} f`:`${color} RG ${lw||1} w 1 J 1 j ${d} S`);},
     image(name,x,yy,w,h){ops.push(`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${yy.toFixed(2)} cm /${name} Do Q`);},
-    finish(){if(ops.length)pages.push(ops.join("\n"));return pages;}
+    finish(){if(ops.length)pages.push(ops);return pages.map(a=>a.join("\n"));}
   };
   return doc;
 }
@@ -5471,9 +5484,18 @@ async function drawBlock(doc,el,x,w,o){
     drawCodeBlock(doc,el,x,w,o);return;
   }
   if(tag==="BLOCKQUOTE"){
-    const o2={...o,color:S.gray,barX:x+2};
-    await drawBlocks(doc,el,x+14,Math.max(40,w-14),o2);
-    doc.y-=4;
+    /* a shaded block with a bar down its left side and rounded right corners, as in Read view */
+    doc.ensure(bs*PDFX.lineMul+16);doc.y-=2;
+    const m=doc.mark();doc.y-=7;
+    await drawBlocks(doc,el,x+13,Math.max(40,w-20),{...o,color:o.color||S.ink,barX:null});
+    doc.y-=1;
+    const bar=S.bar===LIGHT?S.gray:S.bar,f=v=>v.toFixed(2);
+    doc.behind(m,(top,bot)=>{
+      const x0=x,x1=x+w,r=Math.min(5,(top-bot)/2),k=r*.5523;
+      return[`${S.codeBg} rg ${f(x0)} ${f(bot)} m ${f(x1-r)} ${f(bot)} l ${f(x1-r+k)} ${f(bot)} ${f(x1)} ${f(bot+r-k)} ${f(x1)} ${f(bot+r)} c ${f(x1)} ${f(top-r)} l ${f(x1)} ${f(top-r+k)} ${f(x1-r+k)} ${f(top)} ${f(x1-r)} ${f(top)} c ${f(x0)} ${f(top)} l h f`,
+        `${bar} rg ${f(x0)} ${f(bot)} 3 ${f(top-bot)} re f`];
+    });
+    doc.y-=8;
     return;
   }
   if(tag==="UL"||tag==="OL"){await drawList(doc,el,x,w,o,0);return;}
@@ -6875,6 +6897,15 @@ bindPdfUI();
   const onMq=()=>{setSidebar(mqWide.matches);setTimeout(moveThumb,260);};
   if(mqWide.addEventListener)mqWide.addEventListener("change",onMq);else if(mqWide.addListener)mqWide.addListener(onMq);
   ["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,ensureAudio,{once:true,passive:true}));
+  /* every button, row and switch makes a sound: if its own action didn't play one, a soft tap does.
+     Decided after the click has run, so it works even where a handler stops the event. */
+  document.addEventListener("click",e=>{
+    const el=e.target&&e.target.closest&&e.target.closest('button,.note-item,.folder-row,.crumb,.theme-card,.font-row,label.switch,summary,[role="button"],[role="tab"],[role="radio"]');
+    if(!el||el.disabled||el.closest("#lines,#ta"))return;
+    ensureAudio();if(AC&&AC.state==="suspended")AC.resume();
+    const t=performance.now();
+    setTimeout(()=>{if(SFX_LAST<t)sfx("tap");},0);
+  },true);
 }
 
 /* ---------- drag to reorder (manual sort) ---------- */
@@ -6933,7 +6964,7 @@ async function init(){
   renderList(true);
   updateStats();
   /* automated tests only (index.html#mdn-test): a handle on the app's internals */
-  if(location.hash==="#mdn-test")window.__mdn={get notes(){return notes;},get folders(){return folders;},get ghCfg(){return ghCfg;},get prefs(){return prefs;},ui,GH,
+  if(location.hash==="#mdn-test")window.__mdn={get sfxLog(){return SFX_LOG;},get notes(){return notes;},get folders(){return folders;},get ghCfg(){return ghCfg;},get prefs(){return prefs;},ui,GH,
     notePath,folderDir,openNote,newNote,ghSync,persist,setMode,insertImages,syncSetTab,openPop,renderList,popSettings,$};
   /* A fresh launch shows the link screen; returning to a running app reconnects silently */
   let warm=null;try{warm=sessionStorage.getItem(GH_SESSION);}catch(e){}

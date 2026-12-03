@@ -103,6 +103,7 @@ See the **Markdown field guide** note, which you can add from Settings → GitHu
 
 - `**bold**`, `*italic*`, `~underline~`, `~~strikethrough~~`, `` `code` ``
 - `==highlight==` in yellow, or `==<red>…==`, `<orange>`, `<green>`, `<blue>`, `<purple>`. The colours follow the current theme.
+- Quotes (`> …`) export to PDF as a shaded block with a bar down the left, like in Read view, even across page breaks.
 - ` ```nomnoml ` and ` ```d2 ` blocks are drawn as diagrams in Read view and in PDFs, in the current theme's colours.
   - D2 ([d2lang.com](https://d2lang.com)) is loaded the first time a note uses it (about 8 MB from jsDelivr), so that first time needs an internet connection.
   - D2 mistakes show under the block, with the line number inside the block.
@@ -130,7 +131,7 @@ Interface sounds (Settings → Editor → Sound) are modelled on real ones rathe
 
 | Action | Sound |
 |---|---|
-| Buttons | A fingertip tap on a wooden desk |
+| Buttons | A fingertip tap on a wooden desk (every button, menu row, tab and switch makes a sound) |
 | Switches and toggles | A small switch pressed and released |
 | Ticks and confirmations | A light ceramic tick |
 | Opening a note | A page turning |
