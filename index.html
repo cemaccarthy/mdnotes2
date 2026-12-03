@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v3.5
+  mdnotes — a markdown notes console for iPad  ·  v3.6
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -668,6 +668,12 @@ html[data-group="crt"] .nm{color:inherit;font-weight:inherit;font-style:inherit;
 .md mark{background:var(--hl);color:var(--hl-text);padding:0 3px;}
 .md .cb{margin:.9em 0;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--code-bg);}
 .md .cb-h{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;background:var(--raised);border-bottom:1px solid var(--border);font-size:10.5px;color:var(--muted);letter-spacing:.8px;}
+.md .cb.nn .cb-h span:first-child{flex:1;}
+.cb-size{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:var(--muted);padding:2px 7px;border-radius:5px;border:1px solid transparent;margin-right:4px;}
+.cb-size:hover{color:var(--accent);border-color:var(--border);}
+.cb-size.on{color:var(--accent);}
+.cb-size svg{width:12px;height:12px;}
+#popDiag{width:280px;}
 .cb-copy{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:var(--muted);padding:2px 7px;border-radius:5px;border:1px solid transparent;}
 .cb-copy:hover{color:var(--accent);border-color:var(--border);}
 .cb-copy svg{width:12px;height:12px;}
@@ -902,7 +908,7 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v3.5</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v3.6</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1011,6 +1017,7 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
   </main>
 </div>
 
+<div id="popDiag" class="pop" hidden></div>
 <div id="popInfo" class="pop info-pop" hidden>
   <div class="pop-title">HOW MDNOTES WORKS</div>
   <dl>
@@ -1029,7 +1036,7 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
     <dd>Return starts the next item; Return on an empty one ends the list. Tab / Shift-Tab indents / outdents an item.</dd>
     <dt>Blocks</dt>
     <dd><code>&gt; quote</code> · <code>| a | b |</code> + <code>|---|---|</code> table · <code>```lang</code> … <code>```</code> code block</dd>
-    <dd><code>```nomnoml</code> or <code>```d2</code> → a diagram in Read and PDF</dd>
+    <dd><code>```nomnoml</code> or <code>```d2</code> → a diagram in Read and PDF. In Read view, a diagram's <b>size</b> button sets its size for that note.</dd>
     <dt>Links &amp; pictures</dt>
     <dd><code>[text](https://…)</code> link · <code>![alt](…)</code> picture — or the <b>Photo</b> and <b>Link</b> buttons above the editor.</dd>
     <dt>Typing</dt>
@@ -1145,7 +1152,7 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v3.5 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v3.6 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -3259,7 +3266,7 @@ function seedData(){
   ]};
 }
 function normalizeNote(n){
-  return {id:String(n.id||uid()),file:String(n.file||""),content:String(n.content||""),created:+n.created||now(),updated:+n.updated||now(),pinned:!!n.pinned,order:Number.isFinite(+n.order)?+n.order:0,folderId:n.folderId||null};
+  return {id:String(n.id||uid()),file:String(n.file||""),content:String(n.content||""),created:+n.created||now(),updated:+n.updated||now(),pinned:!!n.pinned,order:Number.isFinite(+n.order)?+n.order:0,folderId:n.folderId||null,diag:n.diag&&typeof n.diag==="object"?{...n.diag}:{}};
 }
 function load(){
   /* Only preferences live on the device now. Notes from earlier versions are moved aside
@@ -3514,15 +3521,18 @@ function subtreeIds(fid){const ids=new Set([fid]);let grew=true,g=0;while(grew&&
 
 /* ---- the files the repository should contain right now ---- */
 function ghMetaText(){
-  const pinned=[],order={},times={};
+  const pinned=[],order={},times={},diagrams={};
   for(const n of notes){
     const rel=ghRel(notePath(n));
     if(n.pinned)pinned.push(rel);
+    if(n.diag&&Object.keys(n.diag).length)diagrams[rel]=Object.fromEntries(Object.keys(n.diag).sort((a,b)=>a-b).map(k=>[k,n.diag[k]]));
     order[rel]=n.order||0;
     times[rel]=[Math.round((n.created||0)/1000),Math.round((n.updated||0)/1000)];
   }
   const so=o=>Object.fromEntries(Object.keys(o).sort().map(k=>[k,o[k]]));
-  return JSON.stringify({app:"mdnotes",version:1,pinned:pinned.sort(),order:so(order),times:so(times)},null,1)+"\n";
+  const meta={app:"mdnotes",version:1,pinned:pinned.sort(),order:so(order),times:so(times)};
+  if(Object.keys(diagrams).length)meta.diagrams=so(diagrams);   /* Read-view sizes of individual diagrams */
+  return JSON.stringify(meta,null,1)+"\n";
 }
 function ghDesired(){
   const out={},R=ghR(),withNotes=new Set();
@@ -3548,7 +3558,7 @@ function ghMetaMeaningful(text){
   const b=GH.base[ghR()+".mdnotes.json"];if(!b)return true;
   try{
     const o=JSON.parse(b.text||"{}"),n=JSON.parse(text),J=JSON.stringify;
-    return J(o.pinned)!==J(n.pinned)||J(o.order)!==J(n.order)||Object.keys(o.times||{}).join()!==Object.keys(n.times||{}).join();
+    return J(o.pinned)!==J(n.pinned)||J(o.order)!==J(n.order)||J(o.diagrams||{})!==J(n.diagrams||{})||Object.keys(o.times||{}).join()!==Object.keys(n.times||{}).join();
   }catch(e){return true;}
 }
 function ghRealDiff(){return ghDiff().filter(c=>ghKind(c.path)!=="meta"||c.del||ghMetaMeaningful(c.text));}
@@ -3793,10 +3803,11 @@ function dedupeConflicts(){
 }
 function ghApplyMeta(text){
   let m;try{m=JSON.parse(text);}catch(e){return;}
-  const pinned=new Set(Array.isArray(m.pinned)?m.pinned:[]),order=m.order||{},times=m.times||{};
+  const pinned=new Set(Array.isArray(m.pinned)?m.pinned:[]),order=m.order||{},times=m.times||{},diagrams=m.diagrams||{};
   for(const n of notes){
     const rel=ghRel(notePath(n));
     n.pinned=pinned.has(rel);
+    n.diag=diagrams[rel]&&typeof diagrams[rel]==="object"?{...diagrams[rel]}:{};
     if(Number.isFinite(+order[rel]))n.order=+order[rel];
     const t=times[rel];if(Array.isArray(t)){if(t[0])n.created=t[0]*1000;if(t[1])n.updated=t[1]*1000;}
   }
@@ -4722,9 +4733,31 @@ function nnThemeDirectives(){
     "#.accent: stroke="+v("--accent","#6af")+" fill="+v("--raised","#222")
   ].join("\n")+"\n";
 }
+/* ---- per-diagram size in Read view: the "size" button in a diagram's header ---- */
+let DIAG_N=0;
+const diagSizeBtn=i=>`<button class="cb-size" type="button" data-di="${i}" aria-label="Size of this diagram" title="Size of this diagram (Read view only)">${IC.expand}<span>size</span></button>`;
+function diagDefault(box){return Math.min(100,Math.max(20,+(box&&box.classList.contains("d2")?prefs.d2Size:prefs.nnSize)||50));}
+function diagOwn(box){const n=activeNote(),i=box&&box.dataset.di;return n&&n.diag&&i!=null&&n.diag[i]!=null?Math.min(150,Math.max(10,+n.diag[i])):null;}
+function openDiagPop(btn){
+  const box=btn.closest(".cb.nn"),n=activeNote();if(!box||!n)return;
+  const di=box.dataset.di,def=diagDefault(box),own=diagOwn(box),cur=own??def;
+  popDiag.innerHTML=`<div class="pop-title">THIS DIAGRAM</div>
+    <div class="set-row"><span class="slab">Size</span><input type="range" id="diagSize" min="10" max="150" step="5" value="${cur}"><span class="sval" id="diagSizeVal">${cur}%</span></div>
+    <button class="menu-row" id="diagReset" type="button"${own==null?" disabled":""}>${IC.undo}<span class="mlab">Use the default (${def}%)</span></button>
+    <div class="pop-foot">Remembered for this note, in Read view only. PDFs use Settings → PDF.</div>`;
+  const apply=()=>{box.querySelectorAll(".nn-view svg").forEach(nnSizeSvg);};
+  $("diagSize").addEventListener("input",e=>{
+    n.diag={...(n.diag||{}),[di]:+e.target.value};$("diagSizeVal").textContent=e.target.value+"%";
+    $("diagReset").disabled=false;btn.classList.add("on");apply();persist();
+  });
+  $("diagReset").addEventListener("click",()=>{
+    const d={...(n.diag||{})};delete d[di];n.diag=d;btn.classList.remove("on");apply();persist();closePop();
+  });
+  openPop(popDiag,btn);
+}
 function nnSizeSvg(sv){
-  const d2=!!sv.closest(".cb.d2");
-  const pct=Math.min(100,Math.max(20,+(d2?prefs.d2Size:prefs.nnSize)||50)),w=+sv.dataset.w||0;
+  const d2=!!sv.closest(".cb.d2"),own=diagOwn(sv.closest(".cb.nn"));
+  const pct=own??Math.min(100,Math.max(20,+(d2?prefs.d2Size:prefs.nnSize)||50)),w=+sv.dataset.w||0;
   sv.style.width=pct+"%";
   sv.style.maxWidth=w?Math.round(w*pct/25)+"px":"none";
 }
@@ -4885,11 +4918,11 @@ function renderMD(src,off=0){
       i++;
       const code=buf.join("\n"),ci=CODE_STORE.push(code)-1;
       if(lang.toLowerCase()==="d2"){
-        out.push(`<div class="cb nn d2"><div class="cb-h"><span>d2</span><button class="cb-copy" type="button" data-ci="${ci}">${IC.copy}<span>copy</span></button></div><div class="nn-view" data-ci="${ci}"></div><pre class="nn-src"><code>${esc(code)}</code></pre></div>`);
+        out.push(`<div class="cb nn d2" data-di="${DIAG_N}"><div class="cb-h"><span>d2</span>${diagSizeBtn(DIAG_N++)}<button class="cb-copy" type="button" data-ci="${ci}">${IC.copy}<span>copy</span></button></div><div class="nn-view" data-ci="${ci}"></div><pre class="nn-src"><code>${esc(code)}</code></pre></div>`);
         continue;
       }
       if(lang.toLowerCase()==="nomnoml"){
-        out.push(`<div class="cb nn"><div class="cb-h"><span>nomnoml</span><button class="cb-copy" type="button" data-ci="${ci}">${IC.copy}<span>copy</span></button></div><div class="nn-view" data-ci="${ci}"></div><pre class="nn-src"><code>${esc(code)}</code></pre></div>`);
+        out.push(`<div class="cb nn" data-di="${DIAG_N}"><div class="cb-h"><span>nomnoml</span>${diagSizeBtn(DIAG_N++)}<button class="cb-copy" type="button" data-ci="${ci}">${IC.copy}<span>copy</span></button></div><div class="nn-view" data-ci="${ci}"></div><pre class="nn-src"><code>${esc(code)}</code></pre></div>`);
         continue;
       }
       out.push(`<div class="cb"><div class="cb-h"><span>${esc(lang||"text")}</span><button class="cb-copy" type="button" data-ci="${ci}">${IC.copy}<span>copy</span></button></div><pre><code>${esc(code)}</code></pre></div>`);
@@ -5606,7 +5639,7 @@ async function exportPDF(ids){
 const app=$("app"),scrim=$("scrim"),noteList=$("noteList"),
   preview=$("preview"),previewPane=$("previewPane"),workspace=$("workspace"),
   searchEl=$("search"),segThumb=$("segThumb"),toasts=$("toasts"),
-  popSettings=$("popSettings"),popInfo=$("popInfo"),popNote=$("popNote"),popFolder=$("popFolder"),popMove=$("popMove"),
+  popSettings=$("popSettings"),popInfo=$("popInfo"),popDiag=$("popDiag"),popNote=$("popNote"),popFolder=$("popFolder"),popMove=$("popMove"),
   dlgWrap=$("dlgWrap"),dlgInput=$("dlgInput");
 const segBtns=[...document.querySelectorAll("#seg button")];
 const mqWide=window.matchMedia("(min-width: 900px)");
@@ -5636,7 +5669,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v3.5 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v3.6 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;
@@ -5732,8 +5765,9 @@ function renderPreview(){
   CODE_STORE.length=0;
   if(!n){preview.innerHTML="";return;}
   const st=previewPane.scrollTop;
-  RENDER_DIR=noteRepoDir(n);
+  RENDER_DIR=noteRepoDir(n);DIAG_N=0;
   preview.innerHTML=n.content.trim()?renderMD(n.content,0):`<p class="pv-empty">Nothing to render yet — switch to Write.</p>`;
+  preview.querySelectorAll(".cb.nn").forEach(b=>{const s=b.querySelector(".cb-size");if(s)s.classList.toggle("on",diagOwn(b)!=null);});
   renderNomnomlIn(preview);
   renderD2In(preview);
   prepImages(preview);
@@ -6819,6 +6853,7 @@ bindPdfUI();
   ta.addEventListener("click",()=>{markCurLine();updatePos();});
 
   /* preview interactions */
+  previewPane.addEventListener("click",e=>{const sb=e.target.closest(".cb-size");if(sb){e.stopPropagation();openDiagPop(sb);}});
   previewPane.addEventListener("click",async e=>{
     const cp=e.target.closest(".cb-copy");
     if(cp){
