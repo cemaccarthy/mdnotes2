@@ -110,6 +110,9 @@ See the **Markdown field guide** note, which you can add from Settings → GitHu
 - In Write mode, every line of a code block, from its opening ` ``` ` to its closing one, is tinted with the theme's code colour, and nomnoml and D2 code are highlighted.
 - Brackets, quotes and Markdown markers close themselves, and ` ``` ` creates a code block for you.
 - In a list, Return starts the next item, and **Tab** indents the whole item (its bullet, number or checkbox moves with it). **Shift-Tab** brings it back out. A numbered item restarts at 1 when it's indented under a new parent, and carries on the outer count when brought back out.
+- **Bullet shapes:** write `-<shape>` instead of `-` to choose the bullet, e.g. `-<star> a bullet point`. Shapes: `disc`, `circle`, `square`, `diamond`, `star`, `sparkle`, `heart`, `triangle`, `arrow`, `chevron`, `check`, `cross`, `dash`, `plus`. They're drawn in the theme's accent colour, on screen and in PDFs. A plain `-` keeps the usual bullet, an unknown name falls back to it, and Return continues with the same shape. **Export as standard .md** turns them back into plain `-` bullets.
+- Return on a list item you haven't written anything in removes its bullet and ends the list.
+- **ⓘ** (top bar) has a one-screen guide to all the syntax mdnotes understands.
 - Checklists can mix with plain bullets. A checkbox shows as soon as you type `- [ ]`, even before its text, and a `[ ] task` line counts as a checkbox even without its own `- `. **Export as standard .md** adds the `- ` so other apps see it too.
 - **Export as standard .md** (⋯ menu) removes the syntax only mdnotes understands, so the file reads cleanly in other apps.
 

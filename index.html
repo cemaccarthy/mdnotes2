@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v3.3
+  mdnotes — a markdown notes console for iPad  ·  v3.4
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -687,6 +687,10 @@ html[data-group="crt"] .nm{color:inherit;font-weight:inherit;font-style:inherit;
 .md li{margin:.3em 0;}
 .md li::marker{color:var(--muted);font-weight:700;}
 .md li.task-li{list-style:none;margin-left:-1.5em;}
+/* bullet shapes: -<star> and friends, drawn in the theme's accent colour */
+.md li.shp{list-style:none;position:relative;}
+.md li.shp::before{content:"";position:absolute;left:-1.18em;top:.55em;width:.66em;height:.66em;background:var(--accent);-webkit-mask:var(--shp) center/contain no-repeat;mask:var(--shp) center/contain no-repeat;}
+.shp-sw{display:inline-block;width:.95em;height:.95em;vertical-align:-.12em;background:var(--accent);-webkit-mask:var(--shp) center/contain no-repeat;mask:var(--shp) center/contain no-repeat;}
 .md li.task-li label{display:flex;gap:9px;align-items:baseline;cursor:pointer;}
 .md li.task-li input{accent-color:var(--accent);width:15px;height:15px;flex:none;transform:translateY(2px);cursor:pointer;}
 .md li.task-li.done label span{opacity:.6;text-decoration:line-through;}
@@ -791,7 +795,10 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
 .gh-repo .gr-btns .mini{height:26px;font-size:11px;}
 .gh-repo .gr-btns .danger{color:var(--red);}
 .gh-empty{margin:0 10px 8px;font-size:11.5px;color:var(--muted);}
-.info-pop{width:340px;}
+.info-pop{width:380px;}
+.shape-list{display:inline;}
+.shp-item{display:inline-flex;align-items:center;gap:3px;margin:2px 6px 2px 0;white-space:nowrap;}
+.shp-item code{font-size:10px;}
 .info-pop dl{padding:0 12px 10px;font-size:11.5px;line-height:1.5;}
 .info-pop dt{margin:9px 0 3px;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);}
 .info-pop dd{margin:2px 0;color:var(--text);}
@@ -895,7 +902,7 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v3.3</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v3.4</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1008,26 +1015,28 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
   <div class="pop-title">HOW MDNOTES WORKS</div>
   <dl>
     <dt>Notes</dt>
-    <dd>Notes are <code>.md</code> files in your GitHub repository; folders mirror its folders.</dd>
-    <dd>New note → asks for a file name. ⋯ menu → rename, move, export.</dd>
-    <dd>Tap the open note again to close it.</dd>
-    <dd>Each note keeps its Write/Read view, and your place for 20 min.</dd>
-    <dd>Saves to GitHub after a pause — Settings → GitHub.</dd>
-    <dd>Up to 3 repositories, each with its own name — switch in Settings → GitHub or on the launch screen.</dd>
-    <dt>mdnotes syntax</dt>
-    <dd><code>==text==</code> <mark>highlight</mark></dd>
-    <dd><code>==&lt;red&gt;text==</code> <mark class="hl-red">red</mark> · also <mark class="hl-orange">orange</mark> <mark class="hl-green">green</mark> <mark class="hl-blue">blue</mark> <mark class="hl-purple">purple</mark></dd>
-    <dd><code>~text~</code> <u>underline</u> · <code>~~text~~</code> <s>strikethrough</s></dd>
-    <dd><code>```nomnoml</code> or <code>```d2</code> block → diagram in Read and PDF</dd>
-    <dd>Code blocks are tinted in Write mode, fence to fence.</dd>
-    <dd>⋯ → <i>Export as standard .md</i> strips mdnotes-only syntax.</dd>
+    <dd>Notes are <code>.md</code> files in your GitHub repository; folders mirror its folders. Up to 3 repositories — switch on the launch screen or in Settings → GitHub.</dd>
+    <dd>New note asks for a file name · ⋯ → rename, move, export · tap the open note again to close it.</dd>
+    <dd>Each note keeps its Write/Read view, and your place for 20 min. Saves to GitHub after a pause.</dd>
+    <dt>Text</dt>
+    <dd><code>**bold**</code> <b>bold</b> · <code>*italic*</code> <i>italic</i> · <code>***both***</code> <b><i>both</i></b></dd>
+    <dd><code>~underline~</code> <u>underline</u> · <code>~~strike~~</code> <s>strike</s> · <code>`code`</code> <code>code</code></dd>
+    <dd><code>==text==</code> <mark>highlight</mark> · <code>==&lt;red&gt;text==</code> <mark class="hl-red">red</mark> <mark class="hl-orange">orange</mark> <mark class="hl-green">green</mark> <mark class="hl-blue">blue</mark> <mark class="hl-purple">purple</mark></dd>
+    <dd><code># Heading</code> … <code>###### Heading</code> · <code>---</code> a line across</dd>
+    <dt>Lists</dt>
+    <dd><code>- item</code> bullet · <code>1. item</code> numbered · <code>- [ ] task</code> / <code>- [x] done</code> checkbox</dd>
+    <dd><code>-&lt;shape&gt; item</code> picks the bullet: <span class="shape-list" id="infoShapes"></span></dd>
+    <dd>Return starts the next item; Return on an empty one ends the list. Tab / Shift-Tab indents / outdents an item.</dd>
+    <dt>Blocks</dt>
+    <dd><code>&gt; quote</code> · <code>| a | b |</code> + <code>|---|---|</code> table · <code>```lang</code> … <code>```</code> code block</dd>
+    <dd><code>```nomnoml</code> or <code>```d2</code> → a diagram in Read and PDF</dd>
+    <dt>Links &amp; pictures</dt>
+    <dd><code>[text](https://…)</code> link · <code>![alt](…)</code> picture — or the <b>Photo</b> and <b>Link</b> buttons above the editor.</dd>
     <dt>Typing</dt>
-    <dd><code>( [ { &lt; " ' * _ ~ `</code> close themselves; type the closer to step over.</dd>
-    <dd>Select text, then type a marker or bracket to wrap it.</dd>
-    <dd><code>```</code> at a line start makes a code block.</dd>
+    <dd><code>( [ { &lt; " ' * _ ~ `</code> close themselves; type the closer to step over. Select text, then type one to wrap it. <code>```</code> at a line start makes a code block.</dd>
+    <dd>⋯ → <i>Export as standard .md</i> removes mdnotes-only syntax (highlights, ~underline~, bullet shapes).</dd>
     <dt>Keys</dt>
-    <dd>⌘K search · ⌘E write/read · ⌘⇧F full screen · ⌘S save</dd>
-    <dd>⌘B bold · ⌘I italic · ⌘U underline · ⌘⇧X strike · ⌘⇧P PDF</dd>
+    <dd>⌘K search · ⌘E write/read · ⌘⇧F full screen · ⌘S save · ⌘B ⌘I ⌘U bold/italic/underline · ⌘⇧X strike · ⌘⇧P PDF</dd>
   </dl>
 </div>
 <div id="popSettings" class="pop" hidden>
@@ -1136,7 +1145,7 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v3.3 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v3.4 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -2999,7 +3008,7 @@ function rel(t){
 const stripMd=s=>s
   .replace(/==(?:<(?:yellow|red|orange|green|blue|purple)>)?([^=]+)==/gi,"$1")
   .replace(/!\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/\[([^\]]*)\]\([^)]*\)/g,"$1")
-  .replace(/^#{1,6}\s+/,"").replace(/^\s*(?:>\s?)+/,"").replace(/^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?/,"")
+  .replace(/^#{1,6}\s+/,"").replace(/^\s*(?:>\s?)+/,"").replace(/^\s*(?:-<[a-zA-Z]+>|[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?/,"")
   .replace(/[*_~`]/g,"").replace(/\s+/g," ").trim();
 
 /* ============================== ICONS ============================== */
@@ -3207,6 +3216,9 @@ function seedData(){
     "2. Keep their numbers",
     "   - Nested bullets work",
     "   - Two spaces deep","",
+    "-<star> Pick a bullet shape with `-<shape>`: `-<star>`, `-<heart>`, `-<check>`, `-<arrow>`…",
+    "-<sparkle> The full list is under ⓘ — a plain `-` keeps the usual dot",
+    "",
     "- [ ] Tasks are interactive",
     "- A plain bullet can sit between them",
     "[ ] …and a checkbox line works even without its own dash",
@@ -4264,7 +4276,7 @@ function mdLine(raw){
     const done=m[2].toLowerCase()==="[x]";
     return esc(m[1])+`<span class="${done?"tk-tx":"tk-t"}">${esc(m[2])}</span>`+esc(m[3])+inl(esc(m[4]));
   }
-  if(m=raw.match(/^(\s*)([-*+]|\d{1,9}[.)])(\s+)(\[[ xX]\](?:\s+|$))?([\s\S]*)$/)){
+  if(m=raw.match(/^(\s*)(-<[a-zA-Z]+>|[-*+]|\d{1,9}[.)])(\s+)(\[[ xX]\](?:\s+|$))?([\s\S]*)$/)){
     const done=m[4]&&m[4].trim().toLowerCase()==="[x]";
     const task=m[4]?`<span class="${done?"tk-tx":"tk-t"}">${esc(m[4])}</span>`:"";
     return esc(m[1])+`<span class="tk-li">${esc(m[2])}</span>`+esc(m[3])+task+inl(esc(m[5]));
@@ -4591,7 +4603,40 @@ function inlR(text){
 }
 const isBlank=s=>/^\s*$/.test(s);
 const isHr=s=>/^\s{0,3}([-*_])\s*(?:\1\s*){2,}$/.test(s);
-const LIST_RX=/^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/;
+/* ---- list bullet shapes: "-<star> item". Each shape is drawn from points in a 10×10 box:
+   as a vector mask on screen (themed, crisp, never turned into an emoji) and as a path in PDFs. ---- */
+const ring=(cx,cy,r,n=28)=>Array.from({length:n},(_,i)=>[cx+r*Math.cos(2*Math.PI*i/n),cy+r*Math.sin(2*Math.PI*i/n)]);
+const starPts=(cx,cy,ro,ri,k)=>Array.from({length:k*2},(_,i)=>{const a=-Math.PI/2+Math.PI*i/k,r=i%2?ri:ro;return[cx+r*Math.cos(a),cy+r*Math.sin(a)];});
+const heartPts=()=>Array.from({length:40},(_,i)=>{const t=2*Math.PI*i/40;return[5+.27*16*Math.pow(Math.sin(t),3),5.2-.27*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))];});
+const BULLETS={
+  disc:{fill:[ring(5,5,2.4)]},
+  circle:{stroke:[[...ring(5,5,2.9),ring(5,5,2.9)[0]]]},
+  square:{fill:[[[2.6,2.6],[7.4,2.6],[7.4,7.4],[2.6,7.4]]]},
+  diamond:{fill:[[[5,1.6],[8.4,5],[5,8.4],[1.6,5]]]},
+  star:{fill:[starPts(5,5.3,4.4,1.9,5)]},
+  sparkle:{fill:[starPts(5,5,4.4,1.25,4)]},
+  heart:{fill:[heartPts()]},
+  triangle:{fill:[[[2.6,1.8],[8.6,5],[2.6,8.2]]]},
+  arrow:{stroke:[[[1.4,5],[8.4,5]],[[5.4,2],[8.4,5],[5.4,8]]]},
+  chevron:{stroke:[[[3.4,1.8],[6.8,5],[3.4,8.2]]]},
+  check:{stroke:[[[1.6,5.4],[4,7.9],[8.6,2.2]]]},
+  cross:{stroke:[[[2.3,2.3],[7.7,7.7]],[[7.7,2.3],[2.3,7.7]]]},
+  dash:{stroke:[[[1.8,5],[8.2,5]]]},
+  plus:{stroke:[[[5,1.6],[5,8.4]],[[1.6,5],[8.4,5]]]}
+};
+const BULLET_NAMES=Object.keys(BULLETS);
+const shapeOf=marker=>{const m=/^-<([a-z]+)>$/i.exec(marker||"");return m&&BULLETS[m[1].toLowerCase()]?m[1].toLowerCase():null;};
+const ptsD=pts=>pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(2)+" "+p[1].toFixed(2)).join("");
+const BULLET_MASK={};
+function bulletMask(name){
+  if(BULLET_MASK[name])return BULLET_MASK[name];
+  const s=BULLETS[name];let body="";
+  (s.fill||[]).forEach(p=>{body+=`<path d='${ptsD(p)}Z' fill='black'/>`;});
+  (s.stroke||[]).forEach(p=>{body+=`<path d='${ptsD(p)}' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/>`;});
+  return BULLET_MASK[name]=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'>${body}</svg>`)}")`;
+}
+const bulletSwatch=name=>`<span class="shp-sw" style="--shp:${esc(bulletMask(name))}"></span>`;
+const LIST_RX=/^(\s*)(-<[a-zA-Z]+>|[-*+]|\d{1,9}[.)])\s+(.*)$/;
 /* a checklist line written without its own "- " (e.g. under an ordinary bullet) still counts */
 const TASK_LINE=/^(\s*)\[([ xX])\](?:\s+(.*))?$/;
 const isListLine=l=>LIST_RX.test(l)||TASK_LINE.test(l);
@@ -4622,7 +4667,11 @@ function renderItems(nodes){
         const done=task[1]!==" ";
         cls=` class="task-li${done?" done":""}"`;
         inner=`<label><input type="checkbox" data-line="${n.line}"${done?" checked":""}><span>${inlR(n.text.slice(task[0].length))}</span></label>`;
-      }else inner=inlR(n.text);
+      }else{
+        inner=inlR(n.text);
+        const shp=shapeOf(n.marker);
+        if(shp)cls=` class="shp" data-shape="${shp}" style="--shp:${esc(bulletMask(shp))}"`;
+      }
       const cont=n.cont.map(c=>`<div class="li-cont">${inlR(c)}</div>`).join("");
       const kids=n.children.length?renderItems(n.children):"";
       h+=`<li${cls}>${inner}${cont}${kids}</li>`;i++;
@@ -5119,6 +5168,9 @@ function makeDoc(W,H,margin){
     rect(x,yy,w,h,color){ops.push(`${color} rg ${x.toFixed(2)} ${yy.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`);},
     strokeRect(x,yy,w,h,color,lw){ops.push(`${color} RG ${lw} w ${x.toFixed(2)} ${yy.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S`);},
     line(x1,y1,x2,y2,color,w,dash){ops.push(`${color} RG ${w} w ${dash?`[${dash}] 0 d `:""}${x1.toFixed(2)} ${y1.toFixed(2)} m ${x2.toFixed(2)} ${y2.toFixed(2)} l S${dash?" [] 0 d":""}`);},
+    poly(paths,color,mode,lw){   /* paths: arrays of [x,y]; mode "f" fills closed shapes, "S" strokes lines */
+      const d=paths.map(p=>p.map((q,i)=>`${q[0].toFixed(2)} ${q[1].toFixed(2)} ${i?"l":"m"}`).join(" ")+(mode==="f"?" h":"")).join(" ");
+      ops.push(mode==="f"?`${color} rg ${d} f`:`${color} RG ${lw||1} w 1 J 1 j ${d} S`);},
     image(name,x,yy,w,h){ops.push(`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${yy.toFixed(2)} cm /${name} Do Q`);},
     finish(){if(ops.length)pages.push(ops.join("\n"));return pages;}
   };
@@ -5324,6 +5376,12 @@ async function drawList(doc,el,x,w,o,depth){
           doc.strokeRect(x,base-1,8,8,S.gray,.8);
           if(done){doc.line(x+1.5,base+3,x+3.4,base+1.2,S.ink,1);doc.line(x+3.4,base+1.2,x+6.6,base+5.4,S.ink,1);}
         }else if(ordered){doc.text(num+".",x,base,size-.5,pdfFontName("sans",false,false),S.gray);}
+        else if(li.dataset&&li.dataset.shape&&BULLETS[li.dataset.shape]){
+          const sh=BULLETS[li.dataset.shape],k=size*.068,ox=x-.4*k,oy=base+size*.36+5*k;   /* 10×10 box, y flipped */
+          const tr=p=>p.map(q=>[ox+q[0]*k,oy-q[1]*k]);
+          if(sh.fill)doc.poly(sh.fill.map(tr),S.accentHex?hex2pdf(S.accentHex):S.gray,"f");
+          if(sh.stroke)doc.poly(sh.stroke.map(tr),S.accentHex?hex2pdf(S.accentHex):S.gray,"S",1.6*k);
+        }
         else{doc.text("•",x,base,size,pdfFontName("sans",false,false),S.gray);}
       }
       const lastOfPara=i===lines.length-1||lines[i+1]===null;
@@ -5556,7 +5614,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v3.3 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v3.4 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;
@@ -5826,6 +5884,7 @@ function toStandardMd(src){
     return line.split(/(`[^`\n]*`)/).map((part,i)=>{
       if(i%2)return part;   /* inline code */
       if(i===0&&/^\s*\[[ xX]\](\s|$)/.test(part))part=part.replace(/^(\s*)/,"$1- ");
+      if(i===0)part=part.replace(/^(\s*)-<[a-zA-Z]+>(?=\s)/,"$1-");   /* bullet shapes are mdnotes-only */
       return part
         .replace(/==(?:<(?:yellow|red|orange|green|blue|purple)>)?([^=\n]+)==/gi,"$1")
         .replace(/(^|[^~])~(?!~)([^~\n]+?)~(?!~)/g,"$1$2");
@@ -6222,9 +6281,11 @@ function emit(){
 function replaceRange(s,e,text,selS,selE){
   ta.focus();
   ta.setSelectionRange(s,e);
-  let ok=false;
-  try{ok=document.execCommand("insertText",false,text);}catch(_){}
-  if(!ok){ta.setRangeText(text,s,e,"end");emit();}
+  const want=ta.value.slice(0,s)+text+ta.value.slice(e);
+  /* an empty "insert" does nothing in Safari, so deletions use the delete command; and if the
+     browser skipped or changed the edit anyway, it's applied directly */
+  try{if(text===""){if(s!==e)document.execCommand("delete");}else document.execCommand("insertText",false,text);}catch(_){}
+  if(ta.value!==want){ta.value=want;emit();}
   ta.setSelectionRange(selS,selE);
   markCurLine();updatePos();
 }
@@ -6284,6 +6345,7 @@ function apWrapSel(l,r){
 }
 function autoPair(ev){
   if(_apBusy||ev.isComposing)return;
+  if(ev.inputType==="insertParagraph"||ev.inputType==="insertLineBreak"){if(listReturn())ev.preventDefault();return;}
   const v=ta.value,s=ta.selectionStart,e=ta.selectionEnd;
   if(ev.inputType==="deleteContentBackward"){
     if(s!==e||s===0)return;
@@ -6361,6 +6423,28 @@ function autoPair(ev){
     if(prev===ch&&v[s-2]!==ch&&apOpenOK(v[s-2])&&apCloseOK(next)){ev.preventDefault();apEdit(s,s,ch+ch+ch,s+1);}
     return;
   }
+}
+/* Return inside a list: start the next item — or, on an item that's still empty, take its bullet
+   away and end the list. Used for the Return key and for on-screen keyboards that send no key. */
+function listReturn(){
+  if(ta.selectionStart!==ta.selectionEnd)return false;
+  const v=ta.value,s=ta.selectionStart,a=v.lastIndexOf("\n",s-1)+1,line=v.slice(a,s);
+  const fences=(v.slice(0,s).match(/^\s*(```|~~~)/gm)||[]).length;
+  if(fences%2===1)return false;
+  _apBusy=true;
+  try{
+    const bt=/^(\s*)\[[ xX]\](?:\s+|$)/.exec(line);
+    if(bt){if(line.length===bt[0].length)replaceRange(a,s,"",a,a);else ins("\n"+bt[1]+"[ ] ");return true;}
+    const m=/^(\s*)(?:(\d+)([.)])|(-<[a-zA-Z]+>|[-*+]|>))\s+(\[[ xX]\](?:\s+|$))?/.exec(line);
+    if(!m)return false;
+    if(line.length===m[0].length&&!v.slice(s).split("\n")[0].trim()){replaceRange(a,s,"",a,a);return true;}
+    let mark;
+    if(m[2])mark=(+m[2]+1)+m[3]+" ";
+    else if(m[4]===">")mark="> ";
+    else mark=m[4]+" "+(m[5]?"[ ] ":"");
+    ins("\n"+m[1]+mark);
+    return true;
+  }finally{_apBusy=false;}
 }
 function lineRange(){
   const v=ta.value,s=ta.selectionStart,e=ta.selectionEnd;
@@ -6586,6 +6670,7 @@ function wire(){
   $("btnPdf").addEventListener("click",()=>{if(activeId)exportPDF([activeId]);});
   $("btnSettings").addEventListener("click",()=>{ensureAudio();popSettings.classList.remove("over-gate");openPop(popSettings,$("btnSettings"));});
   $("ghLink").addEventListener("click",ghLinkFromSettings);
+  $("infoShapes").innerHTML=BULLET_NAMES.map(n=>`<span class="shp-item">${bulletSwatch(n)}<code>${n}</code></span>`).join(" ");
   $("btnInfo").addEventListener("click",()=>{ensureAudio();openPop(popInfo,$("btnInfo"));});
   $("ghToken").addEventListener("input",ghLoadRepoList);
   $("ghRepo").addEventListener("focus",ghLoadRepoList);
@@ -6706,23 +6791,7 @@ bindPdfUI();
       const out=v.slice(a,b).split("\n").map(l=>e.shiftKey?l.replace(/^( {1,2}|\t)/,""):"  "+l).join("\n");
       replaceRange(a,b,out,a,a+out.length);return;
     }
-    if(e.key==="Enter"&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&ta.selectionStart===ta.selectionEnd){
-      const v=ta.value,s=ta.selectionStart,a=v.lastIndexOf("\n",s-1)+1,line=v.slice(a,s);
-      const fences=(v.slice(0,s).match(/^\s*(```|~~~)/gm)||[]).length;
-      if(fences%2===1)return;
-      const bt=/^(\s*)\[[ xX]\](?:\s+|$)/.exec(line);
-      if(bt){e.preventDefault();if(line.length===bt[0].length){replaceRange(a,s,"",a,a);return;}ins("\n"+bt[1]+"[ ] ");return;}
-      const m=/^(\s*)(?:(\d+)([.)])|([-*+]|>))\s+(\[[ xX]\](?:\s+|$))?/.exec(line);
-      if(!m)return;
-      e.preventDefault();
-      if(line.length===m[0].length){replaceRange(a,s,"",a,a);return;}
-      const indent=m[1];
-      let mark;
-      if(m[2])mark=(+m[2]+1)+m[3]+" ";
-      else if(m[4]===">")mark="> ";
-      else mark=m[4]+" "+(m[5]?"[ ] ":"");
-      ins("\n"+indent+mark);
-    }
+    if(e.key==="Enter"&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&listReturn())e.preventDefault();
   });
   document.addEventListener("selectionchange",()=>{if(document.activeElement===ta){markCurLine();updatePos();}});
   ta.addEventListener("click",()=>{markCurLine();updatePos();});
