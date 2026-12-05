@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v3.6
+  mdnotes — a markdown notes console for iPad  ·  v3.7
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -594,6 +594,10 @@ div.wprobe{height:auto;}
 .tk-i{color:var(--syn-i);font-style:italic;}
 .tk-u{color:var(--syn-i);text-decoration:underline;text-underline-offset:3px;}
 .tk-s{color:var(--syn-i);text-decoration:line-through;}
+/* <sup>/<sub>: coloured only — raising or shrinking text would knock the editor out of line */
+.tk-sup,.tk-sub{color:var(--syn-num);}
+.tk-sup{text-decoration:overline;text-decoration-color:var(--border);}
+.tk-sub{text-decoration:underline;text-decoration-color:var(--border);text-underline-offset:2px;}
 .tk-m{background:var(--hl);color:var(--hl-text);border-radius:3px;}
 .tk-code{color:var(--syn-code);background:var(--code-bg);border-radius:3px;}
 .tk-link{color:var(--syn-link);}
@@ -664,6 +668,8 @@ html[data-group="crt"] .nm{color:inherit;font-weight:inherit;font-style:inherit;
 .md strong{font-weight:700;}
 .md em{font-style:italic;}
 .md u{text-decoration:underline;text-underline-offset:3px;}
+.md sup,.md sub{font-size:.72em;line-height:0;position:relative;vertical-align:baseline;}
+.md sup{top:-.5em;}.md sub{top:.28em;}
 .md s{text-decoration:line-through;}
 .md mark{background:var(--hl);color:var(--hl-text);padding:0 3px;}
 .md .cb{margin:.9em 0;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--code-bg);}
@@ -808,6 +814,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
 .info-pop dl{padding:0 12px 10px;font-size:11.5px;line-height:1.5;}
 .info-pop dt{margin:9px 0 3px;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);}
 .info-pop dd{margin:2px 0;color:var(--text);}
+.info-pop sup,.info-pop sub{font-size:.72em;line-height:0;position:relative;vertical-align:baseline;}.info-pop sup{top:-.5em;}.info-pop sub{top:.28em;}
 .info-pop code{font-size:10.5px;background:var(--code-bg);padding:1px 4px;border-radius:4px;}
 .info-pop mark{padding:0 3px;}
 .fb-ic{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;}
@@ -908,7 +915,7 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v3.6</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v3.7</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1028,6 +1035,7 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
     <dt>Text</dt>
     <dd><code>**bold**</code> <b>bold</b> · <code>*italic*</code> <i>italic</i> · <code>***both***</code> <b><i>both</i></b></dd>
     <dd><code>~underline~</code> <u>underline</u> · <code>~~strike~~</code> <s>strike</s> · <code>`code`</code> <code>code</code></dd>
+    <dd><code>x&lt;sup&gt;2&lt;/sup&gt;</code> x<sup>2</sup> superscript · <code>H&lt;sub&gt;2&lt;/sub&gt;O</code> H<sub>2</sub>O subscript</dd>
     <dd><code>==text==</code> <mark>highlight</mark> · <code>==&lt;red&gt;text==</code> <mark class="hl-red">red</mark> <mark class="hl-orange">orange</mark> <mark class="hl-green">green</mark> <mark class="hl-blue">blue</mark> <mark class="hl-purple">purple</mark></dd>
     <dd><code># Heading</code> … <code>###### Heading</code> · <code>---</code> a line across</dd>
     <dt>Lists</dt>
@@ -1152,7 +1160,7 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v3.6 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v3.7 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -3013,6 +3021,7 @@ function rel(t){
   return dt.toLocaleDateString(undefined,opt);
 }
 const stripMd=s=>s
+  .replace(/<\/?(sup|sub)>/gi,"")
   .replace(/==(?:<(?:yellow|red|orange|green|blue|purple)>)?([^=]+)==/gi,"$1")
   .replace(/!\[([^\]]*)\]\([^)]*\)/g,"$1").replace(/\[([^\]]*)\]\([^)]*\)/g,"$1")
   .replace(/^#{1,6}\s+/,"").replace(/^\s*(?:>\s?)+/,"").replace(/^\s*(?:-<[a-zA-Z]+>|[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?/,"")
@@ -3198,6 +3207,8 @@ function seedData(){
     "| `***both***` | ***both*** |",
     "| `~underline~` | ~underline~ |",
     "| `~~strikethrough~~` | ~~strikethrough~~ |",
+    "| `x<sup>2</sup>` | x<sup>2</sup> |",
+    "| `H<sub>2</sub>O` | H<sub>2</sub>O |",
     "| a backtick each side | `code` |","",
     "## Highlights","",
     "Plain `==highlight==` is yellow. Put a colour in angle brackets straight after the opening `==` for the others:","",
@@ -4252,9 +4263,11 @@ function keyClick(pan){
 /* ============================== MARKDOWN: EDITOR HIGHLIGHT ============================== */
 const HL_COLORS=["yellow","red","orange","green","blue","purple"];
 const HL_TAG_RX=/^(?:&lt;|<)(yellow|red|orange|green|blue|purple)(?:&gt;|>)/i;
-const E_RX=/(`[^`\n]+`)|(!?\[[^\]\n]*\]\([^)\n]*\))|(\*\*\*[^*\n]+\*\*\*)|(\*\*[^*\n]+\*\*)|(\*[^*\n]+\*)|(~~[^~\n]+~~)|(~[^~\n]+~)|(==[^=\n]+==)|(https?:\/\/[^\s<>()]+)/g;
+const E_RX=/(`[^`\n]+`)|(&lt;sup&gt;[^\n]*?&lt;\/sup&gt;|&lt;sub&gt;[^\n]*?&lt;\/sub&gt;)|(!?\[[^\]\n]*\]\([^)\n]*\))|(\*\*\*[^*\n]+\*\*\*)|(\*\*[^*\n]+\*\*)|(\*[^*\n]+\*)|(~~[^~\n]+~~)|(~[^~\n]+~)|(==[^=\n]+==)|(https?:\/\/[^\s<>()]+)/g;
 function inl(escaped){
-  return escaped.replace(E_RX,(m,code,link,bi,b,i,st,u,mk,url)=>{
+  return escaped.replace(E_RX,(m,code,ss,link,bi,b,i,st,u,mk,url)=>{
+    if(ss){const k=ss.slice(4,7),open=`&lt;${k}&gt;`,close=`&lt;/${k}&gt;`;
+      return`<span class="tk-tag">${open}</span><span class="tk-${k}">${ss.slice(open.length,-close.length)}</span><span class="tk-tag">${close}</span>`;}
     const p=t=>`<span class="tk-p">${t}</span>`;
     if(code)return`<span class="tk-code">${code}</span>`;
     if(link){
@@ -4581,6 +4594,7 @@ function inlR(text){
   const toks=[];const stash=h=>{toks.push(h);return"\x00"+(toks.length-1)+"\x00";};
   let s=esc(text);
   s=s.replace(/(`+)([^`]+?)\1/g,(m,f,c)=>stash(`<code>${c}</code>`));
+  s=s.replace(/&lt;(sup|sub)&gt;([\s\S]*?)&lt;\/\1&gt;/g,"<$1>$2</$1>");
   s=s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g,(m,alt,u)=>{
     let src=u.trim();
     if(src.startsWith("img:")){
@@ -5252,16 +5266,18 @@ function drawLineAt(doc,line,x,base,size,color,jw){
   let cx=x;
   for(const r of line){
     const w=measure(r.t,r.kind,r.size,r.b,r.i)+extra*spaceCount(r.t);
-    if(r.mark)doc.rect(cx,base-r.size*.22,w,r.size*1.08,r.markFill||S.hl);
-    else if(r.code)doc.rect(cx-1,base-r.size*.22,w+2,r.size*1.08,S.codeBg);
+    const b0=base+(r.rise||0);
+    if(r.mark)doc.rect(cx,b0-r.size*.22,w,r.size*1.08,r.markFill||S.hl);
+    else if(r.code)doc.rect(cx-1,b0-r.size*.22,w+2,r.size*1.08,S.codeBg);
     cx+=w;
   }
   cx=x;
   for(const r of line){
     const w=measure(r.t,r.kind,r.size,r.b,r.i)+extra*spaceCount(r.t);
-    doc.text(r.t,cx,base,r.size,pdfFontName(r.kind,r.b,r.i),r.color||color,extra&&spaceCount(r.t)?extra:0);
-    if(r.u||r.link)doc.line(cx,base-r.size*.16,cx+w,base-r.size*.16,r.color||color,.6);
-    if(r.st)doc.line(cx,base+r.size*.3,cx+w,base+r.size*.3,r.color||color,.6);
+    const b0=base+(r.rise||0);   /* superscript / subscript sit above / below the line */
+    doc.text(r.t,cx,b0,r.size,pdfFontName(r.kind,r.b,r.i),r.color||color,extra&&spaceCount(r.t)?extra:0);
+    if(r.u||r.link)doc.line(cx,b0-r.size*.16,cx+w,b0-r.size*.16,r.color||color,.6);
+    if(r.st)doc.line(cx,b0+r.size*.3,cx+w,b0+r.size*.3,r.color||color,.6);
     cx+=w;
   }
 }
@@ -5290,6 +5306,7 @@ function runsFromNode(node,style,out){
     if(tag==="EM"||tag==="I"){s.i=true;if(S.italic)s.color=S.italic;}
     if(tag==="U")s.u=true;
     if(tag==="S"||tag==="DEL")s.st=true;
+    if(tag==="SUP"||tag==="SUB"){const base=s.size||PDFX.bodySize;s.size=base*.72;s.rise=(s.rise||0)+(tag==="SUP"?base*.36:-base*.16);}
     if(tag==="MARK"){s.mark=true;const c=(ch.className.match(/\bhl-(\w+)/)||[])[1];s.markFill=c&&PDF_HL[c]?hex2pdf(PDF_HL[c]):null;}
     if(tag==="CODE"){s.kind="mono";s.code=true;s.size=Math.max(7,(s.size||PDFX.bodySize)*.9);}
     if(tag==="A"){s.link=true;if(S.link)s.color=S.link;}
@@ -5669,7 +5686,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v3.6 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v3.7 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;

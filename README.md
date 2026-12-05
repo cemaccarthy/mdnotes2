@@ -102,6 +102,7 @@ After an upload or a delete, the old copies are removed from the device.
 See the **Markdown field guide** note, which you can add from Settings → GitHub. Highlights:
 
 - `**bold**`, `*italic*`, `~underline~`, `~~strikethrough~~`, `` `code` ``
+- `x<sup>2</sup>` for superscript and `H<sub>2</sub>O` for subscript, as in HTML. They're coloured in Write mode, and raised or lowered in Read view and in PDFs.
 - `==highlight==` in yellow, or `==<red>…==`, `<orange>`, `<green>`, `<blue>`, `<purple>`. The colours follow the current theme.
 - Quotes (`> …`) export to PDF as a shaded block with a bar down the left, like in Read view, even across page breaks.
 - ` ```nomnoml ` and ` ```d2 ` blocks are drawn as diagrams in Read view and in PDFs, in the current theme's colours.
