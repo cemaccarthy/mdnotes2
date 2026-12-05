@@ -119,6 +119,30 @@ See the **Markdown field guide** note, which you can add from Settings → GitHu
 - Checklists can mix with plain bullets. A checkbox shows as soon as you type `- [ ]`, even before its text, and a `[ ] task` line counts as a checkbox even without its own `- `. **Export as standard .md** adds the `- ` so other apps see it too.
 - **Export as standard .md** (⋯ menu) removes the syntax only mdnotes understands, so the file reads cleanly in other apps.
 
+## Flashcards (.apkg)
+**⋯ → Export as Anki (.apkg)** turns a note into a deck of flashcards that Anki (desktop, AnkiMobile, AnkiDroid) can import.
+
+```markdown
+# Spanish verbs
+
+## Present tense
+Q: hablar (yo)
+A: hablo
+
+Q: comer (tú)
+A: comes
+![a picture of food](/assets/food.jpg)
+```
+
+- The note must **start with a heading**. Its text becomes the deck's name.
+- Each card is a line starting with `Q:` followed, on the next line, by a line starting with `A:`.
+- **Blank lines** and **further headings** are skipped, so headings like `## Present tense` can organise the note without affecting the cards.
+- **Formatting is ignored:** `**Q:**`, highlights, links and so on all work, and the cards contain plain text.
+- A **picture** goes with the `Q:` or `A:` directly above it (or on the same line).
+- The button is always in the menu. If the note isn't in this format, a pop-up says what's wrong and which line to fix: no heading at the start, uneven pairs of questions and answers, a line that isn't a `Q:`, `A:`, heading or picture, an empty question or answer, a picture with nothing above it, or a picture that couldn't be loaded.
+- Cards go into a note type called **mdnotes Basic**. Exporting the same note again and re-importing it doesn't create duplicates.
+- The first export downloads the SQLite engine ([sql.js](https://github.com/sql-js/sql.js), about 700 KB) from jsDelivr, so it needs a connection. After that it works offline.
+
 ## The app at a glance
 - **ⓘ** in the top bar opens a short guide to everything specific to mdnotes: its own syntax, typing helpers and shortcuts.
 - The bar above the editor has two buttons: **Photo** (insert an image from the device) and **Link** (insert `[text](url)`, wrapping the selected text if there is any). Other formatting is typed directly, or done with the shortcuts below.
