@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v3.7
+  mdnotes — a markdown notes console for iPad  ·  v3.8
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -784,7 +784,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
 #popNote,#popFolder{width:250px;}
 
 /* ---------- dialog ---------- */
-#dlgWrap{position:fixed;inset:0;z-index:220;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:fadeIn .15s;}
+#dlgWrap,#alertWrap{position:fixed;inset:0;z-index:220;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:fadeIn .15s;}
 .dlg{width:min(340px,90vw);background:var(--raised);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:0 24px 70px rgba(0,0,0,.55);animation:popIn .18s ease;}
 .dlg h3{font-size:13px;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
 .dlg h3 svg{width:16px;height:16px;color:var(--accent);}
@@ -842,6 +842,10 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
 #dlgInput{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:9px 11px;font-size:13px;transition:border-color .15s;}
 #dlgInput:focus{border-color:var(--accent);}
 #dlgInput.shake{animation:shake .3s;}
+#alertWrap{z-index:230;}
+#alertWrap .dlg h3 svg{color:var(--red);}
+#alertMsg{font-size:12.5px;line-height:1.5;color:var(--text);}
+#alertDetail{margin-top:8px;font-size:11.5px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere;}
 @keyframes shake{25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
 .dlg-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;}
 .dlg-btns .mini{padding:7px 13px;font-size:12px;}
@@ -915,7 +919,7 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v3.7</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v3.8</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1050,6 +1054,10 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
     <dt>Typing</dt>
     <dd><code>( [ { &lt; " ' * _ ~ `</code> close themselves; type the closer to step over. Select text, then type one to wrap it. <code>```</code> at a line start makes a code block.</dd>
     <dd>⋯ → <i>Export as standard .md</i> removes mdnotes-only syntax (highlights, ~underline~, bullet shapes).</dd>
+    <dt>Flashcards (.apkg)</dt>
+    <dd>⋯ → <i>Export as Anki (.apkg)</i> turns a note into a deck of flashcards. The note must start with a heading (<code># Deck name</code>, which names the deck), then pairs of lines: <code>Q: a question</code>, and on the next line <code>A: its answer</code>.</dd>
+    <dd>Blank lines and further headings are skipped, so <code>## Section</code> headings can organise the note. Formatting is ignored (<code>**Q:**</code> works too) and cards get plain text.</dd>
+    <dd>A picture goes with the Q: or A: directly above it. Any other text, or a Q: without an A:, stops the export with a message saying which line to fix.</dd>
     <dt>Keys</dt>
     <dd>⌘K search · ⌘E write/read · ⌘⇧F full screen · ⌘S save · ⌘B ⌘I ⌘U bold/italic/underline · ⌘⇧X strike · ⌘⇧P PDF</dd>
   </dl>
@@ -1160,7 +1168,7 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v3.7 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v3.8 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -1181,6 +1189,15 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
       <button id="dlgCancel" class="mini" type="button">Cancel</button>
       <button id="dlgOk" class="primary" type="button">Create</button>
     </div>
+  </div>
+</div>
+
+<div id="alertWrap" hidden>
+  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="alertTitle" aria-describedby="alertMsg">
+    <h3><span id="alertIco"></span><span id="alertTitle">Can't export</span></h3>
+    <div id="alertMsg"></div>
+    <div id="alertDetail" hidden></div>
+    <div class="dlg-btns"><button id="alertOk" class="primary" type="button">OK</button></div>
   </div>
 </div>
 
@@ -3057,6 +3074,7 @@ const IC={
   warn:I('<path d="M12 4 2.8 19.5h18.4L12 4z"/><path d="M12 10v4M12 17h.01"/>'),
   undo:I('<path d="M4 10h11a5 5 0 0 1 0 10h-3"/><path d="M8 6 4 10l4 4"/>'),
   image:I('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-5-5-9 9"/>'),
+  cards:I('<rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v11"/><path d="M7 12h6M7 15.5h4"/>'),
   pdf:I('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15.5h6"/>'),
   expand:I('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
   shrink:I('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>')
@@ -5686,7 +5704,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v3.7 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v3.8 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;
@@ -5972,6 +5990,273 @@ function exportNote(id,standard){
   download(name,text,"text/markdown");
   toast(`Exported ${name}${standard?" · standard markdown":""}`,{kind:"ok",icon:IC.dl,dur:2500});
 }
+/* ============================== FLASHCARDS (.apkg) ==============================
+   A note in flashcard form exports as an Anki deck package (.apkg):
+     # Deck name                 ← the note must start with a heading; it names the deck
+     Q: a question
+     A: its answer               ← each Q: needs an A: on the next line
+     ![](picture)                ← a picture belongs to the Q: or A: directly above it
+   Blank lines, further headings and --- lines are skipped. Formatting (bold, highlights,
+   links, bullets…) is removed, so cards hold plain text and pictures only.
+   The package is a zip holding an SQLite database (built with sql.js, fetched from jsDelivr
+   the first time and then cached for offline use), a media index and the picture files. */
+const ANKI_MODEL_ID=1733300000001;   /* fixed, so every export reuses one "mdnotes Basic" note type */
+const SQLJS_BASE="https://cdn.jsdelivr.net/npm/sql.js@1.13.0/dist/";
+class AnkiFormatError extends Error{constructor(msg,detail){super(msg);this.detail=detail||"";}}
+const ANKI_BAD_FORMAT="The note is not in the proper format to be exported as a .apkg file.";
+/* plain text of one line: images out, list/quote markers and every inline style removed */
+function ankiPlain(s){
+  return s
+    .replace(/\\([\\`*_{}\[\]()#+\-.!~=<>|])/g,(m,c)=>"\x01"+c.charCodeAt(0)+"\x02")   /* keep \* etc. literal */
+    .replace(/<\/?(?:sup|sub|u|b|i|em|strong|s|del|ins|mark|span|small|big|code|kbd|br)\b[^<>]*>/gi,"")
+    .replace(/==(?:<(?:yellow|red|orange|green|blue|purple)>)?([^=\n]+)==/gi,"$1")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g,"$1")
+    .replace(/(`+)([^`]+?)\1/g,"$2")
+    .replace(/\*\*\*([^*]+)\*\*\*/g,"$1").replace(/\*\*([^*]+)\*\*/g,"$1").replace(/\*([^*\n]+)\*/g,"$1")
+    .replace(/(^|[^\w])___([^_\n]+)___(?!\w)/g,"$1$2").replace(/(^|[^\w])__([^_\n]+)__(?!\w)/g,"$1$2").replace(/(^|[^\w])_([^_\n]+)_(?!\w)/g,"$1$2")
+    .replace(/~~([^~\n]+)~~/g,"$1").replace(/~([^~\n]+)~/g,"$1")
+    .replace(/\*\*|__/g,"")   /* stray markers left by styling that wraps only part of "Q:" */
+    .replace(/\x01(\d+)\x02/g,(m,c)=>String.fromCharCode(+c))
+    .replace(/\s+/g," ").trim();
+}
+/* Read a note into {deck, cards:[{q,a,qImgs,aImgs,qLine,aLine}]}, or throw an AnkiFormatError. */
+function parseFlashcards(content){
+  const lines=content.replace(/\r\n?/g,"\n").split("\n");
+  const cards=[];let deck=null,cur=null,last=null;
+  const snip=s=>{s=s.trim();return s.length>40?s.slice(0,39)+"…":s;};
+  for(let i=0;i<lines.length;i++){
+    const raw=lines[i],ln=i+1;
+    if(!raw.trim())continue;                                              /* blank line */
+    const head=raw.match(/^\s{0,3}#{1,6}(?:\s+(.*?))?\s*#*\s*$/);
+    if(deck===null){
+      if(!head)throw new AnkiFormatError(ANKI_BAD_FORMAT,`It has to start with a heading, such as “# My deck”. Line ${ln} is “${snip(raw)}”.`);
+      deck=ankiPlain(head[1]||"");continue;
+    }
+    if(head)continue;                                                     /* further headings only organise the note */
+    if(/^\s*([-*_])(?:\s*\1){2,}\s*$/.test(raw))continue;                 /* --- a line across */
+    let s=raw.replace(/^\s*(?:>\s?)+/,"").replace(/^\s*(?:-<[a-zA-Z]+>|[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?/,"");
+    const imgs=[];
+    s=s.replace(/!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g,(m,alt,src)=>{imgs.push({src,alt,line:ln});return" ";});
+    s=s.replace(/<img\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi,(m,src)=>{imgs.push({src,alt:"",line:ln});return" ";});
+    const text=ankiPlain(s);
+    const m=text.match(/^([QA])\s*:\s*(.*)$/i);
+    if(m){
+      const kind=m[1].toUpperCase(),body=m[2].trim();
+      if(kind==="Q"){
+        if(cur&&cur.a===null)throw new AnkiFormatError("Uneven pairs of questions and answers.",`The question on line ${cur.qLine} has no A: on the line after it.`);
+        cur={q:body,a:null,qImgs:imgs,aImgs:[],qLine:ln,aLine:0};last="q";
+      }else{
+        if(!cur||cur.a!==null)throw new AnkiFormatError("Uneven pairs of questions and answers.",`The answer on line ${ln} has no Q: on the line before it.`);
+        cur.a=body;cur.aImgs=imgs;cur.aLine=ln;cards.push(cur);last="a";
+      }
+      continue;
+    }
+    if(!text&&imgs.length){                                               /* a picture on its own line */
+      if(!cur)throw new AnkiFormatError(ANKI_BAD_FORMAT,`The picture on line ${ln} has no question or answer above it to go with.`);
+      (last==="a"?cur.aImgs:cur.qImgs).push(...imgs);continue;
+    }
+    throw new AnkiFormatError(ANKI_BAD_FORMAT,`Line ${ln} isn't a heading, a Q:, an A: or a picture: “${snip(raw)}”.`);
+  }
+  if(deck===null)throw new AnkiFormatError("This note is empty.","Start it with a heading, then Q: and A: lines.");
+  if(cur&&cur.a===null)throw new AnkiFormatError("Uneven pairs of questions and answers.",`The question on line ${cur.qLine} has no A: on the line after it.`);
+  if(!cards.length)throw new AnkiFormatError("There are no flashcards in this note.","Add a line starting with Q:, then a line starting with A: right after it.");
+  for(const c of cards){
+    if(!c.q&&!c.qImgs.length)throw new AnkiFormatError("A question is empty.",`The Q: on line ${c.qLine} has no text or picture.`);
+    if(!c.a&&!c.aImgs.length)throw new AnkiFormatError("An answer is empty.",`The A: on line ${c.aLine} has no text or picture.`);
+  }
+  return{deck,cards};
+}
+/* ---- small helpers: CRC-32, a stored (uncompressed) zip, SHA-1 ---- */
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC_T[(c^u8[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
+function zipStore(files){   /* files: [{name, data:Uint8Array}] → Uint8Array */
+  const enc=new TextEncoder(),parts=[],central=[];let off=0;
+  const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
+  for(const f of files){
+    const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);
+    h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,crc,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);
+    h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer),nm,f.data);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);
+    c.setUint16(12,dt,true);c.setUint16(14,dd,true);c.setUint32(16,crc,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);
+    c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    central.push(new Uint8Array(c.buffer),nm);
+    off+=30+nm.length+sz;
+  }
+  const cdSize=central.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdSize,true);e.setUint32(16,off,true);
+  const all=[...parts,...central,new Uint8Array(e.buffer)],out=new Uint8Array(all.reduce((a,b)=>a+b.length,0));
+  let p=0;for(const a of all){out.set(a,p);p+=a.length;}
+  return out;
+}
+async function sha1Hex(data){
+  const u8=typeof data==="string"?new TextEncoder().encode(data):data;
+  const h=new Uint8Array(await crypto.subtle.digest("SHA-1",u8));
+  return[...h].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+/* ---- the SQLite engine (sql.js), cached after the first download ---- */
+async function cachedBuf(url,cacheName){
+  let cache=null;
+  try{cache=await caches.open(cacheName);const hit=await cache.match(url);if(hit)return await hit.arrayBuffer();}catch(_){}
+  const r=await fetch(url);
+  if(!r.ok)throw new Error(url.split("/").pop()+" "+r.status);
+  try{if(cache)await cache.put(url,r.clone());}catch(_){}
+  return await r.arrayBuffer();
+}
+let SQLP=null;
+function sqlEngine(){
+  if(!SQLP)SQLP=(async()=>{
+    const [js,wasm]=await Promise.all([cachedBuf(SQLJS_BASE+"sql-wasm.js","mdnotes-anki"),cachedBuf(SQLJS_BASE+"sql-wasm.wasm","mdnotes-anki")]);
+    if(typeof window.initSqlJs!=="function"){
+      const url=URL.createObjectURL(new Blob([js],{type:"text/javascript"}));
+      await new Promise((res,rej)=>{const s=document.createElement("script");s.src=url;s.onload=res;s.onerror=()=>rej(new Error("sql.js didn't start"));document.head.appendChild(s);});
+      URL.revokeObjectURL(url);
+    }
+    return await window.initSqlJs({wasmBinary:new Uint8Array(wasm)});
+  })().catch(e=>{SQLP=null;throw e;});
+  return SQLP;
+}
+/* ---- build the package ---- */
+const ANKI_SCHEMA=`
+CREATE TABLE col (id integer primary key, crt integer not null, mod integer not null, scm integer not null, ver integer not null, dty integer not null, usn integer not null, ls integer not null, conf text not null, models text not null, decks text not null, dconf text not null, tags text not null);
+CREATE TABLE notes (id integer primary key, guid text not null, mid integer not null, mod integer not null, usn integer not null, tags text not null, flds text not null, sfld integer not null, csum integer not null, flags integer not null, data text not null);
+CREATE TABLE cards (id integer primary key, nid integer not null, did integer not null, ord integer not null, mod integer not null, usn integer not null, type integer not null, queue integer not null, due integer not null, ivl integer not null, factor integer not null, reps integer not null, lapses integer not null, left integer not null, odue integer not null, odid integer not null, flags integer not null, data text not null);
+CREATE TABLE revlog (id integer primary key, cid integer not null, usn integer not null, ivl integer not null, lastIvl integer not null, factor integer not null, time integer not null, type integer not null);
+CREATE TABLE graves (usn integer not null, oid integer not null, type integer not null);
+CREATE INDEX ix_notes_usn on notes (usn);
+CREATE INDEX ix_cards_usn on cards (usn);
+CREATE INDEX ix_revlog_usn on revlog (usn);
+CREATE INDEX ix_cards_nid on cards (nid);
+CREATE INDEX ix_cards_sched on cards (did, queue, due);
+CREATE INDEX ix_revlog_cid on revlog (cid);
+CREATE INDEX ix_notes_csum on notes (csum);`;
+function ankiCollection(SQL,{deck,did,cards}){
+  const nowMs=Date.now(),sec=Math.floor(nowMs/1000);
+  const model={id:ANKI_MODEL_ID,name:"mdnotes Basic",type:0,mod:sec,usn:-1,sortf:0,did,
+    tmpls:[{name:"Card 1",ord:0,qfmt:"{{Front}}",afmt:"{{FrontSide}}\n\n<hr id=answer>\n\n{{Back}}",did:null,bqfmt:"",bafmt:""}],
+    flds:[{name:"Front",ord:0,sticky:false,rtl:false,font:"Arial",size:20,media:[]},{name:"Back",ord:1,sticky:false,rtl:false,font:"Arial",size:20,media:[]}],
+    css:".card {\n  font-family: arial;\n  font-size: 20px;\n  text-align: center;\n  color: black;\n  background-color: white;\n}\n.card img {\n  max-width: 100%;\n}\n",
+    latexPre:"\\documentclass[12pt]{article}\n\\special{papersize=3in,5in}\n\\usepackage[utf8]{inputenc}\n\\usepackage{amssymb,amsmath}\n\\pagestyle{empty}\n\\setlength{\\parindent}{0in}\n\\begin{document}\n",
+    latexPost:"\\end{document}",latexsvg:false,req:[[0,"any",[0]]],tags:[],vers:[]};
+  const deckObj=(id,name)=>({id,name,mod:sec,usn:-1,desc:"",dyn:0,conf:1,collapsed:false,browserCollapsed:false,extendNew:0,extendRev:0,
+    newToday:[0,0],revToday:[0,0],lrnToday:[0,0],timeToday:[0,0]});
+  const dconf={1:{id:1,name:"Default",mod:0,usn:0,maxTaken:60,autoplay:true,timer:0,replayq:true,dyn:false,
+    new:{bury:false,delays:[1,10],initialFactor:2500,ints:[1,4,0],order:1,perDay:20,separate:true},
+    lapse:{delays:[10],leechAction:1,leechFails:8,minInt:1,mult:0},
+    rev:{bury:false,ease4:1.3,fuzz:.05,ivlFct:1,maxIvl:36500,minSpace:1,perDay:200,hardFactor:1.2}}};
+  const conf={activeDecks:[1],curDeck:1,newSpread:0,collapseTime:1200,timeLim:0,estTimes:true,dueCounts:true,curModel:String(ANKI_MODEL_ID),nextPos:cards.length+1,sortType:"noteFld",sortBackwards:false,addToCur:true};
+  const db=new SQL.Database();
+  try{
+    db.run(ANKI_SCHEMA);
+    db.run("INSERT INTO col VALUES(1,?,?,?,11,0,0,0,?,?,?,?,?)",[sec,nowMs,nowMs,JSON.stringify(conf),JSON.stringify({[ANKI_MODEL_ID]:model}),
+      JSON.stringify({1:deckObj(1,"Default"),[did]:deckObj(did,deck)}),JSON.stringify(dconf),"{}"]);
+    const ins=db.prepare("INSERT INTO notes VALUES(?,?,?,?,-1,'',?,?,?,0,'')"),insC=db.prepare("INSERT INTO cards VALUES(?,?,?,0,?,-1,0,0,?,0,0,0,0,0,0,0,0,'')");
+    cards.forEach((c,i)=>{
+      const nid=nowMs+i,cid=nowMs+i;
+      ins.run([nid,c.guid,ANKI_MODEL_ID,sec,c.front+"\x1f"+c.back,c.sfld,c.csum]);
+      insC.run([cid,nid,did,sec,i+1]);
+    });
+    ins.free();insC.free();
+    return db.export();
+  }finally{db.close();}
+}
+/* a picture's bytes, from the repository, the device or the web; null if it can't be had */
+const ANKI_EXT={"image/png":"png","image/jpeg":"jpg","image/gif":"gif","image/webp":"webp","image/svg+xml":"svg","image/bmp":"bmp","image/avif":"avif"};
+async function ankiImage(src,dir){
+  let s=src.trim(),dataUrl=null;
+  if(s.startsWith("img:"))dataUrl=IMG.get(s.slice(4))||null;
+  else if(/^data:image\//i.test(s))dataUrl=s;
+  else if(/^https?:/i.test(s)){
+    try{
+      const r=await fetch(s);if(!r.ok)return null;
+      const type=(r.headers.get("content-type")||"").split(";")[0].trim().toLowerCase();
+      const ext=ANKI_EXT[type]||((s.split(/[?#]/)[0].match(/\.(png|jpe?g|gif|webp|svg|bmp|avif)$/i)||[])[1]||"").toLowerCase().replace("jpeg","jpg");
+      if(!ext)return null;
+      return{bytes:new Uint8Array(await r.arrayBuffer()),ext};
+    }catch(e){return null;}
+  }else{
+    const keep=RENDER_DIR;RENDER_DIR=dir;
+    const rp=ghResolveSrc(s);RENDER_DIR=keep;
+    if(rp)dataUrl=await ghAssetData(rp);
+  }
+  const m=dataUrl&&dataUrl.match(/^data:([^;,]+)((?:;[^;,]*)*),([\s\S]*)$/);
+  if(!m)return null;
+  const type=m[1].toLowerCase(),ext=ANKI_EXT[type];if(!ext)return null;
+  let bytes;
+  if(/;base64/i.test(m[2])){const b=atob(m[3].replace(/\s/g,""));bytes=new Uint8Array(b.length);for(let i=0;i<b.length;i++)bytes[i]=b.charCodeAt(i);}
+  else bytes=te.encode(decodeURIComponent(m[3]));
+  return{bytes,ext};
+}
+let ankiBusy=false;
+async function exportFlashcards(id){
+  const n=byId(id);if(!n)return;
+  if(ankiBusy)return;
+  let parsed;
+  try{parsed=parseFlashcards(n.content);}
+  catch(e){
+    if(e instanceof AnkiFormatError){alertDlg({title:"Can't export flashcards",msg:e.message,detail:e.detail});return;}
+    throw e;
+  }
+  ankiBusy=true;
+  toast(`Preparing ${parsed.cards.length} flashcard${parsed.cards.length===1?"":"s"}…`,{icon:IC.cards,dur:2500});
+  try{
+    const deck=parsed.deck||titleOf(n)||"mdnotes";
+    const dir=noteRepoDir(n),media=[],bySrc=new Map(),byHash=new Map();
+    const fieldOf=async(text,imgs)=>{
+      const out=text?[esc(text)]:[];
+      for(const im of imgs){
+        let name=bySrc.get(im.src);
+        if(!name){
+          const got=await ankiImage(im.src,dir);
+          if(!got)throw new AnkiFormatError("A picture couldn't be added.",`The picture on line ${im.line}${im.alt?` (“${im.alt}”)`:""} isn't on this device and couldn't be downloaded. Check your connection and try again.`);
+          const h=await sha1Hex(got.bytes);
+          name=byHash.get(h);
+          if(!name){name=`mdnotes-${h.slice(0,16)}.${got.ext}`;byHash.set(h,name);media.push({name,bytes:got.bytes});}
+          bySrc.set(im.src,name);
+        }
+        out.push(`<img src="${esc(name)}">`);
+      }
+      return out.join("<br>");
+    };
+    const seen=new Map(),cards=[];
+    for(const c of parsed.cards){
+      const front=await fieldOf(c.q,c.qImgs),back=await fieldOf(c.a,c.aImgs);
+      const sfld=c.q||c.qImgs.map(im=>bySrc.get(im.src)).join(" ");
+      const k=c.q+"\x1f"+c.qImgs.map(im=>im.src).join(" "),dup=seen.get(k)||0;seen.set(k,dup+1);
+      cards.push({front,back,sfld,csum:parseInt((await sha1Hex(sfld)).slice(0,8),16),guid:"mdn"+(await sha1Hex(deck+"\x1f"+k+"\x1f"+dup)).slice(0,17)});
+    }
+    const did=parseInt((await sha1Hex("deck\x1f"+deck)).slice(0,10),16)+2;
+    let SQL;
+    try{SQL=await sqlEngine();}
+    catch(e){alertDlg({title:"Can't export flashcards",msg:"The flashcard maker couldn't load.",detail:"The first .apkg export needs an internet connection to download it (about 700 KB). After that it works offline."});return;}
+    const col=ankiCollection(SQL,{deck,did,cards});
+    const files=[{name:"collection.anki2",data:col}],index={};
+    media.forEach((m,i)=>{index[i]=m.name;files.push({name:String(i),data:m.bytes});});
+    files.splice(1,0,{name:"media",data:te.encode(JSON.stringify(index))});
+    const name=slug(titleOf(n))+".apkg";
+    downloadBlob(name,new Blob([zipStore(files)],{type:"application/octet-stream"}));
+    sfx("tick");
+    toast(`Exported ${name} · ${cards.length} card${cards.length===1?"":"s"}`,{kind:"ok",icon:IC.cards,dur:3000});
+  }catch(e){
+    if(e instanceof AnkiFormatError)alertDlg({title:"Can't export flashcards",msg:e.message,detail:e.detail});
+    else{console.error(e);alertDlg({title:"Can't export flashcards",msg:"Something went wrong while making the .apkg file.",detail:String(e&&e.message||e).slice(0,200)});}
+  }finally{ankiBusy=false;}
+}
+
+/* ---- a pop-up message with an OK button, for errors that need reading ---- */
+function alertDlg({title,msg,detail="",icon}){
+  closePop();
+  $("alertTitle").textContent=title;
+  $("alertIco").innerHTML=icon||IC.warn;
+  $("alertMsg").textContent=msg;
+  $("alertDetail").textContent=detail;$("alertDetail").hidden=!detail;
+  $("alertWrap").hidden=false;sfx("error");
+  setTimeout(()=>$("alertOk").focus(),60);
+}
+function closeAlert(){$("alertWrap").hidden=true;}
 async function copyText(text){
   try{await navigator.clipboard.writeText(text);return true;}
   catch(_){
@@ -6256,6 +6541,7 @@ function buildNoteMenu(id){
     {ic:IC.dl,lab:"Export as .md (all syntax)",fn:()=>exportNote(id,false)},
     {ic:IC.dl,lab:"Export as standard .md",fn:()=>exportNote(id,true)},
     {ic:IC.pdf,lab:"Export as PDF",fn:()=>exportPDF([id])},
+    {ic:IC.cards,lab:"Export as Anki (.apkg)",fn:()=>exportFlashcards(id)},
     {ic:IC.trash,lab:"Delete note",danger:true,fn:()=>removeNotes([id])}
   ];
   popNote.innerHTML=`<div class="pop-title">${esc(titleOf(n)).slice(0,26).toUpperCase()}</div>`+
@@ -6771,6 +7057,8 @@ function wire(){
   $("dlgCancel").addEventListener("click",closeDlg);
   dlgWrap.addEventListener("click",e=>{if(e.target===dlgWrap)closeDlg();});
   dlgInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();submitDlg();}});
+  $("alertOk").addEventListener("click",closeAlert);
+  $("alertWrap").addEventListener("click",e=>{if(e.target===$("alertWrap"))closeAlert();});
 
   /* settings */
   document.querySelectorAll(".set-tab").forEach(b=>b.addEventListener("click",()=>{ui.setTab=b.dataset.stab;syncSetTab();}));
@@ -6900,6 +7188,7 @@ bindPdfUI();
   document.addEventListener("keydown",e=>{
     const k=(e.key||"").toLowerCase(),mod=e.metaKey||e.ctrlKey;
     if(e.key==="Escape"){
+      if(!$("alertWrap").hidden){closeAlert();return;}
       if(!dlgWrap.hidden){closeDlg();return;}
       if(curPop){closePop();return;}
       if(ui.focus){setFocus(false);return;}
