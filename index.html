@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v3.8
+  mdnotes — a markdown notes console for iPad  ·  v3.9
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -784,7 +784,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
 #popNote,#popFolder{width:250px;}
 
 /* ---------- dialog ---------- */
-#dlgWrap,#alertWrap{position:fixed;inset:0;z-index:220;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:fadeIn .15s;}
+#dlgWrap{position:fixed;inset:0;z-index:220;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:fadeIn .15s;}
 .dlg{width:min(340px,90vw);background:var(--raised);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:0 24px 70px rgba(0,0,0,.55);animation:popIn .18s ease;}
 .dlg h3{font-size:13px;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
 .dlg h3 svg{width:16px;height:16px;color:var(--accent);}
@@ -842,10 +842,6 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
 #dlgInput{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:9px 11px;font-size:13px;transition:border-color .15s;}
 #dlgInput:focus{border-color:var(--accent);}
 #dlgInput.shake{animation:shake .3s;}
-#alertWrap{z-index:230;}
-#alertWrap .dlg h3 svg{color:var(--red);}
-#alertMsg{font-size:12.5px;line-height:1.5;color:var(--text);}
-#alertDetail{margin-top:8px;font-size:11.5px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere;}
 @keyframes shake{25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
 .dlg-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;}
 .dlg-btns .mini{padding:7px 13px;font-size:12px;}
@@ -891,6 +887,112 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
 body.is-focus #focusExit{display:flex;}
 body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
 
+/* ---------- flashcards: study mode ---------- */
+#askWrap{position:fixed;inset:0;z-index:225;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:fadeIn .15s;}
+#askMsg{font-size:13px;line-height:1.55;color:var(--text);}
+.ask-sub{margin-top:8px;font-size:11.5px;color:var(--muted);overflow-wrap:anywhere;}
+.ask-sub b{color:var(--text);font-weight:700;}
+#btnStudy{color:var(--accent);}
+#app.no-note #btnStudy{display:none;}
+#study{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;overflow:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background:radial-gradient(900px 500px at 12% -8%, var(--glow1), transparent 60%),radial-gradient(800px 600px at 108% 112%, var(--glow2), transparent 60%),var(--bg);animation:paneIn .22s ease;}
+#sTop{height:var(--topbar-h);flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--border);background:var(--panel);}
+.sback{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 8px;border-radius:9px;border:1px solid var(--border);background:var(--raised);font-size:12px;font-weight:700;color:var(--text);flex:none;transition:all .13s;}
+.sback:hover{border-color:var(--accent);color:var(--accent);}
+.sback:active{transform:scale(.96);}
+.sback svg{width:16px;height:16px;}
+#sTitle{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#sSub{font-size:9.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#sSegThumb{position:absolute;top:3px;bottom:3px;border-radius:6px;background:var(--sel);border:1px solid var(--accent);transition:left .18s ease,width .18s ease;pointer-events:none;}
+#sProgBar{flex:none;height:2px;background:var(--border);}
+#sProg{height:100%;width:0;background:var(--accent);box-shadow:var(--glow);transition:width .35s ease;}
+#sStudy{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:18px 16px 16px;gap:14px;}
+#sCounts{display:flex;gap:18px;font-size:12px;font-weight:700;flex:none;}
+.sq{display:inline-flex;align-items:baseline;gap:5px;padding-bottom:3px;border-bottom:2px solid transparent;}
+.sq i{font-style:normal;font-weight:400;font-size:10px;letter-spacing:.8px;color:var(--muted);text-transform:uppercase;}
+.sq.new{color:var(--blue);}.sq.lrn{color:var(--orange);}.sq.rev{color:var(--green);}.sq.cram{color:var(--accent2);}
+.sq.on{border-bottom-color:currentColor;}
+#sCardWrap{flex:1;min-height:0;width:100%;max-width:760px;overflow-y:auto;overscroll-behavior:contain;display:flex;}
+#sCard{margin:auto 0;width:100%;min-height:min(320px,100%);display:flex;flex-direction:column;background:var(--raised);border:1px solid var(--border);border-radius:16px;padding:18px 22px 26px;box-shadow:0 18px 50px rgba(0,0,0,.22);cursor:pointer;animation:cardIn .25s ease;}
+#sCard.revealed{cursor:default;}
+html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px) scale(.99);}to{opacity:1;transform:none;}}
+.sc-tag{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);display:flex;gap:6px;align-items:baseline;}
+.sc-tag .pr{color:var(--accent);text-shadow:var(--glow);}
+.sc-lapse{color:var(--red);}
+.sc-face{max-width:none;text-align:center;font-size:calc(var(--fs) + 4px);line-height:1.6;}
+#sQ{margin:auto 0;padding:22px 0 10px;}
+#sCard.revealed #sQ{margin:0;padding-top:16px;}
+.sc-face p{margin:.35em 0;}
+.sc-face img.md-img{max-height:42vh;width:auto !important;max-width:100%;}
+#sAWrap{animation:paneIn .2s ease;}
+.sc-rule{display:flex;align-items:center;gap:10px;margin:12px 0 8px;font-size:9.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent);}
+.sc-rule::before,.sc-rule::after{content:"";flex:1;border-top:1px dashed var(--border);}
+#sA{padding:6px 0 4px;}
+#sActions{flex:none;width:100%;max-width:760px;display:flex;justify-content:center;}
+#sShow{height:48px;min-width:min(320px,100%);font-size:13.5px;border-radius:12px;}
+#sShow kbd,.srb kbd{background:transparent;border-color:currentColor;color:inherit;opacity:.6;}
+#sRate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;}
+.srb{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 9px;border-radius:12px;border:1px solid var(--border);background:var(--raised);color:var(--c);transition:all .13s;}
+.srb:hover{border-color:var(--c);background:var(--sel);}
+.srb:active{transform:scale(.96);}
+.srb .sr-ivl{font-size:10.5px;color:var(--muted);min-height:1.2em;}
+.srb .sr-lab{font-size:13.5px;font-weight:700;}
+.srb kbd{font-size:9px;padding:0 4px;}
+.srb.again{--c:var(--red);}.srb.hard{--c:var(--orange);}.srb.good{--c:var(--green);}.srb.easy{--c:var(--blue);}
+#sDone{margin:auto;max-width:520px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px;animation:cardIn .25s ease;}
+.sd-big{font-size:44px;color:var(--accent);text-shadow:var(--glow);line-height:1;}
+.sd-h{font-size:16px;font-weight:700;}
+.sd-p{font-size:12.5px;line-height:1.6;color:var(--muted);}
+.sd-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px;}
+.sd-btns .mini{height:36px;padding:0 14px;font-size:12px;border-radius:9px;}
+#sStats{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px max(14px,calc(50% - 500px)) 60px;display:flex;flex-direction:column;gap:12px;}
+.sx-range{display:flex;gap:6px;flex-wrap:wrap;}
+.sx-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;}
+.sx-tile{background:var(--raised);border:1px solid var(--border);border-radius:12px;padding:12px 14px;min-width:0;}
+.sx-v{font-size:26px;font-weight:700;color:var(--text);line-height:1.1;}
+.sx-l{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent);margin-top:4px;}
+.sx-s{font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.45;}
+.sx-card{background:var(--raised);border:1px solid var(--border);border-radius:12px;padding:12px 14px 10px;min-width:0;}
+.sx-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:12.5px;font-weight:700;margin-bottom:8px;}
+.sx-h span{font-size:10.5px;font-weight:400;color:var(--muted);}
+.sx-svg{display:block;width:100%;height:auto;overflow:visible;}
+.sx-grid{stroke:var(--border);stroke-width:1;stroke-dasharray:2 3;}
+.sx-grid.base{stroke-dasharray:none;}
+.sx-ax{fill:var(--muted);font-size:9.5px;font-family:var(--mono);}
+.sx-hit{fill:transparent;cursor:crosshair;}
+.sx-hit.hover{fill:var(--sel);opacity:.5;}
+.sx-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:var(--text);margin:2px 0 8px;}
+.sx-legend span{display:inline-flex;align-items:center;gap:6px;}
+.sx-legend i{width:10px;height:10px;border-radius:3px;display:inline-block;}
+.sx-legend b{font-weight:700;}
+.sx-stack{display:flex;gap:2px;height:16px;border-radius:5px;overflow:hidden;margin:4px 0 10px;}
+.sx-stack i{min-width:3px;display:block;cursor:crosshair;transition:filter .12s;}
+.sx-stack i.hover{filter:brightness(1.18);}
+.sx-empty{font-size:11.5px;color:var(--muted);padding:6px 0 8px;}
+.sx-table{width:100%;border-collapse:collapse;font-size:11.5px;}
+.sx-table th{text-align:left;font-weight:400;font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:4px 6px;border-bottom:1px solid var(--border);}
+.sx-table td{padding:6px;border-bottom:1px solid var(--border);vertical-align:top;}
+.sx-table td:first-child{width:100%;overflow-wrap:anywhere;}
+.sx-table td:not(:first-child),.sx-table th:not(:first-child){text-align:right;white-space:nowrap;}
+.sx-table tr:last-child td{border-bottom:0;}
+.sx-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--muted);padding:4px 2px;}
+.sx-foot .mini{height:28px;}
+#sTip{position:fixed;z-index:200;max-width:280px;pointer-events:none;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:11px;line-height:1.45;color:var(--text);box-shadow:0 10px 30px rgba(0,0,0,.35);}
+#popSettings.appearance-only .set-tab:not([data-stab="appearance"]){display:none;}
+@media (max-width:639.98px){
+  #sSeg button span:not(.sgi){display:none;}
+  #sSeg button .sgi{display:inline-flex;}
+  #sSeg button{padding:5px 9px;}
+  .sback{padding:0 9px 0 6px;}
+  #sCard{padding:14px 14px 20px;}
+  .sc-face{font-size:calc(var(--fs) + 2px);}
+  #sRate{gap:6px;}
+  .srb kbd,#sShow kbd{display:none;}
+}
+@media (hover:none){ #sShow kbd,.srb kbd{display:none;} }
+
 /* ---------- responsive ---------- */
 @media (max-width:899.98px){
   #sidebar{position:fixed;left:0;top:0;bottom:0;z-index:60;width:min(320px,86vw);margin-left:0 !important;transform:translateX(0);transition:transform .24s ease;padding-top:env(safe-area-inset-top);box-shadow:14px 0 44px rgba(0,0,0,.4);}
@@ -919,7 +1021,7 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v3.8</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v3.9</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -977,6 +1079,7 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
         <button data-mode="write" data-sfx class="active" role="tab" aria-label="Write"><span class="sgi"></span><span>Write</span></button>
         <button data-mode="read" data-sfx role="tab" aria-label="Read rendered markdown"><span class="sgi"></span><span>Read</span></button>
       </div>
+      <button id="btnStudy" class="ib" hidden aria-label="Study these flashcards" title="Study these flashcards"></button>
       <button id="btnFocus" class="ib" aria-label="Full screen" title="Full screen (⌘⇧F)"></button>
       <button id="btnPdf" class="ib" aria-label="Export note as PDF" title="Export note as PDF (⌘⇧P)"></button>
       <button id="btnInfo" class="ib" aria-label="How mdnotes works" title="How mdnotes works"></button>
@@ -1054,10 +1157,9 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
     <dt>Typing</dt>
     <dd><code>( [ { &lt; " ' * _ ~ `</code> close themselves; type the closer to step over. Select text, then type one to wrap it. <code>```</code> at a line start makes a code block.</dd>
     <dd>⋯ → <i>Export as standard .md</i> removes mdnotes-only syntax (highlights, ~underline~, bullet shapes).</dd>
-    <dt>Flashcards (.apkg)</dt>
-    <dd>⋯ → <i>Export as Anki (.apkg)</i> turns a note into a deck of flashcards. The note must start with a heading (<code># Deck name</code>, which names the deck), then pairs of lines: <code>Q: a question</code>, and on the next line <code>A: its answer</code>.</dd>
-    <dd>Blank lines and further headings are skipped, so <code>## Section</code> headings can organise the note. Formatting is ignored (<code>**Q:**</code> works too) and cards get plain text.</dd>
-    <dd>A picture goes with the Q: or A: directly above it. Any other text, or a Q: without an A:, stops the export with a message saying which line to fix.</dd>
+    <dt>Flashcards</dt>
+    <dd>Start a note with a heading (<code># Set name</code>), then pairs of lines: <code>Q: a question</code> and, on the next line, <code>A: its answer</code>. A picture goes with the Q: or A: above it; blank lines, <code>## headings</code> and <code>---</code> are skipped.</dd>
+    <dd>When a note is in this form, the cards button appears in the top bar: tap it to study the set. Space shows the answer; <b>1–4</b> answer Again / Hard / Good / Easy. <b>Stats</b> shows your progress.</dd>
     <dt>Keys</dt>
     <dd>⌘K search · ⌘E write/read · ⌘⇧F full screen · ⌘S save · ⌘B ⌘I ⌘U bold/italic/underline · ⌘⇧X strike · ⌘⇧P PDF</dd>
   </dl>
@@ -1168,7 +1270,7 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v3.8 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v3.9 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -1192,14 +1294,53 @@ body.is-focus #focusExit.show{opacity:1;pointer-events:auto;}
   </div>
 </div>
 
-<div id="alertWrap" hidden>
-  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="alertTitle" aria-describedby="alertMsg">
-    <h3><span id="alertIco"></span><span id="alertTitle">Can't export</span></h3>
-    <div id="alertMsg"></div>
-    <div id="alertDetail" hidden></div>
-    <div class="dlg-btns"><button id="alertOk" class="primary" type="button">OK</button></div>
+<div id="askWrap" hidden>
+  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="askTitle" aria-describedby="askMsg">
+    <h3><span id="askIco"></span><span id="askTitle">Study flashcards</span></h3>
+    <div id="askMsg"></div>
+    <div class="dlg-btns">
+      <button id="askNo" class="mini" type="button">No</button>
+      <button id="askYes" class="primary" type="button">Yes</button>
+    </div>
   </div>
 </div>
+
+<section id="study" hidden aria-label="Flashcard study">
+  <header id="sTop">
+    <button id="sBack" class="sback" type="button" aria-label="Return to notes" title="Return to notes"><span id="sBackIco"></span><span>Notes</span></button>
+    <div class="tblock"><div id="sTitle">Flashcards</div><div id="sSub"></div></div>
+    <div id="sSeg" class="seg" role="tablist">
+      <span id="sSegThumb"></span>
+      <button data-sv="study" class="active" role="tab" aria-label="Study"><span class="sgi" id="sStudyIco"></span><span>Study</span></button>
+      <button data-sv="stats" role="tab" aria-label="Statistics"><span class="sgi" id="sStatsIco"></span><span>Stats</span></button>
+    </div>
+    <button id="sUndo" class="ib" aria-label="Undo last answer" title="Undo last answer (⌘Z)"></button>
+    <button id="sSettings" class="ib" aria-label="Appearance settings" title="Appearance"></button>
+  </header>
+  <div id="sProgBar"><div id="sProg"></div></div>
+  <div id="sStudy">
+    <div id="sCounts" aria-live="polite"></div>
+    <div id="sCardWrap">
+      <div id="sCard">
+        <div id="sTag" class="sc-tag"></div>
+        <div id="sQ" class="md sc-face"></div>
+        <div id="sAWrap" hidden><div class="sc-rule"><span>answer</span></div><div id="sA" class="md sc-face"></div></div>
+      </div>
+    </div>
+    <div id="sDone" hidden></div>
+    <div id="sActions">
+      <button id="sShow" class="primary" type="button">Show answer <kbd>space</kbd></button>
+      <div id="sRate" hidden>
+        <button type="button" class="srb again" data-r="1"><span class="sr-ivl"></span><span class="sr-lab">Again</span><kbd>1</kbd></button>
+        <button type="button" class="srb hard" data-r="2"><span class="sr-ivl"></span><span class="sr-lab">Hard</span><kbd>2</kbd></button>
+        <button type="button" class="srb good" data-r="3"><span class="sr-ivl"></span><span class="sr-lab">Good</span><kbd>3</kbd></button>
+        <button type="button" class="srb easy" data-r="4"><span class="sr-ivl"></span><span class="sr-lab">Easy</span><kbd>4</kbd></button>
+      </div>
+    </div>
+  </div>
+  <div id="sStats" hidden></div>
+</section>
+<div id="sTip" role="tooltip" hidden></div>
 
 <button id="focusExit" type="button" aria-label="Exit full-screen writing" title="Exit (Esc)"></button>
 <div id="toasts" role="status" aria-live="polite"></div>
@@ -3073,8 +3214,9 @@ const IC={
   info:I('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'),
   warn:I('<path d="M12 4 2.8 19.5h18.4L12 4z"/><path d="M12 10v4M12 17h.01"/>'),
   undo:I('<path d="M4 10h11a5 5 0 0 1 0 10h-3"/><path d="M8 6 4 10l4 4"/>'),
-  image:I('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-5-5-9 9"/>'),
   cards:I('<rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v11"/><path d="M7 12h6M7 15.5h4"/>'),
+  stats:I('<path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/>'),
+  image:I('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-5-5-9 9"/>'),
   pdf:I('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15.5h6"/>'),
   expand:I('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
   shrink:I('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>')
@@ -5704,7 +5846,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v3.8 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v3.9 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;
@@ -5726,6 +5868,7 @@ function updateTopbar(){
     document.title=t+" — mdnotes";
   }else{$("tTitle").textContent="mdnotes";$("tSub").textContent="no note open";document.title="mdnotes — markdown notes";}
   $("btnMore").disabled=!n;
+  $("btnStudy").hidden=!deckOf(n);
 }
 
 /* ============================== CRUMBS / LIST ============================== */
@@ -5990,273 +6133,6 @@ function exportNote(id,standard){
   download(name,text,"text/markdown");
   toast(`Exported ${name}${standard?" · standard markdown":""}`,{kind:"ok",icon:IC.dl,dur:2500});
 }
-/* ============================== FLASHCARDS (.apkg) ==============================
-   A note in flashcard form exports as an Anki deck package (.apkg):
-     # Deck name                 ← the note must start with a heading; it names the deck
-     Q: a question
-     A: its answer               ← each Q: needs an A: on the next line
-     ![](picture)                ← a picture belongs to the Q: or A: directly above it
-   Blank lines, further headings and --- lines are skipped. Formatting (bold, highlights,
-   links, bullets…) is removed, so cards hold plain text and pictures only.
-   The package is a zip holding an SQLite database (built with sql.js, fetched from jsDelivr
-   the first time and then cached for offline use), a media index and the picture files. */
-const ANKI_MODEL_ID=1733300000001;   /* fixed, so every export reuses one "mdnotes Basic" note type */
-const SQLJS_BASE="https://cdn.jsdelivr.net/npm/sql.js@1.13.0/dist/";
-class AnkiFormatError extends Error{constructor(msg,detail){super(msg);this.detail=detail||"";}}
-const ANKI_BAD_FORMAT="The note is not in the proper format to be exported as a .apkg file.";
-/* plain text of one line: images out, list/quote markers and every inline style removed */
-function ankiPlain(s){
-  return s
-    .replace(/\\([\\`*_{}\[\]()#+\-.!~=<>|])/g,(m,c)=>"\x01"+c.charCodeAt(0)+"\x02")   /* keep \* etc. literal */
-    .replace(/<\/?(?:sup|sub|u|b|i|em|strong|s|del|ins|mark|span|small|big|code|kbd|br)\b[^<>]*>/gi,"")
-    .replace(/==(?:<(?:yellow|red|orange|green|blue|purple)>)?([^=\n]+)==/gi,"$1")
-    .replace(/\[([^\]]*)\]\([^)]*\)/g,"$1")
-    .replace(/(`+)([^`]+?)\1/g,"$2")
-    .replace(/\*\*\*([^*]+)\*\*\*/g,"$1").replace(/\*\*([^*]+)\*\*/g,"$1").replace(/\*([^*\n]+)\*/g,"$1")
-    .replace(/(^|[^\w])___([^_\n]+)___(?!\w)/g,"$1$2").replace(/(^|[^\w])__([^_\n]+)__(?!\w)/g,"$1$2").replace(/(^|[^\w])_([^_\n]+)_(?!\w)/g,"$1$2")
-    .replace(/~~([^~\n]+)~~/g,"$1").replace(/~([^~\n]+)~/g,"$1")
-    .replace(/\*\*|__/g,"")   /* stray markers left by styling that wraps only part of "Q:" */
-    .replace(/\x01(\d+)\x02/g,(m,c)=>String.fromCharCode(+c))
-    .replace(/\s+/g," ").trim();
-}
-/* Read a note into {deck, cards:[{q,a,qImgs,aImgs,qLine,aLine}]}, or throw an AnkiFormatError. */
-function parseFlashcards(content){
-  const lines=content.replace(/\r\n?/g,"\n").split("\n");
-  const cards=[];let deck=null,cur=null,last=null;
-  const snip=s=>{s=s.trim();return s.length>40?s.slice(0,39)+"…":s;};
-  for(let i=0;i<lines.length;i++){
-    const raw=lines[i],ln=i+1;
-    if(!raw.trim())continue;                                              /* blank line */
-    const head=raw.match(/^\s{0,3}#{1,6}(?:\s+(.*?))?\s*#*\s*$/);
-    if(deck===null){
-      if(!head)throw new AnkiFormatError(ANKI_BAD_FORMAT,`It has to start with a heading, such as “# My deck”. Line ${ln} is “${snip(raw)}”.`);
-      deck=ankiPlain(head[1]||"");continue;
-    }
-    if(head)continue;                                                     /* further headings only organise the note */
-    if(/^\s*([-*_])(?:\s*\1){2,}\s*$/.test(raw))continue;                 /* --- a line across */
-    let s=raw.replace(/^\s*(?:>\s?)+/,"").replace(/^\s*(?:-<[a-zA-Z]+>|[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?/,"");
-    const imgs=[];
-    s=s.replace(/!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g,(m,alt,src)=>{imgs.push({src,alt,line:ln});return" ";});
-    s=s.replace(/<img\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi,(m,src)=>{imgs.push({src,alt:"",line:ln});return" ";});
-    const text=ankiPlain(s);
-    const m=text.match(/^([QA])\s*:\s*(.*)$/i);
-    if(m){
-      const kind=m[1].toUpperCase(),body=m[2].trim();
-      if(kind==="Q"){
-        if(cur&&cur.a===null)throw new AnkiFormatError("Uneven pairs of questions and answers.",`The question on line ${cur.qLine} has no A: on the line after it.`);
-        cur={q:body,a:null,qImgs:imgs,aImgs:[],qLine:ln,aLine:0};last="q";
-      }else{
-        if(!cur||cur.a!==null)throw new AnkiFormatError("Uneven pairs of questions and answers.",`The answer on line ${ln} has no Q: on the line before it.`);
-        cur.a=body;cur.aImgs=imgs;cur.aLine=ln;cards.push(cur);last="a";
-      }
-      continue;
-    }
-    if(!text&&imgs.length){                                               /* a picture on its own line */
-      if(!cur)throw new AnkiFormatError(ANKI_BAD_FORMAT,`The picture on line ${ln} has no question or answer above it to go with.`);
-      (last==="a"?cur.aImgs:cur.qImgs).push(...imgs);continue;
-    }
-    throw new AnkiFormatError(ANKI_BAD_FORMAT,`Line ${ln} isn't a heading, a Q:, an A: or a picture: “${snip(raw)}”.`);
-  }
-  if(deck===null)throw new AnkiFormatError("This note is empty.","Start it with a heading, then Q: and A: lines.");
-  if(cur&&cur.a===null)throw new AnkiFormatError("Uneven pairs of questions and answers.",`The question on line ${cur.qLine} has no A: on the line after it.`);
-  if(!cards.length)throw new AnkiFormatError("There are no flashcards in this note.","Add a line starting with Q:, then a line starting with A: right after it.");
-  for(const c of cards){
-    if(!c.q&&!c.qImgs.length)throw new AnkiFormatError("A question is empty.",`The Q: on line ${c.qLine} has no text or picture.`);
-    if(!c.a&&!c.aImgs.length)throw new AnkiFormatError("An answer is empty.",`The A: on line ${c.aLine} has no text or picture.`);
-  }
-  return{deck,cards};
-}
-/* ---- small helpers: CRC-32, a stored (uncompressed) zip, SHA-1 ---- */
-const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
-function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC_T[(c^u8[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
-function zipStore(files){   /* files: [{name, data:Uint8Array}] → Uint8Array */
-  const enc=new TextEncoder(),parts=[],central=[];let off=0;
-  const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
-  for(const f of files){
-    const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
-    const h=new DataView(new ArrayBuffer(30));
-    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);
-    h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,crc,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);
-    h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
-    parts.push(new Uint8Array(h.buffer),nm,f.data);
-    const c=new DataView(new ArrayBuffer(46));
-    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);
-    c.setUint16(12,dt,true);c.setUint16(14,dd,true);c.setUint32(16,crc,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);
-    c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
-    central.push(new Uint8Array(c.buffer),nm);
-    off+=30+nm.length+sz;
-  }
-  const cdSize=central.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));
-  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdSize,true);e.setUint32(16,off,true);
-  const all=[...parts,...central,new Uint8Array(e.buffer)],out=new Uint8Array(all.reduce((a,b)=>a+b.length,0));
-  let p=0;for(const a of all){out.set(a,p);p+=a.length;}
-  return out;
-}
-async function sha1Hex(data){
-  const u8=typeof data==="string"?new TextEncoder().encode(data):data;
-  const h=new Uint8Array(await crypto.subtle.digest("SHA-1",u8));
-  return[...h].map(b=>b.toString(16).padStart(2,"0")).join("");
-}
-/* ---- the SQLite engine (sql.js), cached after the first download ---- */
-async function cachedBuf(url,cacheName){
-  let cache=null;
-  try{cache=await caches.open(cacheName);const hit=await cache.match(url);if(hit)return await hit.arrayBuffer();}catch(_){}
-  const r=await fetch(url);
-  if(!r.ok)throw new Error(url.split("/").pop()+" "+r.status);
-  try{if(cache)await cache.put(url,r.clone());}catch(_){}
-  return await r.arrayBuffer();
-}
-let SQLP=null;
-function sqlEngine(){
-  if(!SQLP)SQLP=(async()=>{
-    const [js,wasm]=await Promise.all([cachedBuf(SQLJS_BASE+"sql-wasm.js","mdnotes-anki"),cachedBuf(SQLJS_BASE+"sql-wasm.wasm","mdnotes-anki")]);
-    if(typeof window.initSqlJs!=="function"){
-      const url=URL.createObjectURL(new Blob([js],{type:"text/javascript"}));
-      await new Promise((res,rej)=>{const s=document.createElement("script");s.src=url;s.onload=res;s.onerror=()=>rej(new Error("sql.js didn't start"));document.head.appendChild(s);});
-      URL.revokeObjectURL(url);
-    }
-    return await window.initSqlJs({wasmBinary:new Uint8Array(wasm)});
-  })().catch(e=>{SQLP=null;throw e;});
-  return SQLP;
-}
-/* ---- build the package ---- */
-const ANKI_SCHEMA=`
-CREATE TABLE col (id integer primary key, crt integer not null, mod integer not null, scm integer not null, ver integer not null, dty integer not null, usn integer not null, ls integer not null, conf text not null, models text not null, decks text not null, dconf text not null, tags text not null);
-CREATE TABLE notes (id integer primary key, guid text not null, mid integer not null, mod integer not null, usn integer not null, tags text not null, flds text not null, sfld integer not null, csum integer not null, flags integer not null, data text not null);
-CREATE TABLE cards (id integer primary key, nid integer not null, did integer not null, ord integer not null, mod integer not null, usn integer not null, type integer not null, queue integer not null, due integer not null, ivl integer not null, factor integer not null, reps integer not null, lapses integer not null, left integer not null, odue integer not null, odid integer not null, flags integer not null, data text not null);
-CREATE TABLE revlog (id integer primary key, cid integer not null, usn integer not null, ivl integer not null, lastIvl integer not null, factor integer not null, time integer not null, type integer not null);
-CREATE TABLE graves (usn integer not null, oid integer not null, type integer not null);
-CREATE INDEX ix_notes_usn on notes (usn);
-CREATE INDEX ix_cards_usn on cards (usn);
-CREATE INDEX ix_revlog_usn on revlog (usn);
-CREATE INDEX ix_cards_nid on cards (nid);
-CREATE INDEX ix_cards_sched on cards (did, queue, due);
-CREATE INDEX ix_revlog_cid on revlog (cid);
-CREATE INDEX ix_notes_csum on notes (csum);`;
-function ankiCollection(SQL,{deck,did,cards}){
-  const nowMs=Date.now(),sec=Math.floor(nowMs/1000);
-  const model={id:ANKI_MODEL_ID,name:"mdnotes Basic",type:0,mod:sec,usn:-1,sortf:0,did,
-    tmpls:[{name:"Card 1",ord:0,qfmt:"{{Front}}",afmt:"{{FrontSide}}\n\n<hr id=answer>\n\n{{Back}}",did:null,bqfmt:"",bafmt:""}],
-    flds:[{name:"Front",ord:0,sticky:false,rtl:false,font:"Arial",size:20,media:[]},{name:"Back",ord:1,sticky:false,rtl:false,font:"Arial",size:20,media:[]}],
-    css:".card {\n  font-family: arial;\n  font-size: 20px;\n  text-align: center;\n  color: black;\n  background-color: white;\n}\n.card img {\n  max-width: 100%;\n}\n",
-    latexPre:"\\documentclass[12pt]{article}\n\\special{papersize=3in,5in}\n\\usepackage[utf8]{inputenc}\n\\usepackage{amssymb,amsmath}\n\\pagestyle{empty}\n\\setlength{\\parindent}{0in}\n\\begin{document}\n",
-    latexPost:"\\end{document}",latexsvg:false,req:[[0,"any",[0]]],tags:[],vers:[]};
-  const deckObj=(id,name)=>({id,name,mod:sec,usn:-1,desc:"",dyn:0,conf:1,collapsed:false,browserCollapsed:false,extendNew:0,extendRev:0,
-    newToday:[0,0],revToday:[0,0],lrnToday:[0,0],timeToday:[0,0]});
-  const dconf={1:{id:1,name:"Default",mod:0,usn:0,maxTaken:60,autoplay:true,timer:0,replayq:true,dyn:false,
-    new:{bury:false,delays:[1,10],initialFactor:2500,ints:[1,4,0],order:1,perDay:20,separate:true},
-    lapse:{delays:[10],leechAction:1,leechFails:8,minInt:1,mult:0},
-    rev:{bury:false,ease4:1.3,fuzz:.05,ivlFct:1,maxIvl:36500,minSpace:1,perDay:200,hardFactor:1.2}}};
-  const conf={activeDecks:[1],curDeck:1,newSpread:0,collapseTime:1200,timeLim:0,estTimes:true,dueCounts:true,curModel:String(ANKI_MODEL_ID),nextPos:cards.length+1,sortType:"noteFld",sortBackwards:false,addToCur:true};
-  const db=new SQL.Database();
-  try{
-    db.run(ANKI_SCHEMA);
-    db.run("INSERT INTO col VALUES(1,?,?,?,11,0,0,0,?,?,?,?,?)",[sec,nowMs,nowMs,JSON.stringify(conf),JSON.stringify({[ANKI_MODEL_ID]:model}),
-      JSON.stringify({1:deckObj(1,"Default"),[did]:deckObj(did,deck)}),JSON.stringify(dconf),"{}"]);
-    const ins=db.prepare("INSERT INTO notes VALUES(?,?,?,?,-1,'',?,?,?,0,'')"),insC=db.prepare("INSERT INTO cards VALUES(?,?,?,0,?,-1,0,0,?,0,0,0,0,0,0,0,0,'')");
-    cards.forEach((c,i)=>{
-      const nid=nowMs+i,cid=nowMs+i;
-      ins.run([nid,c.guid,ANKI_MODEL_ID,sec,c.front+"\x1f"+c.back,c.sfld,c.csum]);
-      insC.run([cid,nid,did,sec,i+1]);
-    });
-    ins.free();insC.free();
-    return db.export();
-  }finally{db.close();}
-}
-/* a picture's bytes, from the repository, the device or the web; null if it can't be had */
-const ANKI_EXT={"image/png":"png","image/jpeg":"jpg","image/gif":"gif","image/webp":"webp","image/svg+xml":"svg","image/bmp":"bmp","image/avif":"avif"};
-async function ankiImage(src,dir){
-  let s=src.trim(),dataUrl=null;
-  if(s.startsWith("img:"))dataUrl=IMG.get(s.slice(4))||null;
-  else if(/^data:image\//i.test(s))dataUrl=s;
-  else if(/^https?:/i.test(s)){
-    try{
-      const r=await fetch(s);if(!r.ok)return null;
-      const type=(r.headers.get("content-type")||"").split(";")[0].trim().toLowerCase();
-      const ext=ANKI_EXT[type]||((s.split(/[?#]/)[0].match(/\.(png|jpe?g|gif|webp|svg|bmp|avif)$/i)||[])[1]||"").toLowerCase().replace("jpeg","jpg");
-      if(!ext)return null;
-      return{bytes:new Uint8Array(await r.arrayBuffer()),ext};
-    }catch(e){return null;}
-  }else{
-    const keep=RENDER_DIR;RENDER_DIR=dir;
-    const rp=ghResolveSrc(s);RENDER_DIR=keep;
-    if(rp)dataUrl=await ghAssetData(rp);
-  }
-  const m=dataUrl&&dataUrl.match(/^data:([^;,]+)((?:;[^;,]*)*),([\s\S]*)$/);
-  if(!m)return null;
-  const type=m[1].toLowerCase(),ext=ANKI_EXT[type];if(!ext)return null;
-  let bytes;
-  if(/;base64/i.test(m[2])){const b=atob(m[3].replace(/\s/g,""));bytes=new Uint8Array(b.length);for(let i=0;i<b.length;i++)bytes[i]=b.charCodeAt(i);}
-  else bytes=te.encode(decodeURIComponent(m[3]));
-  return{bytes,ext};
-}
-let ankiBusy=false;
-async function exportFlashcards(id){
-  const n=byId(id);if(!n)return;
-  if(ankiBusy)return;
-  let parsed;
-  try{parsed=parseFlashcards(n.content);}
-  catch(e){
-    if(e instanceof AnkiFormatError){alertDlg({title:"Can't export flashcards",msg:e.message,detail:e.detail});return;}
-    throw e;
-  }
-  ankiBusy=true;
-  toast(`Preparing ${parsed.cards.length} flashcard${parsed.cards.length===1?"":"s"}…`,{icon:IC.cards,dur:2500});
-  try{
-    const deck=parsed.deck||titleOf(n)||"mdnotes";
-    const dir=noteRepoDir(n),media=[],bySrc=new Map(),byHash=new Map();
-    const fieldOf=async(text,imgs)=>{
-      const out=text?[esc(text)]:[];
-      for(const im of imgs){
-        let name=bySrc.get(im.src);
-        if(!name){
-          const got=await ankiImage(im.src,dir);
-          if(!got)throw new AnkiFormatError("A picture couldn't be added.",`The picture on line ${im.line}${im.alt?` (“${im.alt}”)`:""} isn't on this device and couldn't be downloaded. Check your connection and try again.`);
-          const h=await sha1Hex(got.bytes);
-          name=byHash.get(h);
-          if(!name){name=`mdnotes-${h.slice(0,16)}.${got.ext}`;byHash.set(h,name);media.push({name,bytes:got.bytes});}
-          bySrc.set(im.src,name);
-        }
-        out.push(`<img src="${esc(name)}">`);
-      }
-      return out.join("<br>");
-    };
-    const seen=new Map(),cards=[];
-    for(const c of parsed.cards){
-      const front=await fieldOf(c.q,c.qImgs),back=await fieldOf(c.a,c.aImgs);
-      const sfld=c.q||c.qImgs.map(im=>bySrc.get(im.src)).join(" ");
-      const k=c.q+"\x1f"+c.qImgs.map(im=>im.src).join(" "),dup=seen.get(k)||0;seen.set(k,dup+1);
-      cards.push({front,back,sfld,csum:parseInt((await sha1Hex(sfld)).slice(0,8),16),guid:"mdn"+(await sha1Hex(deck+"\x1f"+k+"\x1f"+dup)).slice(0,17)});
-    }
-    const did=parseInt((await sha1Hex("deck\x1f"+deck)).slice(0,10),16)+2;
-    let SQL;
-    try{SQL=await sqlEngine();}
-    catch(e){alertDlg({title:"Can't export flashcards",msg:"The flashcard maker couldn't load.",detail:"The first .apkg export needs an internet connection to download it (about 700 KB). After that it works offline."});return;}
-    const col=ankiCollection(SQL,{deck,did,cards});
-    const files=[{name:"collection.anki2",data:col}],index={};
-    media.forEach((m,i)=>{index[i]=m.name;files.push({name:String(i),data:m.bytes});});
-    files.splice(1,0,{name:"media",data:te.encode(JSON.stringify(index))});
-    const name=slug(titleOf(n))+".apkg";
-    downloadBlob(name,new Blob([zipStore(files)],{type:"application/octet-stream"}));
-    sfx("tick");
-    toast(`Exported ${name} · ${cards.length} card${cards.length===1?"":"s"}`,{kind:"ok",icon:IC.cards,dur:3000});
-  }catch(e){
-    if(e instanceof AnkiFormatError)alertDlg({title:"Can't export flashcards",msg:e.message,detail:e.detail});
-    else{console.error(e);alertDlg({title:"Can't export flashcards",msg:"Something went wrong while making the .apkg file.",detail:String(e&&e.message||e).slice(0,200)});}
-  }finally{ankiBusy=false;}
-}
-
-/* ---- a pop-up message with an OK button, for errors that need reading ---- */
-function alertDlg({title,msg,detail="",icon}){
-  closePop();
-  $("alertTitle").textContent=title;
-  $("alertIco").innerHTML=icon||IC.warn;
-  $("alertMsg").textContent=msg;
-  $("alertDetail").textContent=detail;$("alertDetail").hidden=!detail;
-  $("alertWrap").hidden=false;sfx("error");
-  setTimeout(()=>$("alertOk").focus(),60);
-}
-function closeAlert(){$("alertWrap").hidden=true;}
 async function copyText(text){
   try{await navigator.clipboard.writeText(text);return true;}
   catch(_){
@@ -6541,7 +6417,6 @@ function buildNoteMenu(id){
     {ic:IC.dl,lab:"Export as .md (all syntax)",fn:()=>exportNote(id,false)},
     {ic:IC.dl,lab:"Export as standard .md",fn:()=>exportNote(id,true)},
     {ic:IC.pdf,lab:"Export as PDF",fn:()=>exportPDF([id])},
-    {ic:IC.cards,lab:"Export as Anki (.apkg)",fn:()=>exportFlashcards(id)},
     {ic:IC.trash,lab:"Delete note",danger:true,fn:()=>removeNotes([id])}
   ];
   popNote.innerHTML=`<div class="pop-title">${esc(titleOf(n)).slice(0,26).toUpperCase()}</div>`+
@@ -6936,7 +6811,7 @@ function setIcons(){
     btnMenu:IC.menu,sbClose:IC.chevL,searchIco:IC.search,btnNewFolder:IC.folderPlus,btnNew:IC.plus,
     crumbBack:IC.chevL,selToggle:IC.checkSq,selCancel:IC.x,selDelIco:IC.trash,
     btnBackup:IC.dl,btnImport:IC.ul,btnSettings:IC.gear,btnInfo:IC.info,fbImgIco:IC.image,fbLinkIco:IC.link,btnMore:IC.dots,btnFocus:IC.expand,btnPdf:IC.pdf,
-    emptyPlus:IC.plus,setUploadIco:IC.ul,setExportIco:IC.dl,setPdfIco:IC.pdf,setResetIco:IC.undo,ghNowIco:IC.ul,ghGuideIco:IC.plus,ghLegacyUpIco:IC.ul,ghLegacyDlIco:IC.dl,ghLegacyDelIco:IC.trash
+    emptyPlus:IC.plus,btnStudy:IC.cards,sBackIco:IC.chevL,sStudyIco:IC.cards,sStatsIco:IC.stats,sUndo:IC.undo,sSettings:IC.gear,setUploadIco:IC.ul,setExportIco:IC.dl,setPdfIco:IC.pdf,setResetIco:IC.undo,ghNowIco:IC.ul,ghGuideIco:IC.plus,ghLegacyUpIco:IC.ul,ghLegacyDlIco:IC.dl,ghLegacyDelIco:IC.trash
   };
   for(const[id,svg]of Object.entries(map)){const el=$(id);if(el)el.innerHTML=svg;}
   segBtns.forEach((b,i)=>{const s=b.querySelector(".sgi");if(s)s.innerHTML=b.dataset.mode==="read"?IC.eye:IC.pen;});
@@ -6963,6 +6838,500 @@ function buildIcons(){
       icons:[{src:mk(192),sizes:"192x192",type:"image/png"},{src:mk(512),sizes:"512x512",type:"image/png"}]};
     $("manifest").href="data:application/manifest+json,"+encodeURIComponent(JSON.stringify(man));
   }catch(_){}
+}
+
+/* ============================== FLASHCARDS · STUDY MODE ==============================
+   A note in flashcard form can be studied right here, the way Anki does it:
+     # Set name                  ← the note starts with a heading; it names the set
+     Q: a question
+     A: its answer               ← each Q: has an A: on the next line
+     ![](picture)                ← a picture belongs to the Q: or A: directly above it
+   Blank lines, further headings and --- lines are skipped; formatting is kept on the cards.
+   When the open note is in this form a cards button shows in the top bar. Study progress
+   (each card's schedule and every answer) is kept on this device, per note.
+   Scheduling follows Anki's classic SM-2: learning steps 1 m and 10 m, graduating interval
+   1 day (easy 4 days), relearning step 10 m, ease from 250 %, 20 new cards a day.
+   A study day starts at 4 am, as in Anki. */
+const STUDY_KEY="mdnotes.study";
+const LEARN_STEPS=[1,10],RELEARN_STEPS=[10],NEW_PER_DAY=20,LEARN_AHEAD=20*60000,MIN_MS=60000,DAY_MS=86400000,LOG_MAX=6000;
+const STUDY={open:false,key:"",noteId:null,deck:"",cards:[],rec:null,cur:null,shownAt:0,revealed:false,view:"study",cram:false,cramQ:[],undo:[],range:30,session:0,timer:0};
+
+/* ---- the note's format ---- */
+function hash32(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return(h>>>0).toString(36);}
+/* {deck, cards:[{id,q,a,qi,ai}]} or null when the note isn't a flashcard set */
+function parseDeck(content){
+  if(!content||!/^[\s*_=~>\-+\d.)]*[QA]\s*:/im.test(content.replace(/\*\*|__/g,"")))return null;   /* quick no */
+  const lines=content.replace(/\r\n?/g,"\n").split("\n");
+  let deck=null,cur=null,last=null;const cards=[];
+  for(const raw of lines){
+    if(!raw.trim())continue;
+    if(/^\s*(`{3,}|~{3,})/.test(raw))return null;   /* code blocks aren't part of the format */
+    const head=raw.match(/^\s{0,3}#{1,6}(?:\s+(.*?))?\s*#*\s*$/);
+    if(deck===null){if(!head)return null;deck=stripMd(head[1]||"");continue;}
+    if(head||isHr(raw))continue;
+    let s=raw.replace(/^\s*(?:>\s?)+/,"").replace(/^\s*(?:-<[a-zA-Z]+>|[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?/,"");
+    const imgs=[];
+    s=s.replace(/!\[[^\]]*\]\([^)]*\)/g,m=>{imgs.push(m);return" ";}).replace(/<img\b[^>]*>/gi,m=>{const q=m.match(/\bsrc\s*=\s*["']([^"']+)["']/i);if(q)imgs.push(`![](${q[1]})`);return" ";}).trim();
+    const m=s.match(/^[\s*_=~]*([QA])\s*:/i);
+    if(m){
+      let text=s.replace(/^((?:\*\*|__|\*|_|==|~~|~)*)\s*[QA]\s*:\s*/i,"$1");
+      for(let g=0;g<4;g++)text=text.replace(/^(\*\*|__|\*|_|~~|==|~)\s*\1\s*/,"");   /* **Q:** leaves an empty ** pair */
+      text=text.trim();
+      if(m[1].toUpperCase()==="Q"){if(cur&&cur.a===null)return null;cur={q:text,a:null,qi:imgs,ai:[]};last="q";}
+      else{if(!cur||cur.a!==null)return null;cur.a=text;cur.ai=imgs;cards.push(cur);last="a";}
+      continue;
+    }
+    if(!s&&imgs.length&&cur){(last==="a"?cur.ai:cur.qi).push(...imgs);continue;}
+    return null;
+  }
+  if(deck===null||(cur&&cur.a===null)||!cards.length)return null;
+  const faceEmpty=(t,im)=>!stripMd(t)&&!im.length;
+  if(cards.some(c=>faceEmpty(c.q,c.qi)||faceEmpty(c.a,c.ai)))return null;
+  const seen=new Map();
+  for(const c of cards){
+    const k=c.q.replace(/\s+/g," ")+"\x1f"+c.qi.join(" "),d=seen.get(k)||0;seen.set(k,d+1);
+    c.id=hash32(k)+(d?"-"+d:"");   /* a card keeps its progress when the note is reordered or its answer edited */
+  }
+  return{deck,cards};
+}
+let deckCache={content:null,deck:null};
+function deckOf(n){
+  if(!n)return null;
+  if(deckCache.content!==n.content)deckCache={content:n.content,deck:parseDeck(n.content)};
+  return deckCache.deck;
+}
+
+/* ---- days, intervals ---- */
+const studyDay=t=>{const d=new Date(t-4*3600000);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY_MS);};
+const dayStart=day=>{const d=new Date(day*DAY_MS);return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),4).getTime();};
+const dayDate=day=>{const d=new Date(day*DAY_MS);return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),12);};
+function fmtIvl(ms){
+  const m=ms/MIN_MS;
+  if(m<1)return"<1m";
+  if(m<60)return Math.round(m)+"m";
+  if(m<60*20)return Math.round(m/60)+"h";
+  const d=Math.round(ms/DAY_MS);
+  if(d<30)return d+"d";
+  if(d<365)return(Math.round(d/3)/10).toString().replace(/\.0$/,"")+"mo";
+  return(Math.round(d/36.5)/10).toString().replace(/\.0$/,"")+"y";
+}
+const fmtDays=d=>d<1?"<1d":fmtIvl(d*DAY_MS);
+
+/* ---- storage (this device) ---- */
+let STUDY_DB=null;
+function studyDb(){
+  if(!STUDY_DB){try{STUDY_DB=JSON.parse(localStorage.getItem(STUDY_KEY)||"{}")||{};}catch(e){STUDY_DB={};}}
+  return STUDY_DB;
+}
+let studyWarned=false;
+function saveStudy(){
+  try{localStorage.setItem(STUDY_KEY,JSON.stringify(STUDY_DB||{}));}
+  catch(e){if(!studyWarned){studyWarned=true;toast("Study progress couldn't be saved on this device",{kind:"danger",icon:IC.warn});}}
+}
+function deckRec(key){
+  const db=studyDb();
+  const r=db[key]||(db[key]={cards:{},log:[],day:0,newDone:0,extra:0});
+  r.cards=r.cards||{};r.log=r.log||[];
+  return r;
+}
+function rollDay(rec,t){const d=studyDay(t);if(rec.day!==d){rec.day=d;rec.newDone=0;rec.extra=0;}}
+const cardState=c=>STUDY.rec.cards[c.id]||{s:"new"};
+
+/* ---- the scheduler ---- */
+function fuzzIvl(n){if(n<3)return n;const f=Math.max(1,Math.round(n*.05));return n+Math.round((Math.random()*2-1)*f);}
+/* the state after answering r (1 Again · 2 Hard · 3 Good · 4 Easy) at time t */
+function schedule(prev,r,t,exact){
+  const s={...prev},today=studyDay(t);
+  if(s.s==="new"){s.s="learn";s.step=0;s.ease=2.5;s.reps=0;s.lapses=0;s.ivl=0;}
+  s.reps=(s.reps||0)+1;s.last=t;
+  const toReview=ivl=>{ivl=Math.min(36500,Math.max(1,ivl));s.s="review";s.ivl=ivl;s.step=0;s.due=dayStart(today+ivl);};
+  if(s.s==="learn"||s.s==="relearn"){
+    const steps=s.s==="relearn"?RELEARN_STEPS:LEARN_STEPS,i=Math.min(s.step||0,steps.length-1);
+    if(r===1){s.step=0;s.due=t+steps[0]*MIN_MS;}
+    else if(r===2){const m=i===0&&steps.length>1?(steps[0]+steps[1])/2:i===0?Math.min(steps[0]*1.5,steps[0]+1440):steps[i];s.step=i;s.due=t+m*MIN_MS;}
+    else if(r===3){if(i+1>=steps.length)toReview(s.s==="relearn"?(s.ivl||1):1);else{s.step=i+1;s.due=t+steps[i+1]*MIN_MS;}}
+    else toReview(s.s==="relearn"?(s.ivl||1)+1:4);
+  }else{
+    const ivl=Math.max(1,s.ivl||1),ease=s.ease||2.5,late=Math.max(0,today-studyDay(s.due||t));
+    if(r===1){s.lapses=(s.lapses||0)+1;s.ease=Math.max(1.3,ease-.2);s.s="relearn";s.step=0;s.ivl=1;s.due=t+RELEARN_STEPS[0]*MIN_MS;}
+    else{
+      const hard=Math.max(ivl+1,Math.round(ivl*1.2)),good=Math.max(hard+1,Math.round((ivl+late/2)*ease)),easy=Math.max(good+1,Math.round((ivl+late)*ease*1.3));
+      if(r===2)s.ease=Math.max(1.3,ease-.15);
+      if(r===4)s.ease=ease+.15;
+      const n=r===2?hard:r===3?good:easy;
+      toReview(exact?n:fuzzIvl(n));
+    }
+  }
+  return s;
+}
+const newLimit=rec=>NEW_PER_DAY+(rec.extra||0);
+function queueCounts(t){
+  const today=studyDay(t),rec=STUDY.rec;let nw=0,lrn=0,rev=0;
+  for(const c of STUDY.cards){
+    const s=cardState(c);
+    if(s.s==="new")nw++;
+    else if(s.s==="learn"||s.s==="relearn"){if(studyDay(s.due)<=today)lrn++;}
+    else if(studyDay(s.due)<=today)rev++;
+  }
+  return{nw:Math.max(0,Math.min(nw,newLimit(rec)-rec.newDone)),newTotal:nw,lrn,rev};
+}
+function pickNext(t){
+  if(STUDY.cram)return STUDY.cramQ[0]||null;
+  const today=studyDay(t),rec=STUDY.rec;
+  const learn=STUDY.cards.filter(c=>{const s=cardState(c);return s.s==="learn"||s.s==="relearn";}).sort((a,b)=>cardState(a).due-cardState(b).due);
+  const lastId=STUDY.lastId;
+  const learnDue=learn.filter(c=>cardState(c).due<=t);
+  if(learnDue.length)return learnDue.find(c=>c.id!==lastId)||learnDue[0];
+  const rev=STUDY.cards.filter(c=>{const s=cardState(c);return s.s==="review"&&studyDay(s.due)<=today;}).sort((a,b)=>cardState(a).due-cardState(b).due);
+  const nw=rec.newDone<newLimit(rec)?STUDY.cards.find(c=>cardState(c).s==="new"):null;
+  /* reviews and new cards take turns, so a long review pile doesn't hide every new card */
+  if(rev.length&&nw)return(STUDY.session%4===3)?nw:rev[0];
+  if(rev.length)return rev[0];
+  if(nw)return nw;
+  const soon=learn.filter(c=>cardState(c).due<=t+LEARN_AHEAD);
+  if(soon.length)return soon.find(c=>c.id!==lastId)||soon[0];
+  return null;
+}
+
+/* ---- opening and leaving ---- */
+function askDlg({title,msg,yes="Yes",no="No",icon,onYes}){
+  closePop();
+  $("askTitle").textContent=title;
+  $("askIco").innerHTML=icon||IC.info;
+  $("askMsg").innerHTML=msg;
+  $("askYes").textContent=yes;$("askNo").textContent=no;
+  STUDY.askYes=onYes;
+  $("askWrap").hidden=false;sfx("open");
+  setTimeout(()=>$("askYes").focus(),60);
+}
+function closeAsk(){$("askWrap").hidden=true;STUDY.askYes=null;}
+function askStudy(){
+  const n=activeNote(),d=deckOf(n);if(!d)return;
+  ensureAudio();
+  const key=viewKey(n),rec=deckRec(key);rollDay(rec,now());
+  const t=now(),today=studyDay(t);let due=0,fresh=0;
+  for(const c of d.cards){const s=rec.cards[c.id];if(!s)fresh++;else if(studyDay(s.due)<=today)due++;}
+  const parts=[`${d.cards.length} card${d.cards.length===1?"":"s"}`];
+  if(due)parts.push(`${due} due`);
+  if(fresh)parts.push(`${fresh} new`);
+  askDlg({title:"Study flashcards",icon:IC.cards,
+    msg:`Would you like to study this set?<div class="ask-sub"><b>${esc(d.deck||titleOf(n))}</b> · ${parts.join(" · ")}</div>`,
+    onYes:()=>openStudy(n.id)});
+}
+function openStudy(id){
+  const n=byId(id),d=deckOf(n);if(!d)return;
+  flushSave();closePop();
+  if(ui.focus)setFocus(false,true);
+  Object.assign(STUDY,{open:true,key:viewKey(n),noteId:n.id,deck:d.deck||titleOf(n),cards:d.cards,rec:deckRec(viewKey(n)),cur:null,revealed:false,view:"study",cram:false,cramQ:[],undo:[],session:0,lastId:null,dir:noteRepoDir(n)});
+  rollDay(STUDY.rec,now());
+  $("study").hidden=false;app.setAttribute("aria-hidden","true");app.inert=true;
+  document.body.classList.add("is-study");
+  $("sTitle").textContent=STUDY.deck;
+  setStudyView("study",true);
+  nextStudyCard();
+  sfx("open");
+}
+function closeStudy(){
+  if(!STUDY.open)return;
+  clearTimeout(STUDY.timer);
+  saveStudy();closePop();
+  STUDY.open=false;
+  $("study").hidden=true;app.removeAttribute("aria-hidden");app.inert=false;
+  document.body.classList.remove("is-study");
+  $("sTip").hidden=true;
+  setTimeout(()=>{moveThumb();resyncHard();},30);
+  sfx("tap");
+}
+function setStudyView(v,silent){
+  STUDY.view=v;
+  document.querySelectorAll("#sSeg button").forEach(b=>b.classList.toggle("active",b.dataset.sv===v));
+  $("sStudy").hidden=v!=="study";$("sStats").hidden=v!=="stats";
+  $("sUndo").hidden=v!=="study";
+  $("sTip").hidden=true;
+  moveStudyThumb();
+  if(v==="stats")renderStats();
+  else renderStudy();
+  if(!silent)sfx("toggle");
+}
+function moveStudyThumb(){
+  const b=document.querySelector(`#sSeg button[data-sv="${STUDY.view}"]`),th=$("sSegThumb");
+  if(!b||!b.offsetWidth){th.style.opacity="0";return;}
+  th.style.opacity="1";th.style.left=b.offsetLeft+"px";th.style.width=b.offsetWidth+"px";
+}
+
+/* ---- the study screen ---- */
+function faceHtml(text,imgs){
+  const keep=RENDER_DIR;RENDER_DIR=STUDY.dir||"";
+  let h=text?`<p>${inlR(text)}</p>`:"";
+  for(const im of imgs)h+=`<p>${inlR(im)}</p>`;
+  RENDER_DIR=keep;
+  return h;
+}
+function nextStudyCard(){
+  clearTimeout(STUDY.timer);
+  const t=now();rollDay(STUDY.rec,t);
+  STUDY.cur=pickNext(t);STUDY.revealed=false;STUDY.shownAt=t;
+  if(STUDY.cur)STUDY.lastId=STUDY.cur.id;
+  renderStudy();
+}
+function renderStudy(){
+  if(!STUDY.open)return;
+  const t=now(),q=queueCounts(t),c=STUDY.cur;
+  const tot=STUDY.cards.length;
+  $("sSub").textContent=STUDY.cram?`practice · ${STUDY.cramQ.length} left · doesn't change the schedule`:`${tot} card${tot===1?"":"s"} · ${q.nw+q.lrn+q.rev} to study today`;
+  $("sUndo").disabled=!STUDY.undo.length;
+  const st=c?cardState(c):null,kind=!c?"":STUDY.cram?"cram":st.s==="new"?"new":st.s==="review"?"rev":"lrn";
+  $("sCounts").innerHTML=STUDY.cram
+    ?`<span class="sq cram on">${STUDY.cramQ.length}<i>practice</i></span>`
+    :`<span class="sq new${kind==="new"?" on":""}">${q.nw}<i>new</i></span><span class="sq lrn${kind==="lrn"?" on":""}">${q.lrn}<i>learning</i></span><span class="sq rev${kind==="rev"?" on":""}">${q.rev}<i>due</i></span>`;
+  const doneToday=STUDY.rec.log.filter(e=>studyDay(e[0])===studyDay(t)).length;
+  const left=STUDY.cram?STUDY.cramQ.length:q.nw+q.lrn+q.rev;
+  $("sProg").style.width=(doneToday+left?Math.round(100*(STUDY.cram?STUDY.session:doneToday)/((STUDY.cram?STUDY.session:doneToday)+left)):100)+"%";
+  $("sCardWrap").hidden=!c;$("sActions").hidden=!c;$("sDone").hidden=!!c;
+  if(!c){renderDone(t,q);return;}
+  $("sTag").innerHTML=`<span class="pr">❯</span>${STUDY.cram?"practice":st.s==="new"?"new card":st.s==="review"?"review":"learning"}${st.lapses?` <span class="sc-lapse">· missed ${st.lapses}×</span>`:""}`;
+  $("sQ").innerHTML=faceHtml(c.q,c.qi);
+  $("sA").innerHTML=faceHtml(c.a,c.ai);
+  $("sAWrap").hidden=!STUDY.revealed;
+  $("sCard").classList.toggle("revealed",STUDY.revealed);
+  [$("sQ"),$("sA")].forEach(el=>{prepImages(el);ghHydrateImages(el);});
+  $("sShow").hidden=STUDY.revealed;$("sRate").hidden=!STUDY.revealed;
+  if(STUDY.revealed){
+    [1,2,3,4].forEach(r=>{
+      const b=$("sRate").querySelector(`[data-r="${r}"] .sr-ivl`);
+      if(STUDY.cram){b.textContent=r===1?"again soon":"done";return;}
+      const ns=schedule(st,r,t,true);b.textContent=fmtIvl(Math.max(0,(ns.s==="review"?ns.ivl*DAY_MS:ns.due-t)));
+    });
+  }
+}
+function renderDone(t,q){
+  const rec=STUDY.rec,today=studyDay(t);let html="";
+  if(STUDY.cram){
+    html=`<div class="sd-big">✓</div><div class="sd-h">Practice round complete</div><div class="sd-p">You went through all ${STUDY.cards.length} cards. Practice doesn't change when cards are due.</div>
+      <div class="sd-btns"><button class="primary" type="button" data-done="cram">Practice again</button><button class="mini" type="button" data-done="sched">Back to scheduled study</button><button class="mini" type="button" data-done="stats">See statistics</button></div>`;
+  }else{
+    let nextLearn=Infinity,nextDay=Infinity,nextCount=0;
+    for(const c of STUDY.cards){const s=cardState(c);if(s.s==="learn"||s.s==="relearn")nextLearn=Math.min(nextLearn,s.due);else if(s.s==="review"){const d=studyDay(s.due);if(d<nextDay){nextDay=d;nextCount=1;}else if(d===nextDay)nextCount++;}}
+    const studied=rec.log.filter(e=>studyDay(e[0])===today&&e[3]!==3);
+    const secs=Math.round(studied.reduce((a,e)=>a+(e[5]||0),0)/1000);
+    let when="";
+    if(nextLearn<Infinity){when=`Learning cards come back in ${fmtIvl(nextLearn-t)}.`;STUDY.timer=setTimeout(()=>{if(STUDY.open&&!STUDY.cur)nextStudyCard();},Math.max(1000,nextLearn-LEARN_AHEAD-t+500));}
+    else if(nextDay<Infinity)when=`Next review ${nextDay-today<=1?"tomorrow":"in "+(nextDay-today)+" days, "+dayDate(nextDay).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})} · ${nextCount} card${nextCount===1?"":"s"}.`;
+    const moreNew=q.newTotal>0;
+    html=`<div class="sd-big">✓</div><div class="sd-h">${studied.length?"Congratulations! You've finished this set for now.":"Nothing to study right now."}</div>
+      <div class="sd-p">${studied.length?`Today: ${studied.length} answer${studied.length===1?"":"s"} in ${secs<60?secs+" s":Math.round(secs/60)+" min"}. `:""}${when}${moreNew?` ${q.newTotal} new card${q.newTotal===1?"":"s"} wait${q.newTotal===1?"s":""} beyond today's limit of ${newLimit(rec)}.`:""}</div>
+      <div class="sd-btns">${moreNew?`<button class="primary" type="button" data-done="more">Learn ${Math.min(10,q.newTotal)} more new</button>`:""}<button class="${moreNew?"mini":"primary"}" type="button" data-done="cram">Practice all cards</button><button class="mini" type="button" data-done="stats">See statistics</button></div>`;
+  }
+  $("sDone").innerHTML=html;
+}
+function revealCard(){
+  if(!STUDY.cur||STUDY.revealed)return;
+  STUDY.revealed=true;renderStudy();sfx("open");
+  requestAnimationFrame(()=>{const a=$("sAWrap");if(a&&a.scrollIntoView)a.scrollIntoView({block:"nearest",behavior:"smooth"});});
+}
+function rateCard(r){
+  const c=STUDY.cur;if(!c||!STUDY.revealed)return;
+  const t=now(),rec=STUDY.rec,prev=rec.cards[c.id],st=prev||{s:"new"};
+  STUDY.undo.push({id:c.id,prev:prev?{...prev}:null,logLen:rec.log.length,newDone:rec.newDone,cramQ:STUDY.cramQ.slice(),session:STUDY.session});
+  if(STUDY.undo.length>50)STUDY.undo.shift();
+  const ms=Math.min(60000,Math.max(0,t-STUDY.shownAt));
+  if(STUDY.cram){
+    STUDY.cramQ.shift();
+    if(r===1)STUDY.cramQ.splice(Math.min(3,STUDY.cramQ.length),0,c);
+    rec.log.push([t,c.id,r,3,0,ms]);
+  }else{
+    const type=st.s==="review"?1:st.s==="relearn"?2:0;
+    if(st.s==="new")rec.newDone++;
+    const ns=schedule(st,r,t,false);
+    rec.cards[c.id]=ns;
+    rec.log.push([t,c.id,r,type,ns.s==="review"?ns.ivl:0,ms]);
+  }
+  if(rec.log.length>LOG_MAX)rec.log.splice(0,rec.log.length-LOG_MAX);
+  STUDY.session++;
+  saveStudy();
+  sfx(r===1?"toggle":"tick");
+  nextStudyCard();
+  if(!STUDY.cur)sfx("create");
+}
+function undoRating(){
+  const u=STUDY.undo.pop();if(!u)return;
+  const rec=STUDY.rec;
+  if(u.prev)rec.cards[u.id]=u.prev;else delete rec.cards[u.id];
+  rec.log.length=Math.min(rec.log.length,u.logLen);rec.newDone=u.newDone;
+  STUDY.cramQ=u.cramQ;STUDY.session=u.session;
+  saveStudy();
+  STUDY.cur=STUDY.cards.find(c=>c.id===u.id)||null;STUDY.revealed=true;STUDY.shownAt=now();
+  renderStudy();sfx("toggle");
+  toast("Last answer undone",{icon:IC.undo,dur:1600});
+}
+function startCram(){
+  const a=STUDY.cards.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  STUDY.cram=true;STUDY.cramQ=a;STUDY.session=0;STUDY.undo=[];
+  nextStudyCard();sfx("open");
+}
+
+/* ---- statistics ---- */
+function svgEl(w,h,inner,cls=""){return`<svg class="sx-svg ${cls}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img">${inner}</svg>`;}
+function topRound(x,y,w,h,r){
+  r=Math.min(r,w/2,h);if(h<=0||w<=0)return"";
+  return`M${x} ${y+h}V${y+r}Q${x} ${y} ${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${y+h}Z`;
+}
+function niceMax(v){if(v<=4)return 4;const p=Math.pow(10,Math.floor(Math.log10(v))),n=v/p;return(n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p;}
+/* columns: [{segs:[n...], label, tip}] · colors: CSS colour per segment, bottom first */
+function barChart(cols,colors,{w,h=150,xLabels=[]}){
+  const padL=30,padB=20,padT=8,pw=w-padL-4,ph=h-padB-padT;
+  const max=niceMax(Math.max(1,...cols.map(c=>c.segs.reduce((a,b)=>a+b,0))));
+  const slot=pw/Math.max(1,cols.length),bw=Math.max(2,Math.min(28,slot*.68));
+  let g="";
+  for(let i=0;i<=2;i++){const v=max*i/2,y=padT+ph-ph*i/2;g+=`<line class="sx-grid${i?"":" base"}" x1="${padL}" x2="${w-4}" y1="${y}" y2="${y}"/><text class="sx-ax" x="${padL-6}" y="${y+3.5}" text-anchor="end">${Math.round(v*10)/10}</text>`;}
+  cols.forEach((c,i)=>{
+    const x=padL+slot*i+(slot-bw)/2;let y=padT+ph;
+    const nonzero=c.segs.map((v,k)=>[v,k]).filter(p=>p[0]>0);
+    nonzero.forEach(([v,k],j)=>{
+      let hh=ph*v/max;const top=j===nonzero.length-1;
+      const gap=j>0?2:0;
+      y-=hh;
+      const yy=y,hd=Math.max(0,hh-gap);
+      g+=top?`<path d="${topRound(x,yy,bw,Math.max(hd,1.5),4)}" fill="${colors[k]}"/>`:`<rect x="${x}" y="${yy}" width="${bw}" height="${Math.max(hd,1)}" fill="${colors[k]}"/>`;
+    });
+    g+=`<rect class="sx-hit" x="${padL+slot*i}" y="${padT}" width="${slot}" height="${ph}" data-tip="${esc(c.tip||"")}"/>`;
+  });
+  xLabels.forEach(([i,lab,anchor])=>{g+=`<text class="sx-ax" x="${padL+slot*i+slot/2}" y="${h-5}" text-anchor="${anchor||"middle"}">${esc(lab)}</text>`;});
+  return svgEl(w,h,g);
+}
+function legend(items){return`<div class="sx-legend">${items.map(([c,l])=>`<span><i style="background:${c}"></i>${l}</span>`).join("")}</div>`;}
+const sDate=day=>dayDate(day).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+function renderStats(){
+  if(!STUDY.open)return;
+  const el=$("sStats"),t=now(),today=studyDay(t),rec=STUDY.rec,R=STUDY.range;
+  const ids=new Set(STUDY.cards.map(c=>c.id));
+  const log=rec.log.filter(e=>ids.has(e[1]));
+  const W=Math.max(260,Math.min(1000,(el.clientWidth||600))-34);
+  const C={again:"var(--red)",hard:"var(--orange)",good:"var(--green)",easy:"var(--blue)",nw:"var(--blue)",lrn:"var(--orange)",young:"var(--purple)",mature:"var(--green)",bar:"var(--accent)"};
+  /* tiles */
+  const todayLog=log.filter(e=>studyDay(e[0])===today);
+  const secsToday=Math.round(todayLog.reduce((a,e)=>a+(e[5]||0),0)/1000);
+  const revR=log.filter(e=>e[3]===1&&studyDay(e[0])>today-R);
+  const retention=revR.length?Math.round(100*revR.filter(e=>e[2]>1).length/revR.length):null;
+  const days=new Set(log.filter(e=>e[3]!==3).map(e=>studyDay(e[0])));
+  let streak=0,d=days.has(today)?today:today-1;while(days.has(d)){streak++;d--;}
+  const q=queueCounts(t);
+  let nNew=0,nLrn=0,nYoung=0,nMature=0;
+  for(const c of STUDY.cards){const s=cardState(c);if(s.s==="new")nNew++;else if(s.s!=="review")nLrn++;else if((s.ivl||0)>=21)nMature++;else nYoung++;}
+  const tile=(v,l,sub="")=>`<div class="sx-tile"><div class="sx-v">${v}</div><div class="sx-l">${l}</div>${sub?`<div class="sx-s">${sub}</div>`:""}</div>`;
+  let h=`<div class="sx-range" role="radiogroup" aria-label="Time range">${[[7,"1 week"],[30,"1 month"],[90,"3 months"],[365,"1 year"]].map(([v,l])=>`<button type="button" role="radio" aria-checked="${v===R}" class="chip${v===R?" active":""}" data-range="${v}">${l}</button>`).join("")}</div>`;
+  h+=`<div class="sx-tiles">`+
+    tile(STUDY.cards.length,"cards",`${nMature} mature · ${nNew} new`)+
+    tile(q.nw+q.lrn+q.rev,"to study today",`${q.rev} due · ${q.lrn} learning · ${q.nw} new`)+
+    tile(todayLog.length,"answers today",secsToday<60?secsToday+" s":Math.round(secsToday/60)+" min")+
+    tile(retention==null?"—":retention+"%","retention",retention==null?"no reviews yet":`${revR.length} reviews · last ${R} d`)+
+    tile(streak,"day streak",streak?"keep it going":"study today to start one")+
+  `</div>`;
+  /* card states */
+  const tot=STUDY.cards.length||1,segs=[[nNew,C.nw,"New"],[nLrn,C.lrn,"Learning"],[nYoung,C.young,"Young"],[nMature,C.mature,"Mature"]];
+  h+=`<div class="sx-card"><div class="sx-h">Card states<span>young: interval under 21 days · mature: 21 days or more</span></div>
+    <div class="sx-stack">${segs.filter(s=>s[0]).map(s=>`<i style="flex:${s[0]};background:${s[1]}" data-tip="${esc(`${s[2]}: ${s[0]} card${s[0]===1?"":"s"} · ${Math.round(100*s[0]/tot)}%`)}"></i>`).join("")}</div>
+    <div class="sx-legend">${segs.map(s=>`<span><i style="background:${s[1]}"></i>${s[2]} <b>${s[0]}</b></span>`).join("")}</div></div>`;
+  /* reviews per day */
+  const byDay=new Map();
+  for(const e of log){const dd=studyDay(e[0]);if(dd<=today-R)continue;const o=byDay.get(dd)||{a:0,h:0,g:0,e:0,ms:0,p:0};o[["a","h","g","e"][e[2]-1]]++;o.ms+=e[5]||0;if(e[3]===3)o.p++;byDay.set(dd,o);}
+  const bucket=R>90?7:1,cols=[];
+  for(let s=today-R+1;s<=today;s+=bucket){
+    const o={a:0,h:0,g:0,e:0,ms:0,p:0};for(let k=s;k<s+bucket&&k<=today;k++){const x=byDay.get(k);if(x)for(const f in o)o[f]+=x[f];}
+    const n=o.a+o.h+o.g+o.e;
+    cols.push({segs:[o.a,o.h,o.g,o.e],tip:`${bucket>1?"Week of "+sDate(s):sDate(s)}: ${n} answer${n===1?"":"s"}${n?` · ${o.a} again · ${o.h} hard · ${o.g} good · ${o.e} easy · ${Math.max(1,Math.round(o.ms/60000))} min`:""}${o.p?` · ${o.p} practice`:""}`});
+  }
+  const xl=[[0,sDate(today-R+1),"start"],[cols.length-1,"today","end"]];
+  const totalR=log.filter(e=>studyDay(e[0])>today-R).length;
+  h+=`<div class="sx-card"><div class="sx-h">Answers per ${bucket>1?"week":"day"}<span>${totalR} in the last ${R} days</span></div>${legend([[C.again,"Again"],[C.hard,"Hard"],[C.good,"Good"],[C.easy,"Easy"]])}${barChart(cols,[C.again,C.hard,C.good,C.easy],{w:W,xLabels:xl})}</div>`;
+  /* forecast */
+  const F=Math.min(R,90),fc=new Array(F).fill(0);
+  for(const c of STUDY.cards){const s=cardState(c);if(s.s==="new")continue;const dd=Math.max(0,studyDay(s.due)-today);if(dd<F)fc[dd]++;}
+  const fcols=fc.map((n,i)=>({segs:[n],tip:`${i===0?"Today (and overdue)":i===1?"Tomorrow":sDate(today+i)}: ${n} card${n===1?"":"s"} due`}));
+  h+=`<div class="sx-card"><div class="sx-h">Due in the next ${F} days<span>${fc.reduce((a,b)=>a+b,0)} reviews · new cards not counted</span></div>${barChart(fcols,[C.bar],{w:W,xLabels:[[0,"today","start"],[F-1,"+"+(F-1)+" d","end"]]})}</div>`;
+  /* intervals */
+  const bins=[[1,1,"1d"],[2,2,"2d"],[3,6,"3–6d"],[7,13,"1–2w"],[14,29,"2–4w"],[30,89,"1–3mo"],[90,179,"3–6mo"],[180,1e9,"6mo+"]],bc=bins.map(()=>0);
+  let ivSum=0,ivN=0;
+  for(const c of STUDY.cards){const s=cardState(c);if(s.s!=="review")continue;const v=s.ivl||1;ivSum+=v;ivN++;const k=bins.findIndex(b=>v>=b[0]&&v<=b[1]);if(k>=0)bc[k]++;}
+  h+=`<div class="sx-card"><div class="sx-h">Intervals<span>${ivN?`average ${fmtDays(Math.round(ivSum/ivN))} · ${ivN} card${ivN===1?"":"s"} in review`:"no cards in review yet"}</span></div>${barChart(bins.map((b,i)=>({segs:[bc[i]],tip:`${b[2]}: ${bc[i]} card${bc[i]===1?"":"s"}`})),[C.bar],{w:W,xLabels:bins.map((b,i)=>[i,b[2]])})}</div>`;
+  /* answer buttons */
+  const rl=log.filter(e=>studyDay(e[0])>today-R&&e[3]!==3),rb=[0,0,0,0];rl.forEach(e=>rb[e[2]-1]++);
+  const rn=rl.length||1,rnames=["Again","Hard","Good","Easy"],rcol=[C.again,C.hard,C.good,C.easy];
+  h+=`<div class="sx-card"><div class="sx-h">Answer buttons<span>${rl.length} answers · last ${R} days</span></div>
+    ${rl.length?`<div class="sx-stack">${rb.map((n,i)=>n?`<i style="flex:${n};background:${rcol[i]}" data-tip="${rnames[i]}: ${n} · ${Math.round(100*n/rn)}%"></i>`:"").join("")}</div>`:`<div class="sx-empty">No answers in this range yet.</div>`}
+    <div class="sx-legend">${rb.map((n,i)=>`<span><i style="background:${rcol[i]}"></i>${rnames[i]} <b>${Math.round(100*n/rn)}%</b></span>`).join("")}</div></div>`;
+  /* hardest cards */
+  const again=new Map();log.forEach(e=>{if(e[2]===1&&e[3]!==3)again.set(e[1],(again.get(e[1])||0)+1);});
+  const hard=STUDY.cards.map(c=>({c,s:cardState(c),n:again.get(c.id)||0})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n||(a.s.ease||2.5)-(b.s.ease||2.5)).slice(0,6);
+  h+=`<div class="sx-card"><div class="sx-h">Hardest cards<span>most often answered Again</span></div>${hard.length?`<table class="sx-table"><thead><tr><th>Question</th><th>Again</th><th>Ease</th><th>Interval</th></tr></thead><tbody>${hard.map(x=>`<tr><td>${esc(stripMd(x.c.q)||"(picture)")}</td><td>${x.n}</td><td>${x.s.ease?Math.round(x.s.ease*100)+"%":"—"}</td><td>${x.s.s==="review"?fmtDays(x.s.ivl):x.s.s==="new"?"new":"learning"}</td></tr>`).join("")}</tbody></table>`:`<div class="sx-empty">None yet: every card answered without a miss.</div>`}</div>`;
+  h+=`<div class="sx-foot">Progress is kept on this device. <button type="button" class="mini danger" id="sReset">Reset progress for this set</button></div>`;
+  el.innerHTML=h;
+}
+function resetStudyProgress(){
+  askDlg({title:"Reset progress?",icon:IC.warn,yes:"Reset",no:"Cancel",
+    msg:`Every card in <b>${esc(STUDY.deck)}</b> becomes new again and its history is cleared. This can't be undone.`,
+    onYes:()=>{const db=studyDb();delete db[STUDY.key];saveStudy();STUDY.rec=deckRec(STUDY.key);rollDay(STUDY.rec,now());STUDY.undo=[];STUDY.cram=false;STUDY.cur=null;STUDY.lastId=null;nextStudyCard();renderStats();toast("Progress reset",{kind:"ok",icon:IC.check,dur:1800});}});
+}
+function showTip(e){
+  const tip=$("sTip"),tgt=e.target.closest&&e.target.closest("[data-tip]");
+  if(!tgt||!tgt.getAttribute("data-tip")){tip.hidden=true;return;}
+  tip.textContent=tgt.getAttribute("data-tip");tip.hidden=false;
+  const vw=window.innerWidth,w=tip.offsetWidth,hh=tip.offsetHeight;
+  let x=e.clientX+12,y=e.clientY-hh-12;
+  if(x+w>vw-8)x=e.clientX-w-12;if(x<8)x=8;if(y<8)y=e.clientY+16;
+  tip.style.left=x+"px";tip.style.top=y+"px";
+  document.querySelectorAll("#sStats .hover").forEach(n=>n.classList.remove("hover"));
+  tgt.classList.add("hover");
+}
+
+function wireStudy(){
+  $("btnStudy").addEventListener("click",askStudy);
+  $("askYes").addEventListener("click",()=>{const f=STUDY.askYes;closeAsk();if(f)f();});
+  $("askNo").addEventListener("click",closeAsk);
+  $("askWrap").addEventListener("click",e=>{if(e.target===$("askWrap"))closeAsk();});
+  $("sBack").addEventListener("click",closeStudy);
+  document.querySelectorAll("#sSeg button").forEach(b=>b.addEventListener("click",()=>{if(STUDY.view!==b.dataset.sv)setStudyView(b.dataset.sv);}));
+  $("sSettings").addEventListener("click",()=>{
+    ui.setTab="appearance";syncSetTab();
+    popSettings.classList.add("appearance-only");popSettings.classList.remove("over-gate");
+    openPop(popSettings,$("sSettings"));
+  });
+  $("sUndo").addEventListener("click",undoRating);
+  $("sShow").addEventListener("click",revealCard);
+  $("sCard").addEventListener("click",e=>{if(!STUDY.revealed&&!e.target.closest("a"))revealCard();});
+  $("sRate").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(b)rateCard(+b.dataset.r);});
+  $("sDone").addEventListener("click",e=>{
+    const b=e.target.closest("[data-done]");if(!b)return;
+    const k=b.dataset.done;
+    if(k==="more"){STUDY.rec.extra=(STUDY.rec.extra||0)+10;saveStudy();nextStudyCard();sfx("open");}
+    else if(k==="cram")startCram();
+    else if(k==="sched"){STUDY.cram=false;STUDY.cramQ=[];STUDY.undo=[];nextStudyCard();}
+    else if(k==="stats")setStudyView("stats");
+  });
+  $("sStats").addEventListener("click",e=>{
+    const r=e.target.closest("[data-range]");if(r){STUDY.range=+r.dataset.range;renderStats();sfx("toggle");return;}
+    if(e.target.closest("#sReset"))resetStudyProgress();
+  });
+  $("sStats").addEventListener("pointermove",showTip);
+  $("sStats").addEventListener("pointerdown",showTip);
+  $("sStats").addEventListener("pointerleave",()=>{$("sTip").hidden=true;});
+  $("sStats").addEventListener("scroll",()=>{$("sTip").hidden=true;},{passive:true});
+  let rT=0;window.addEventListener("resize",()=>{if(!STUDY.open)return;moveStudyThumb();clearTimeout(rT);rT=setTimeout(()=>{if(STUDY.view==="stats")renderStats();},150);});
+  document.addEventListener("keydown",e=>{
+    if(!STUDY.open||e.isComposing)return;
+    if(!$("askWrap").hidden||!dlgWrap.hidden||curPop)return;
+    if(e.target&&e.target.matches&&e.target.matches("input,textarea,select"))return;
+    const mod=e.metaKey||e.ctrlKey,k=(e.key||"").toLowerCase();
+    if(mod&&k==="z"){e.preventDefault();undoRating();return;}
+    if(mod||e.altKey||STUDY.view!=="study"||!STUDY.cur)return;
+    if(e.key===" "||e.key==="Enter"){
+      e.preventDefault();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+      if(!STUDY.revealed)revealCard();else rateCard(3);
+      return;
+    }
+    if(STUDY.revealed&&/^[1-4]$/.test(e.key)){e.preventDefault();rateCard(+e.key);}
+  });
 }
 
 /* ============================== EVENT WIRING ============================== */
@@ -7027,7 +7396,7 @@ function wire(){
   $("btnFocus").addEventListener("click",()=>{ensureAudio();toggleFocus();});
   focusExit.addEventListener("click",()=>setFocus(false));
   $("btnPdf").addEventListener("click",()=>{if(activeId)exportPDF([activeId]);});
-  $("btnSettings").addEventListener("click",()=>{ensureAudio();popSettings.classList.remove("over-gate");openPop(popSettings,$("btnSettings"));});
+  $("btnSettings").addEventListener("click",()=>{ensureAudio();popSettings.classList.remove("over-gate","appearance-only");openPop(popSettings,$("btnSettings"));});
   $("ghLink").addEventListener("click",ghLinkFromSettings);
   $("infoShapes").innerHTML=BULLET_NAMES.map(n=>`<span class="shp-item">${bulletSwatch(n)}<code>${n}</code></span>`).join(" ");
   $("btnInfo").addEventListener("click",()=>{ensureAudio();openPop(popInfo,$("btnInfo"));});
@@ -7057,8 +7426,6 @@ function wire(){
   $("dlgCancel").addEventListener("click",closeDlg);
   dlgWrap.addEventListener("click",e=>{if(e.target===dlgWrap)closeDlg();});
   dlgInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();submitDlg();}});
-  $("alertOk").addEventListener("click",closeAlert);
-  $("alertWrap").addEventListener("click",e=>{if(e.target===$("alertWrap"))closeAlert();});
 
   /* settings */
   document.querySelectorAll(".set-tab").forEach(b=>b.addEventListener("click",()=>{ui.setTab=b.dataset.stab;syncSetTab();}));
@@ -7188,15 +7555,17 @@ bindPdfUI();
   document.addEventListener("keydown",e=>{
     const k=(e.key||"").toLowerCase(),mod=e.metaKey||e.ctrlKey;
     if(e.key==="Escape"){
-      if(!$("alertWrap").hidden){closeAlert();return;}
+      if(!$("askWrap").hidden){closeAsk();return;}
       if(!dlgWrap.hidden){closeDlg();return;}
       if(curPop){closePop();return;}
+      if(STUDY.open)return;
       if(ui.focus){setFocus(false);return;}
       if(ui.selectMode){setSelectMode(false);return;}
       if(!mqWide.matches&&ui.sbOpen)setSidebar(false);
       return;
     }
     if(!mod)return;
+    if(STUDY.open&&k!=="s")return;   /* the notes' shortcuts wait until you're back from studying */
     if(k==="k"){e.preventDefault();if(ui.focus)setFocus(false,true);setSidebar(true);searchEl.focus();searchEl.select();return;}
     if(k==="e"&&!e.shiftKey){e.preventDefault();if(activeNote())setMode(ui.mode==="read"?"write":"read");return;}
     if(k==="s"){e.preventDefault();flushSave();if(GH.linked){ghSync("manual");toast("Saving to GitHub…",{icon:IC.check,dur:1400});}sfx("tick");return;}
@@ -7238,6 +7607,7 @@ bindPdfUI();
   const onMq=()=>{setSidebar(mqWide.matches);setTimeout(moveThumb,260);};
   if(mqWide.addEventListener)mqWide.addEventListener("change",onMq);else if(mqWide.addListener)mqWide.addListener(onMq);
   ["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,ensureAudio,{once:true,passive:true}));
+  wireStudy();
   /* every button, row and switch makes a sound: if its own action didn't play one, a soft tap does.
      Decided after the click has run, so it works even where a handler stops the event. */
   document.addEventListener("click",e=>{
@@ -7306,7 +7676,7 @@ async function init(){
   updateStats();
   /* automated tests only (index.html#mdn-test): a handle on the app's internals */
   if(location.hash==="#mdn-test")window.__mdn={get sfxLog(){return SFX_LOG;},get notes(){return notes;},get folders(){return folders;},get ghCfg(){return ghCfg;},get prefs(){return prefs;},ui,GH,
-    notePath,folderDir,openNote,newNote,ghSync,persist,setMode,insertImages,syncSetTab,openPop,renderList,popSettings,$};
+    notePath,folderDir,openNote,newNote,ghSync,persist,setMode,insertImages,syncSetTab,openPop,renderList,popSettings,$,STUDY,parseDeck};
   /* A fresh launch shows the link screen; returning to a running app reconnects silently */
   let warm=null;try{warm=sessionStorage.getItem(GH_SESSION);}catch(e){}
   if(warm&&ghReady()&&(warm===REPOS.active||warm==="1"))ghConnect();else showGate();

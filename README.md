@@ -119,8 +119,8 @@ See the **Markdown field guide** note, which you can add from Settings → GitHu
 - Checklists can mix with plain bullets. A checkbox shows as soon as you type `- [ ]`, even before its text, and a `[ ] task` line counts as a checkbox even without its own `- `. **Export as standard .md** adds the `- ` so other apps see it too.
 - **Export as standard .md** (⋯ menu) removes the syntax only mdnotes understands, so the file reads cleanly in other apps.
 
-## Flashcards (.apkg)
-**⋯ → Export as Anki (.apkg)** turns a note into a deck of flashcards that Anki (desktop, AnkiMobile, AnkiDroid) can import.
+## Flashcards
+A note written as a set of flashcards can be studied right inside mdnotes, Anki style.
 
 ```markdown
 # Spanish verbs
@@ -134,14 +134,15 @@ A: comes
 ![a picture of food](/assets/food.jpg)
 ```
 
-- The note must **start with a heading**. Its text becomes the deck's name.
-- Each card is a line starting with `Q:` followed, on the next line, by a line starting with `A:`.
-- **Blank lines** and **further headings** are skipped, so headings like `## Present tense` can organise the note without affecting the cards.
-- **Formatting is ignored:** `**Q:**`, highlights, links and so on all work, and the cards contain plain text.
-- A **picture** goes with the `Q:` or `A:` directly above it (or on the same line).
-- The button is always in the menu. If the note isn't in this format, a pop-up says what's wrong and which line to fix: no heading at the start, uneven pairs of questions and answers, a line that isn't a `Q:`, `A:`, heading or picture, an empty question or answer, a picture with nothing above it, or a picture that couldn't be loaded.
-- Cards go into a note type called **mdnotes Basic**. Exporting the same note again and re-importing it doesn't create duplicates.
-- The first export downloads the SQLite engine ([sql.js](https://github.com/sql-js/sql.js), about 700 KB) from jsDelivr, so it needs a connection. After that it works offline.
+- The note must **start with a heading**; its text names the set.
+- Each card is a line starting with `Q:` followed, on the next line, by a line starting with `A:`. Bullets, quotes and formatting around them (`**Q:**`, `- Q:`) are fine, and the cards keep their formatting.
+- **Blank lines**, **further headings** and `---` are skipped, so `## Section` headings can organise the note. A **picture** goes with the `Q:` or `A:` directly above it.
+- When the open note is in this form, a **cards button** appears in the top bar. Tap it, answer **Yes** to *Would you like to study this set?*, and the screen becomes the study screen.
+- **Study:** the question shows first; tap the card, **Show answer** or press Space. Then answer **Again / Hard / Good / Easy** (keys 1–4; Space = Good). Each button shows when the card will come back. ⌘Z or ↶ undoes the last answer.
+- Scheduling works like Anki's: new cards go through 1 min and 10 min learning steps, then come back after days that grow with each good answer (ease starts at 250 %). Missed cards relearn. Up to 20 new cards a day, with **Learn more new** when you want extra, and **Practice all cards** for a run-through that doesn't change the schedule.
+- **Stats:** cards to study today, answers today, retention, streak, card states (new / learning / young / mature), answers per day, the cards due over the coming days, intervals, answer-button use and the hardest cards, for the last week, month, 3 months or year. Hover or tap a bar for its numbers.
+- **Notes** at the top left returns to your notes; the gear holds the Appearance settings.
+- Progress is stored on this device, for each note. Reordering cards or editing an answer keeps a card's progress; changing its question starts that card afresh.
 
 ## The app at a glance
 - **ⓘ** in the top bar opens a short guide to everything specific to mdnotes: its own syntax, typing helpers and shortcuts.
