@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v3.9
+  mdnotes — a markdown notes console for iPad  ·  v4.0
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -768,6 +768,7 @@ html[data-group="crt"] .nm{color:inherit;font-weight:inherit;font-style:inherit;
 .menu-row.danger svg{color:var(--red);}
 .menu-row.danger:hover{background:rgba(255,80,80,.1);}
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;font-size:12px;}
+.set-row .slab small{display:block;font-size:10px;color:var(--muted);font-weight:400;margin-top:1px;}
 .set-row .slab{flex:1;color:var(--text);}
 .set-row .sval{font-size:10.5px;color:var(--accent);min-width:36px;text-align:right;}
 input[type="range"]{-webkit-appearance:none;appearance:none;width:110px;height:4px;border-radius:4px;background:var(--border);flex:none;}
@@ -1021,7 +1022,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v3.9</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v4.0</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1193,6 +1194,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <div class="pop-title">SOUND</div>
     <div class="set-row"><span class="slab">Interface sounds</span><label class="switch"><input type="checkbox" id="setSnd" checked><i></i></label></div>
     <div class="set-row"><span class="slab">Typewriter keys</span><label class="switch"><input type="checkbox" id="setType"><i></i></label></div>
+    <div class="set-row"><span class="slab">Play alongside other audio<small>keeps sounding with a picture-in-picture video or music. The ring/silent switch then mutes mdnotes</small></span><label class="switch"><input type="checkbox" id="setMixAudio" checked><i></i></label></div>
   </div>
   <div id="setPdf" hidden>
     <div class="pop-title">PAGE</div>
@@ -1270,7 +1272,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v3.9 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v4.0 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -3308,7 +3310,7 @@ function ensureWebFonts(){
 
 /* ============================== STATE ============================== */
 const KEY="mdnotes.v1",OLD_KEY="mdterm.v1";
-const DEF_PREFS={theme:"midnight",mode:"write",fontSize:15,lineNumbers:true,crt:true,sound:true,type:false,sort:"edited",filter:"folder",font:"sf",lastFolder:null,pdfSize:"letter",pdfBody:"sans",nnSize:50,d2Size:50,pdfD2Size:50,imgSize:100,readMargin:12,pdfNnSize:50,pdfImgSize:100,
+const DEF_PREFS={theme:"midnight",mode:"write",fontSize:15,lineNumbers:true,crt:true,sound:true,type:false,mixAudio:true,sort:"edited",filter:"folder",font:"sf",lastFolder:null,pdfSize:"letter",pdfBody:"sans",nnSize:50,d2Size:50,pdfD2Size:50,imgSize:100,readMargin:12,pdfNnSize:50,pdfImgSize:100,
   pdfFont:"helv",pdfHeadFont:"same",pdfCodeFont:"courier",pdfFontSize:11,pdfLine:"normal",pdfMargin:"normal",pdfAlign:"left",pdfPaper:"white",pdfTheme:"none",pdfCustom:{head:"#1f2937",bold:"#b3261e",italic:"#5b6b8c",mark:"#ffe14d",link:"#0b6bcb"},pdfCode:"shaded",pdfRule:true,pdfNomnoml:true,pdfFooter:true,pdfNums:true};
 let notes=[],folders=[],activeId=null,prefs={...DEF_PREFS},storageOK=true;
 const ui={query:"",folderId:null,selectMode:false,selection:new Set(),sbOpen:window.innerWidth>=900,mode:"write",focus:false,setTab:"appearance"};
@@ -4311,7 +4313,7 @@ function ensureAudio(){
   const Ctx=window.AudioContext||window.webkitAudioContext;
   if(!Ctx)return;
   try{
-    AC=new Ctx();
+    AC=new Ctx();setAudioSession();
     const comp=AC.createDynamicsCompressor();
     comp.threshold.value=-20;comp.knee.value=18;comp.ratio.value=3;comp.attack.value=.003;comp.release.value=.2;
     comp.connect(AC.destination);
@@ -4327,6 +4329,11 @@ function ensureAudio(){
     noiseBuf=AC.createBuffer(1,sr,sr);
     const n=noiseBuf.getChannelData(0);for(let i=0;i<sr;i++)n[i]=Math.random()*2-1;
   }catch(e){}
+}
+/* iPhone / iPad (Safari 16.4+): "playback" takes the audio over, so a picture-in-picture video pauses or
+   mdnotes goes quiet; "ambient" plays alongside other apps (but follows the ring/silent switch) */
+function setAudioSession(){
+  try{const want=prefs.mixAudio!==false?"ambient":"playback";if(navigator.audioSession&&navigator.audioSession.type!==want)navigator.audioSession.type=want;}catch(_){}
 }
 const rnd=(a,b)=>a+Math.random()*(b-a);
 let BOOST=1;   /* per-sound level, so quiet sounds and full ones sit at an even loudness */
@@ -5846,7 +5853,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v3.9 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v4.0 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;
@@ -6491,6 +6498,7 @@ function applyPrefs(){
   document.documentElement.classList.toggle("no-crt",!prefs.crt);
   $("setCrt").checked=prefs.crt;
   $("setType").checked=prefs.type;
+  $("setMixAudio").checked=prefs.mixAudio!==false;
   syncPdfUI();
   $("sortSel").value=prefs.sort;
   syncSoundUI();syncChips();
@@ -7458,6 +7466,7 @@ function wire(){
   $("setCrt").addEventListener("change",e=>{prefs.crt=e.target.checked;document.documentElement.classList.toggle("no-crt",!prefs.crt);markDirty();sfx("toggle");});
   $("setSnd").addEventListener("change",e=>{ensureAudio();prefs.sound=e.target.checked;syncSoundUI();markDirty();sfx("toggle");});
   $("setType").addEventListener("change",e=>{ensureAudio();prefs.type=e.target.checked;markDirty();});
+  $("setMixAudio").addEventListener("change",e=>{prefs.mixAudio=e.target.checked;setAudioSession();markDirty();sfx("toggle");});
 bindPdfUI();
   $("setUpload").addEventListener("click",()=>{closePop();$("fileInput").click();});
   $("setExport").addEventListener("click",()=>{closePop();backupAll();});

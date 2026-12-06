@@ -169,5 +169,7 @@ Interface sounds (Settings → Editor → Sound) are modelled on real ones rathe
 
 They play in a small, soft room so they sound natural and never harsh.
 
+**Playing alongside other audio** (Settings → Editor → Sound, on by default, new in v4.0): on iPhone and iPad, mdnotes' sounds mix with a picture-in-picture video or music from another app instead of stopping it. While it's on, the ring/silent switch mutes mdnotes; turn it off to have mdnotes take over the audio and ignore the switch.
+
 ## Shortcuts
 `⌘K` search · `⌘E` write ⇄ read · `⌘⇧F` full screen · `⌘S` save to GitHub · `⌘B` bold · `⌘I` italic · `⌘U` underline · `⌘⇧X` strikethrough · `⌘⇧P` PDF
