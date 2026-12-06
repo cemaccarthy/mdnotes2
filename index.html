@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v4.0
+  mdnotes — a markdown notes console for iPad  ·  v4.1
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -59,6 +59,8 @@
     Promise.all(jobs).then(go,go);setTimeout(go,4000);
     function go(){location.replace(location.href.split("#")[0].split("?")[0]+"?fresh="+Date.now());}
   }
+  /* the loading screen written into the page (#bootLoad) goes as soon as the app is up, or this screen takes over */
+  var lt=setInterval(function(){if(up()||shown){clearInterval(lt);var l=document.getElementById("bootLoad");if(l&&l.parentNode)l.parentNode.removeChild(l);}},150);
   /* not up after 8 s, or a script error while starting: show it */
   setTimeout(function(){if(!up()||errs.length)show();},8000);
 })();
@@ -1019,10 +1021,16 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
 </style>
 </head>
 <body>
+<!-- Shown before any script runs, so a stuck launch is never a blank screen. The launch guard removes it once the app is up. -->
+<div id="bootLoad" style="position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:var(--bg,#0b0e17);color:var(--muted,#7d87a3);font:14px/1.5 -apple-system,system-ui,sans-serif;">
+<style>@keyframes bootLate{to{opacity:1;visibility:visible}}#bootLoad .late{opacity:0;visibility:hidden;animation:bootLate .3s 5s forwards;max-width:420px}#bootLoad a{color:var(--accent,#82aaff);font-weight:700}</style>
+<div>Loading mdnotes…</div>
+<div class="late">Taking longer than usual. <a href="">Reload</a><br><small>If this screen stays, check that JavaScript is on: Settings → Apps → Safari → Advanced.</small></div>
+</div>
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v4.0</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v4.1</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1272,7 +1280,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v4.0 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v4.1 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -5853,7 +5861,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v4.0 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v4.1 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;

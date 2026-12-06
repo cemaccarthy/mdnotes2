@@ -173,3 +173,8 @@ They play in a small, soft room so they sound natural and never harsh.
 
 ## Shortcuts
 `⌘K` search · `⌘E` write ⇄ read · `⌘⇧F` full screen · `⌘S` save to GitHub · `⌘B` bold · `⌘I` italic · `⌘U` underline · `⌘⇧X` strikethrough · `⌘⇧P` PDF
+
+## If it won't open
+mdnotes shows a **Loading mdnotes…** screen from the very first moment instead of a blank page. If it takes longer than 5 seconds, a **Reload** link appears; if the app still hasn't started after 8 seconds, a screen explains what went wrong with **Reload** and **Start fresh** buttons.
+
+If it still won't open, clear only these apps' saved data rather than everything: Settings → Apps → Safari → Advanced → Website Data, search for **github.io** and delete it. Your files are in GitHub, so only the offline copies and any changes not yet synced are lost.
