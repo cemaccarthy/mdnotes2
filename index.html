@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v4.1
+  mdnotes — a markdown notes console for iPad  ·  v4.2
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -377,6 +377,97 @@ html[data-theme="synthwave"]{
   --syn-h:#ff7edb;--syn-b:#ff8b39;--syn-i:#36f9f6;--syn-code:#36f9f6;--syn-link:#72f1b8;--syn-url:#9d92c9;
   --syn-q:#9d92c9;--syn-li:#36f9f6;--syn-punc:#6f679a;--syn-com:#6f679a;--syn-str:#72f1b8;--syn-kw:#36f9f6;
   --syn-num:#ff8b39;--syn-fn:#ff7edb;--syn-tag:#fe4450;--syn-key:#36f9f6;--curline:rgba(255,126,219,0.06);--gutter-fg:#4b4468;
+}
+/* More themes: five dark (Deep Sea, Ember, Pine, Plum, Slate) and five light (Peach, Sage, Glacier, Citrus, Stone) */
+html[data-theme="deepsea"]{
+  --bg:#0d1b24;--panel:#0a161e;--raised:#13252f;--border:#21394a;--text:#d3e4ec;--muted:#82a0b1;--accent:#3ec7c2;
+  --accent2:#6fa8ff;--on-accent:#062024;--sel:rgba(62,199,194,0.3);--code-bg:#0a161e;--green:#6fd39b;--yellow:#e8c770;
+  --orange:#f0996a;--red:#f07a7f;--cyan:#3ec7c2;--blue:#6fa8ff;--purple:#b39cf0;--glow1:rgba(62,199,194,0.07);
+  --glow2:rgba(111,168,255,0.05);--glow:0 0 0 transparent;--scan:0;--syn-h:#3ec7c2;--syn-b:#f0996a;--syn-i:#b39cf0;
+  --syn-code:#3ec7c2;--syn-link:#6fa8ff;--syn-url:#82a0b1;--syn-q:#82a0b1;--syn-li:#6fa8ff;--syn-punc:#597180;
+  --syn-com:#6b8595;--syn-str:#6fd39b;--syn-kw:#b39cf0;--syn-num:#f0996a;--syn-fn:#6fa8ff;--syn-tag:#f07a7f;
+  --syn-key:#3ec7c2;--curline:rgba(62,199,194,0.06);--gutter-fg:#435d6e;
+}
+html[data-theme="ember"]{
+  --bg:#1b1512;--panel:#15100d;--raised:#251d18;--border:#3a2d25;--text:#eadccf;--muted:#ab9482;--accent:#ff8a4c;
+  --accent2:#f4c069;--on-accent:#1b1512;--sel:rgba(255,138,76,0.3);--code-bg:#15100d;--green:#a9c46c;--yellow:#f4c069;
+  --orange:#ff8a4c;--red:#ef6b5b;--cyan:#7fc4b8;--blue:#8fb3d9;--purple:#d39ac2;--glow1:rgba(255,138,76,0.07);
+  --glow2:rgba(244,192,105,0.05);--glow:0 0 0 transparent;--scan:0;--syn-h:#ff8a4c;--syn-b:#ff8a4c;--syn-i:#d39ac2;
+  --syn-code:#7fc4b8;--syn-link:#8fb3d9;--syn-url:#ab9482;--syn-q:#ab9482;--syn-li:#f4c069;--syn-punc:#79685b;
+  --syn-com:#8e7b6c;--syn-str:#a9c46c;--syn-kw:#d39ac2;--syn-num:#ff8a4c;--syn-fn:#8fb3d9;--syn-tag:#ef6b5b;
+  --syn-key:#7fc4b8;--curline:rgba(255,138,76,0.06);--gutter-fg:#625146;
+}
+html[data-theme="pine"]{
+  --bg:#121b17;--panel:#0e1612;--raised:#19251f;--border:#2a3b32;--text:#d8e6dc;--muted:#8ca696;--accent:#7fcf8f;
+  --accent2:#e0b86a;--on-accent:#0e1612;--sel:rgba(127,207,143,0.3);--code-bg:#0e1612;--green:#7fcf8f;--yellow:#e0c46a;
+  --orange:#e8a06a;--red:#e8786f;--cyan:#6cc4bd;--blue:#7fb0d8;--purple:#c19ad8;--glow1:rgba(127,207,143,0.07);
+  --glow2:rgba(224,184,106,0.05);--glow:0 0 0 transparent;--scan:0;--syn-h:#7fcf8f;--syn-b:#e8a06a;--syn-i:#c19ad8;
+  --syn-code:#6cc4bd;--syn-link:#7fb0d8;--syn-url:#8ca696;--syn-q:#8ca696;--syn-li:#e0b86a;--syn-punc:#61756a;
+  --syn-com:#748a7d;--syn-str:#7fcf8f;--syn-kw:#c19ad8;--syn-num:#e8a06a;--syn-fn:#7fb0d8;--syn-tag:#e8786f;
+  --syn-key:#6cc4bd;--curline:rgba(127,207,143,0.06);--gutter-fg:#4c6055;
+}
+html[data-theme="plum"]{
+  --bg:#1e1520;--panel:#18101a;--raised:#281c2b;--border:#3f2d43;--text:#eadff0;--muted:#ac95b2;--accent:#e37bd0;
+  --accent2:#f2a35e;--on-accent:#18101a;--sel:rgba(227,123,208,0.3);--code-bg:#18101a;--green:#9fd49a;--yellow:#f0cf7a;
+  --orange:#f2a35e;--red:#f27a8a;--cyan:#7fd0d6;--blue:#93a8f2;--purple:#c79af2;--glow1:rgba(227,123,208,0.07);
+  --glow2:rgba(242,163,94,0.05);--glow:0 0 0 transparent;--scan:0;--syn-h:#e37bd0;--syn-b:#f2a35e;--syn-i:#c79af2;
+  --syn-code:#7fd0d6;--syn-link:#93a8f2;--syn-url:#ac95b2;--syn-q:#ac95b2;--syn-li:#f2a35e;--syn-punc:#7a687f;
+  --syn-com:#907b95;--syn-str:#9fd49a;--syn-kw:#c79af2;--syn-num:#f2a35e;--syn-fn:#93a8f2;--syn-tag:#f27a8a;
+  --syn-key:#7fd0d6;--curline:rgba(227,123,208,0.06);--gutter-fg:#65516a;
+}
+html[data-theme="slate"]{
+  --bg:#1c2128;--panel:#171b21;--raised:#242a33;--border:#353d49;--text:#dde3ea;--muted:#909bab;--accent:#ff8370;
+  --accent2:#79b8ff;--on-accent:#171b21;--sel:rgba(255,131,112,0.3);--code-bg:#171b21;--green:#8bd49c;--yellow:#f1d27d;
+  --orange:#ffa970;--red:#ff6f6f;--cyan:#6fd1d8;--blue:#79b8ff;--purple:#c3a6ff;--glow1:rgba(255,131,112,0.07);
+  --glow2:rgba(121,184,255,0.05);--glow:0 0 0 transparent;--scan:0;--syn-h:#ff8370;--syn-b:#ffa970;--syn-i:#c3a6ff;
+  --syn-code:#6fd1d8;--syn-link:#79b8ff;--syn-url:#909bab;--syn-q:#909bab;--syn-li:#79b8ff;--syn-punc:#67707d;
+  --syn-com:#798391;--syn-str:#8bd49c;--syn-kw:#c3a6ff;--syn-num:#ffa970;--syn-fn:#79b8ff;--syn-tag:#ff6f6f;
+  --syn-key:#6fd1d8;--curline:rgba(255,131,112,0.06);--gutter-fg:#555e6b;
+}
+html[data-theme="peach"]{
+  --bg:#fff5ee;--panel:#fbe9dd;--raised:#fffbf8;--border:#f0d6c4;--text:#3a2a22;--muted:#775d50;--accent:#b94818;
+  --accent2:#137070;--on-accent:#ffffff;--sel:rgba(185,72,24,0.16);--code-bg:#fbe9dd;--green:#3b7a3a;--yellow:#86630a;
+  --orange:#b94818;--red:#b0263a;--cyan:#137070;--blue:#2f60ad;--purple:#8443a6;--glow1:rgba(185,72,24,0.05);
+  --glow2:rgba(19,112,112,0.05);--glow:0 0 0 transparent;--scan:0;--syn-h:#b94818;--syn-b:#b94818;--syn-i:#8443a6;
+  --syn-code:#137070;--syn-link:#2f60ad;--syn-url:#775d50;--syn-q:#775d50;--syn-li:#137070;--syn-punc:#a79287;
+  --syn-com:#8b7468;--syn-str:#3b7a3a;--syn-kw:#8443a6;--syn-num:#b94818;--syn-fn:#2f60ad;--syn-tag:#b0263a;
+  --syn-key:#137070;--curline:rgba(185,72,24,0.05);--gutter-fg:#ccb2a1;
+}
+html[data-theme="sage"]{
+  --bg:#f1f4ee;--panel:#e5eade;--raised:#fafcf8;--border:#cfd8c6;--text:#263027;--muted:#5a6759;--accent:#3a7346;
+  --accent2:#874878;--on-accent:#ffffff;--sel:rgba(58,115,70,0.16);--code-bg:#e5eade;--green:#3a7346;--yellow:#7c620f;
+  --orange:#a8551d;--red:#a23030;--cyan:#216c74;--blue:#305e93;--purple:#874878;--glow1:rgba(58,115,70,0.05);
+  --glow2:rgba(135,72,120,0.05);--glow:0 0 0 transparent;--scan:0;--syn-h:#3a7346;--syn-b:#a8551d;--syn-i:#874878;
+  --syn-code:#216c74;--syn-link:#305e93;--syn-url:#5a6759;--syn-q:#5a6759;--syn-li:#874878;--syn-punc:#8f988d;
+  --syn-com:#717c6f;--syn-str:#3a7346;--syn-kw:#874878;--syn-num:#a8551d;--syn-fn:#305e93;--syn-tag:#a23030;
+  --syn-key:#216c74;--curline:rgba(58,115,70,0.05);--gutter-fg:#acb6a5;
+}
+html[data-theme="glacier"]{
+  --bg:#f2f7fa;--panel:#e3edf3;--raised:#fbfdfe;--border:#c9dae5;--text:#1d2b36;--muted:#536676;--accent:#0a6992;
+  --accent2:#5847bd;--on-accent:#ffffff;--sel:rgba(10,105,146,0.16);--code-bg:#e3edf3;--green:#28744e;--yellow:#806300;
+  --orange:#a95411;--red:#ac243c;--cyan:#0a717b;--blue:#0a6992;--purple:#5847bd;--glow1:rgba(10,105,146,0.05);
+  --glow2:rgba(88,71,189,0.05);--glow:0 0 0 transparent;--scan:0;--syn-h:#0a6992;--syn-b:#a95411;--syn-i:#5847bd;
+  --syn-code:#0a717b;--syn-link:#0a6992;--syn-url:#536676;--syn-q:#536676;--syn-li:#5847bd;--syn-punc:#8b99a4;
+  --syn-com:#6b7c8a;--syn-str:#28744e;--syn-kw:#5847bd;--syn-num:#a95411;--syn-fn:#0a6992;--syn-tag:#ac243c;
+  --syn-key:#0a717b;--curline:rgba(10,105,146,0.05);--gutter-fg:#a6b7c4;
+}
+html[data-theme="citrus"]{
+  --bg:#fdfbea;--panel:#f6f1d3;--raised:#fffef6;--border:#e6ddb0;--text:#2f2c1a;--muted:#666040;--accent:#a35800;
+  --accent2:#2766a6;--on-accent:#ffffff;--sel:rgba(163,88,0,0.16);--code-bg:#f6f1d3;--green:#4a7319;--yellow:#7f6500;
+  --orange:#a35800;--red:#ab2e28;--cyan:#1c716f;--blue:#2766a6;--purple:#8443a1;--glow1:rgba(163,88,0,0.05);
+  --glow2:rgba(39,102,166,0.05);--glow:0 0 0 transparent;--scan:0;--syn-h:#a35800;--syn-b:#a35800;--syn-i:#8443a1;
+  --syn-code:#1c716f;--syn-link:#2766a6;--syn-url:#666040;--syn-q:#666040;--syn-li:#2766a6;--syn-punc:#9b967c;
+  --syn-com:#7d775a;--syn-str:#4a7319;--syn-kw:#8443a1;--syn-num:#a35800;--syn-fn:#2766a6;--syn-tag:#ab2e28;
+  --syn-key:#1c716f;--curline:rgba(163,88,0,0.05);--gutter-fg:#c0b88e;
+}
+html[data-theme="stone"]{
+  --bg:#eeedea;--panel:#e3e1dc;--raised:#f8f7f5;--border:#cfccc5;--text:#2a2927;--muted:#615e58;--accent:#3553cc;
+  --accent2:#a3452b;--on-accent:#ffffff;--sel:rgba(53,83,204,0.16);--code-bg:#e3e1dc;--green:#39713f;--yellow:#7c600a;
+  --orange:#a3452b;--red:#a62835;--cyan:#1c6b76;--blue:#3553cc;--purple:#7546ad;--glow1:rgba(53,83,204,0.05);
+  --glow2:rgba(163,69,43,0.05);--glow:0 0 0 transparent;--scan:0;--syn-h:#3553cc;--syn-b:#a3452b;--syn-i:#7546ad;
+  --syn-code:#1c6b76;--syn-link:#3553cc;--syn-url:#615e58;--syn-q:#615e58;--syn-li:#a3452b;--syn-punc:#92908b;
+  --syn-com:#76736e;--syn-str:#39713f;--syn-kw:#7546ad;--syn-num:#a3452b;--syn-fn:#3553cc;--syn-tag:#a62835;
+  --syn-key:#1c6b76;--curline:rgba(53,83,204,0.05);--gutter-fg:#aeaba4;
 }
 html[data-theme="oled"]{
   --bg:#000000;--panel:#050505;--raised:#111111;--border:#262626;--text:#e8e8e8;--muted:#8a8a8a;
@@ -1030,7 +1121,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v4.1</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v4.2</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1280,7 +1371,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v4.1 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v4.2 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -3250,6 +3341,11 @@ const THEMES=[
   {id:"kanagawa", name:"Kanagawa", group:"dark", dots:["#1f1f28","#7e9cd8","#957fb8"]},
   {id:"ayumirage", name:"Ayu Mirage", group:"dark", dots:["#1f2430","#ffcc66","#dfbfff"]},
   {id:"synthwave", name:"Synthwave", group:"dark", dots:["#262335","#ff7edb","#36f9f6"]},
+  {id:"deepsea", name:"Deep Sea", group:"dark", dots:["#0d1b24","#3ec7c2","#6fa8ff"]},
+  {id:"ember", name:"Ember", group:"dark", dots:["#1b1512","#ff8a4c","#f4c069"]},
+  {id:"pine", name:"Pine", group:"dark", dots:["#121b17","#7fcf8f","#e0b86a"]},
+  {id:"plum", name:"Plum", group:"dark", dots:["#1e1520","#e37bd0","#f2a35e"]},
+  {id:"slate", name:"Slate", group:"dark", dots:["#1c2128","#ff8370","#79b8ff"]},
   {id:"oled", name:"OLED Black", group:"dark", dots:["#000000","#4fc3f7","#ba68c8"]},
   {id:"terminal", name:"Terminal", group:"crt",  dots:["#030b06","#33ff77","#7dffb0"]},
   {id:"amber",    name:"Amber",    group:"crt",  dots:["#0d0700","#ffb000","#ffd24a"]},
@@ -3267,7 +3363,12 @@ const THEMES=[
   {id:"sky", name:"Sky", group:"light",dots:["#eef5fb","#1c6fd1","#0b7f7f"]},
   {id:"ayulight", name:"Ayu Light", group:"light",dots:["#fafafa","#c75b00","#2d7fc0"]},
   {id:"tomorrow", name:"Tomorrow", group:"light",dots:["#ffffff","#4271ae","#8959a8"]},
-  {id:"blush", name:"Blush", group:"light",dots:["#fdf3f2","#c2415a","#8a4fc0"]}
+  {id:"blush", name:"Blush", group:"light",dots:["#fdf3f2","#c2415a","#8a4fc0"]},
+  {id:"peach", name:"Peach", group:"light", dots:["#fff5ee","#b94818","#137070"]},
+  {id:"sage", name:"Sage", group:"light", dots:["#f1f4ee","#3a7346","#874878"]},
+  {id:"glacier", name:"Glacier", group:"light", dots:["#f2f7fa","#0a6992","#5847bd"]},
+  {id:"citrus", name:"Citrus", group:"light", dots:["#fdfbea","#a35800","#2766a6"]},
+  {id:"stone", name:"Stone", group:"light", dots:["#eeedea","#3553cc","#a3452b"]}
 ];
 const FONTS=[
   {id:"sf",     name:"SF Mono",     stack:'ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace'},
@@ -5861,7 +5962,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v4.1 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v4.2 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;

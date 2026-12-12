@@ -1,5 +1,7 @@
 # mdnotes
 
+**New in v4.2:** **ten new themes**: five dark — **Deep Sea** (teal on blue-black), **Ember** (warm orange on charcoal), **Pine** (green on forest night), **Plum** (orchid on wine) and **Slate** (coral on cool grey) — and five light — **Peach**, **Sage**, **Glacier**, **Citrus** and **Stone**. Pick them in Settings → Look.
+
 A Markdown notes app for iPad, styled like a terminal. It's a single `index.html` file that you can add to your home screen.
 
 Since **v2.8**, your notes live in **a GitHub repository you own**. Every folder in the repository is a folder in the app, and every `.md` file is a note. The app keeps a working copy so it opens quickly and works offline. Changes are committed back to GitHub automatically.
