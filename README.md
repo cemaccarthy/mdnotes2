@@ -1,6 +1,8 @@
 # mdnotes
 
-**New in v4.2:** **ten new themes**: five dark — **Deep Sea** (teal on blue-black), **Ember** (warm orange on charcoal), **Pine** (green on forest night), **Plum** (orchid on wine) and **Slate** (coral on cool grey) — and five light — **Peach**, **Sage**, **Glacier**, **Citrus** and **Stone**. Pick them in Settings → Look.
+**New in v4.3:** **pairs nest** — inside `(|)`, `**|**`, `==|==` or `<|>` the next bracket, quote or marker closes itself too (`**_|_**`, `==**|**==`, `("|")`). **Two backticks each side** (``` ``code`` ```) show as inline code with one pair of backticks inside it. Text with **two styles** (bold and italic, struck and highlighted, …) now shows both in the editor, and in the preview bold can hold italic and link text can be styled.
+
+**v4.2:** **ten new themes**: five dark — **Deep Sea** (teal on blue-black), **Ember** (warm orange on charcoal), **Pine** (green on forest night), **Plum** (orchid on wine) and **Slate** (coral on cool grey) — and five light — **Peach**, **Sage**, **Glacier**, **Citrus** and **Stone**. Pick them in Settings → Look.
 
 A Markdown notes app for iPad, styled like a terminal. It's a single `index.html` file that you can add to your home screen.
 

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v4.2
+  mdnotes — a markdown notes console for iPad  ·  v4.3
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -692,6 +692,14 @@ div.wprobe{height:auto;}
 .tk-sup{text-decoration:overline;text-decoration-color:var(--border);}
 .tk-sub{text-decoration:underline;text-decoration-color:var(--border);text-underline-offset:2px;}
 .tk-m{background:var(--hl);color:var(--hl-text);border-radius:3px;}
+/* two styles on the same text: keep both visible */
+.tk-b .tk-i,.tk-i .tk-b{color:var(--syn-b);font-weight:700;font-style:italic;}
+.tk-s .tk-u,.tk-u .tk-s{text-decoration:underline line-through;}
+.tk-s :is(.tk-b,.tk-i,.tk-code),.tk-u :is(.tk-b,.tk-i,.tk-code){text-decoration:inherit;}
+.tk-m :is(.tk-b,.tk-i,.tk-s,.tk-u,.tk-link,.tk-url,.tk-sup,.tk-sub){color:inherit;}
+.tk-m .tk-p{color:inherit;opacity:.55;}
+.tk-m .tk-code{color:inherit;background:rgba(0,0,0,.12);}
+.tk-s .tk-m,.tk-u .tk-m{text-decoration:inherit;}
 .tk-code{color:var(--syn-code);background:var(--code-bg);border-radius:3px;}
 .tk-link{color:var(--syn-link);}
 .tk-url{color:var(--syn-url);text-decoration:underline;text-decoration-color:var(--border);}
@@ -1121,7 +1129,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v4.2</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v4.3</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1241,7 +1249,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <dd>Each note keeps its Write/Read view, and your place for 20 min. Saves to GitHub after a pause.</dd>
     <dt>Text</dt>
     <dd><code>**bold**</code> <b>bold</b> · <code>*italic*</code> <i>italic</i> · <code>***both***</code> <b><i>both</i></b></dd>
-    <dd><code>~underline~</code> <u>underline</u> · <code>~~strike~~</code> <s>strike</s> · <code>`code`</code> <code>code</code></dd>
+    <dd><code>~underline~</code> <u>underline</u> · <code>~~strike~~</code> <s>strike</s> · <code>`code`</code> <code>code</code> · <code>``code``</code> <code>`code`</code></dd>
     <dd><code>x&lt;sup&gt;2&lt;/sup&gt;</code> x<sup>2</sup> superscript · <code>H&lt;sub&gt;2&lt;/sub&gt;O</code> H<sub>2</sub>O subscript</dd>
     <dd><code>==text==</code> <mark>highlight</mark> · <code>==&lt;red&gt;text==</code> <mark class="hl-red">red</mark> <mark class="hl-orange">orange</mark> <mark class="hl-green">green</mark> <mark class="hl-blue">blue</mark> <mark class="hl-purple">purple</mark></dd>
     <dd><code># Heading</code> … <code>###### Heading</code> · <code>---</code> a line across</dd>
@@ -1371,7 +1379,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v4.2 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v4.3 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -3480,7 +3488,10 @@ function seedData(){
     "| `~~strikethrough~~` | ~~strikethrough~~ |",
     "| `x<sup>2</sup>` | x<sup>2</sup> |",
     "| `H<sub>2</sub>O` | H<sub>2</sub>O |",
-    "| a backtick each side | `code` |","",
+    "| a backtick each side | `code` |",
+    "| two backticks each side | ``code`` |",
+    "| `**bold *and italic***` | **bold *and italic*** |",
+    "| `~~==struck and marked==~~` | ~~==struck and marked==~~ |","",
     "## Highlights","",
     "Plain `==highlight==` is yellow. Put a colour in angle brackets straight after the opening `==` for the others:","",
     "| Syntax | Result |",
@@ -3495,6 +3506,7 @@ function seedData(){
     "## Typing helpers","",
     "- Brackets `()` `[]` `{}` `<>` and quotes `\"\"` `''` close themselves; type the closer to step over it",
     "- `*` `_` `~` and the backtick pair too — type the marker again to grow it: `*` → `**` → `***`, `~` → `~~`",
+    "- Pairs nest: inside `(|)`, `**|**` or `==|==` the next bracket, quote or marker closes itself too",
     "- Select text first and type a marker or bracket to wrap it",
     "- A space right after an opening marker drops its partner, so `* item` and `a == b` stay as typed",
     "- Backspace inside an empty pair removes both halves",
@@ -4539,30 +4551,34 @@ function keyClick(pan){
 /* ============================== MARKDOWN: EDITOR HIGHLIGHT ============================== */
 const HL_COLORS=["yellow","red","orange","green","blue","purple"];
 const HL_TAG_RX=/^(?:&lt;|<)(yellow|red|orange|green|blue|purple)(?:&gt;|>)/i;
-const E_RX=/(`[^`\n]+`)|(&lt;sup&gt;[^\n]*?&lt;\/sup&gt;|&lt;sub&gt;[^\n]*?&lt;\/sub&gt;)|(!?\[[^\]\n]*\]\([^)\n]*\))|(\*\*\*[^*\n]+\*\*\*)|(\*\*[^*\n]+\*\*)|(\*[^*\n]+\*)|(~~[^~\n]+~~)|(~[^~\n]+~)|(==[^=\n]+==)|(https?:\/\/[^\s<>()]+)/g;
-function inl(escaped){
+/* Styles can sit inside one another (**bold *and italic***, ~~==struck and marked==~~): the
+   text inside a styled span is highlighted again, so both styles show. Bold may hold *italic*
+   and italic may hold **bold**; a double-backtick pair (``code``) is one code span. */
+const E_RX=/(``[^\n]+?``|`[^`\n]+`)|(&lt;sup&gt;[^\n]*?&lt;\/sup&gt;|&lt;sub&gt;[^\n]*?&lt;\/sub&gt;)|(!?\[[^\]\n]*\]\([^)\n]*\))|(\*\*\*[^*\n]+\*\*\*)|(\*\*(?:[^*\n]|\*[^*\n]+\*)+\*\*)|(\*(?:[^*\n]|\*\*[^*\n]+\*\*)+\*)|(~~[^~\n]+~~)|(~[^~\n]+~)|(==[^=\n]+==)|(https?:\/\/[^\s<>()]+)/g;
+function inl(escaped,depth=0){
+  const sub=t=>depth<4?inl(t,depth+1):t;
   return escaped.replace(E_RX,(m,code,ss,link,bi,b,i,st,u,mk,url)=>{
     if(ss){const k=ss.slice(4,7),open=`&lt;${k}&gt;`,close=`&lt;/${k}&gt;`;
-      return`<span class="tk-tag">${open}</span><span class="tk-${k}">${ss.slice(open.length,-close.length)}</span><span class="tk-tag">${close}</span>`;}
+      return`<span class="tk-tag">${open}</span><span class="tk-${k}">${sub(ss.slice(open.length,-close.length))}</span><span class="tk-tag">${close}</span>`;}
     const p=t=>`<span class="tk-p">${t}</span>`;
     if(code)return`<span class="tk-code">${code}</span>`;
     if(link){
       const g=link.match(/^(!?\[)([^\]]*)(\]\()([^)]*)(\))$/);
-      if(g)return p(g[1])+`<span class="tk-link">${g[2]}</span>`+p(g[3])+`<span class="tk-url">${g[4]}</span>`+p(g[5]);
+      if(g)return p(g[1])+`<span class="tk-link">${sub(g[2])}</span>`+p(g[3])+`<span class="tk-url">${g[4]}</span>`+p(g[5]);
       return`<span class="tk-link">${link}</span>`;
     }
-    if(bi)return p(m.slice(0,3))+`<span class="tk-b tk-i">${m.slice(3,-3)}</span>`+p(m.slice(0,3));
-    if(b)return p(m.slice(0,2))+`<span class="tk-b">${m.slice(2,-2)}</span>`+p(m.slice(0,2));
-    if(i)return p("*")+`<span class="tk-i">${m.slice(1,-1)}</span>`+p("*");
-    if(st)return p("~~")+`<span class="tk-s">${m.slice(2,-2)}</span>`+p("~~");
-    if(u)return p("~")+`<span class="tk-u">${m.slice(1,-1)}</span>`+p("~");
+    if(bi)return p(m.slice(0,3))+`<span class="tk-b tk-i">${sub(m.slice(3,-3))}</span>`+p(m.slice(0,3));
+    if(b)return p(m.slice(0,2))+`<span class="tk-b">${sub(m.slice(2,-2))}</span>`+p(m.slice(0,2));
+    if(i)return p("*")+`<span class="tk-i">${sub(m.slice(1,-1))}</span>`+p("*");
+    if(st)return p("~~")+`<span class="tk-s">${sub(m.slice(2,-2))}</span>`+p("~~");
+    if(u)return p("~")+`<span class="tk-u">${sub(m.slice(1,-1))}</span>`+p("~");
     if(mk){
       const body=m.slice(2,-2),t=body.match(HL_TAG_RX);
       if(t&&t[0].length<body.length){
         const c=t[1].toLowerCase();
-        return p("==")+`<span class="tk-mt hl-${c}">${t[0]}</span><span class="tk-m hl-${c}">${body.slice(t[0].length)}</span>`+p("==");
+        return p("==")+`<span class="tk-mt hl-${c}">${t[0]}</span><span class="tk-m hl-${c}">${sub(body.slice(t[0].length))}</span>`+p("==");
       }
-      return p("==")+`<span class="tk-m">${body}</span>`+p("==");
+      return p("==")+`<span class="tk-m">${sub(body)}</span>`+p("==");
     }
     if(url)return`<span class="tk-url">${url}</span>`;
     return m;
@@ -4866,9 +4882,27 @@ function sanitizeUrl(u){
   if(/^data:/i.test(t)&&!/^data:image\//i.test(t))return"#";
   return t;
 }
+/* bold, italic, strike, underline and highlight; they nest, so text can carry two styles */
+function inlEmph(s){
+  s=s.replace(/\*\*\*([^*]+)\*\*\*/g,"<strong><em>$1</em></strong>");
+  s=s.replace(/\*\*((?:[^*]|\*[^*\n]+\*)+)\*\*/g,"<strong>$1</strong>");  /* bold may hold *italic* */
+  s=s.replace(/\*([^*\n]+)\*/g,"<em>$1</em>");
+  s=s.replace(/(^|[^\w])__([^_\n]+)__(?!\w)/g,"$1<strong>$2</strong>");
+  s=s.replace(/(^|[^\w])_([^_\n]+)_(?!\w)/g,"$1<em>$2</em>");
+  s=s.replace(/~~([^~\n]+)~~/g,"<s>$1</s>");
+  s=s.replace(/~([^~\n]+)~/g,"<u>$1</u>");
+  s=s.replace(/==([^=\n]+)==/g,(m,body)=>{
+    const t=body.match(HL_TAG_RX);
+    if(t&&t[0].length<body.length)return`<mark class="hl-${t[1].toLowerCase()}">${body.slice(t[0].length)}</mark>`;
+    return`<mark>${body}</mark>`;
+  });
+  return s;
+}
 function inlR(text){
   const toks=[];const stash=h=>{toks.push(h);return"\x00"+(toks.length-1)+"\x00";};
   let s=esc(text);
+  /* a backtick pair inside another (``code``, or `` `code` ``) shows one pair, inside the code */
+  s=s.replace(/(^|[^`])``(?!`)\s?`?([^`\n]+?)`?\s?``(?!`)/g,(m,pre,c)=>pre+stash(`<code>\`${c}\`</code>`));
   s=s.replace(/(`+)([^`]+?)\1/g,(m,f,c)=>stash(`<code>${c}</code>`));
   s=s.replace(/&lt;(sup|sub)&gt;([\s\S]*?)&lt;\/\1&gt;/g,"<$1>$2</$1>");
   s=s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g,(m,alt,u)=>{
@@ -4887,20 +4921,9 @@ function inlR(text){
     }
     return stash(`<img src="${src}" alt="${alt}" loading="lazy">`);
   });
-  s=s.replace(/\[([^\]]*)\]\(([^)]+)\)/g,(m,t,u)=>stash(`<a href="${sanitizeUrl(u)}" target="_blank" rel="noopener noreferrer">${t||u}</a>`));
+  s=s.replace(/\[([^\]]*)\]\(([^)]+)\)/g,(m,t,u)=>stash(`<a href="${sanitizeUrl(u)}" target="_blank" rel="noopener noreferrer">${t?inlEmph(t):u}</a>`));
   s=s.replace(/(^|[\s(])(https?:\/\/[^\s<>()]+)/g,(m,pre,u)=>pre+`<a href="${sanitizeUrl(u)}" target="_blank" rel="noopener noreferrer">${u}</a>`);
-  s=s.replace(/\*\*\*([^*]+)\*\*\*/g,"<strong><em>$1</em></strong>");
-  s=s.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
-  s=s.replace(/\*([^*\n]+)\*/g,"<em>$1</em>");
-  s=s.replace(/(^|[^\w])__([^_\n]+)__(?!\w)/g,"$1<strong>$2</strong>");
-  s=s.replace(/(^|[^\w])_([^_\n]+)_(?!\w)/g,"$1<em>$2</em>");
-  s=s.replace(/~~([^~\n]+)~~/g,"<s>$1</s>");
-  s=s.replace(/~([^~\n]+)~/g,"<u>$1</u>");
-  s=s.replace(/==([^=\n]+)==/g,(m,body)=>{
-    const t=body.match(HL_TAG_RX);
-    if(t&&t[0].length<body.length)return`<mark class="hl-${t[1].toLowerCase()}">${body.slice(t[0].length)}</mark>`;
-    return`<mark>${body}</mark>`;
-  });
+  s=inlEmph(s);
   let guard=0;
   while(/\x00\d+\x00/.test(s)&&guard++<10)s=s.replace(/\x00(\d+)\x00/g,(m,d)=>toks[+d]);
   return s;
@@ -5962,7 +5985,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v4.2 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v4.3 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;
@@ -6683,12 +6706,22 @@ function apInFence(v,pos){
   const a=v.lastIndexOf("\n",pos-1)+1;
   return((v.slice(0,a).match(/^\s*(```|~~~)/gm)||[]).length)%2===1;
 }
+/* inside an open code span on this line? A span closes on a run of the same number of
+   backticks it opened with, so `` a ` b `` is one span. */
 function apInInlineCode(v,pos){
-  const a=v.lastIndexOf("\n",pos-1)+1;
-  return((v.slice(a,pos).match(/`/g)||[]).length)%2===1;
+  const a=v.lastIndexOf("\n",pos-1)+1,rx=/`+/g,t=v.slice(a,pos);let open=0,m;
+  while(m=rx.exec(t)){const n=m[0].length;if(!open)open=n;else if(n===open)open=0;}
+  return open>0;
 }
-const apOpenOK=c=>c===undefined||c===""||/[\s(\[{"'>]/.test(c);
-const apCloseOK=c=>c===undefined||c===""||/[\s)\]}.,;:!?'"*_~=`]/.test(c);
+const apOpenOK=c=>c===undefined||c===""||/[\s(\[{"'<>\u201c\u2018]/.test(c);
+const apCloseOK=c=>c===undefined||c===""||/[\s)\]}>.,;:!?'"\u201d\u2019*_~=`]/.test(c);
+/* can a pair open at pos? Yes at the start of a word — and also straight after another
+   opening marker, so pairs nest: **_|_**, ==**|**==, (`|`), ~~*|*~~ */
+function apOpenAt(v,pos){
+  let k=pos;
+  while(k>0&&"*_~=`".includes(v[k-1]))k--;
+  return apOpenOK(v[k-1]);
+}
 function apEdit(a,b,text,caret){_apBusy=true;try{replaceRange(a,b,text,caret,caret);}finally{_apBusy=false;}}
 function apWrapSel(l,r){
   const s=ta.selectionStart,e=ta.selectionEnd,sel=ta.value.slice(s,e);
@@ -6727,7 +6760,7 @@ function autoPair(ev){
   if(prev==="<"&&next===">"&&" -=:<".includes(ch)){ev.preventDefault();apEdit(s,s+1,ch,s+1);return;}
   /* quotes pair at the start of a word, code included */
   if(AP_Q[ch]){
-    if(!apOpenOK(prev)||!apCloseOK(next))return;
+    if(!apOpenAt(v,s)||!apCloseOK(next))return;
     ev.preventDefault();apEdit(s,s,ch+AP_Q[ch],s+1);return;
   }
   /* brackets pair everywhere, code included */
@@ -6751,27 +6784,30 @@ function autoPair(ev){
       const ind=before.match(/^\s*/)[0];
       apEdit(ls,le,ind+"```\n"+ind+"```",ls+ind.length+3);return;
     }
-    if(prev==="`"&&next==="`"){ev.preventDefault();apEdit(s,s,"``",s+1);return;}  /* `|` → ``|`` */
+    if(prev==="`"&&next==="`"){  /* empty `|` → ``|`` ; after code text, step over the closer */
+      const L=v.slice(0,s).match(/`+$/)[0].length,R=v.slice(s).match(/^`+/)[0].length;
+      if(L===R&&apOpenAt(v,s-L)){ev.preventDefault();apEdit(s,s,"``",s+1);return;}
+    }
     if(next==="`"){ev.preventDefault();ta.setSelectionRange(s+1,s+1);scheduleCaret();return;}
-    if(apOpenOK(prev)&&apCloseOK(next)){ev.preventDefault();apEdit(s,s,"``",s+1);}
+    if(apOpenAt(v,s)&&apCloseOK(next)){ev.preventDefault();apEdit(s,s,"``",s+1);}
     return;
   }
   if(code)return;
   if(ch==="*"||ch==="_"||ch==="~"){
     const q="\\"+ch,L=v.slice(0,s).match(new RegExp(q+"+$")),R=v.slice(s).match(new RegExp("^"+q+"+"));
     const ln=L?L[0].length:0,rn=R?R[0].length:0,max=ch==="~"?2:3;
-    if(ln&&ln===rn&&apOpenOK(v[s-ln-1])){ /* empty pair: grow it, up to *** (or ~~) */
+    if(ln&&ln===rn&&apOpenAt(v,s-ln)){ /* empty pair: grow it, up to *** (or ~~) */
       if(ln<max){ev.preventDefault();apEdit(s,s,ch+ch,s+1);}
       return;
     }
     if(rn){ev.preventDefault();ta.setSelectionRange(s+1,s+1);scheduleCaret();return;}
-    if(!ln&&apOpenOK(prev)&&apCloseOK(next)){ev.preventDefault();apEdit(s,s,ch+ch,s+1);}
+    if(!ln&&apOpenAt(v,s)&&apCloseOK(next)){ev.preventDefault();apEdit(s,s,ch+ch,s+1);}
     return;
   }
   if(ch==="="){
     if(next===ch&&v.slice(s-2,s)!==ch+ch){ev.preventDefault();ta.setSelectionRange(s+1,s+1);scheduleCaret();return;}
     /* second = after a word boundary: ==|== */
-    if(prev===ch&&v[s-2]!==ch&&apOpenOK(v[s-2])&&apCloseOK(next)){ev.preventDefault();apEdit(s,s,ch+ch+ch,s+1);}
+    if(prev===ch&&v[s-2]!==ch&&apOpenAt(v,s-1)&&apCloseOK(next)){ev.preventDefault();apEdit(s,s,ch+ch+ch,s+1);}
     return;
   }
 }
