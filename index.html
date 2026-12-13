@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v4.5
+  mdnotes — a markdown notes console for iPad  ·  v4.6
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -671,6 +671,9 @@ div.wprobe{height:auto;}
 .sp{--spc:var(--spell,var(--red));}
 /* single-phosphor CRT themes keep their one colour */
 html[data-theme="terminal"],html[data-theme="amber"]{--spell:var(--accent);}
+/* "show all mistakes" (top bar, ⌘⇧;): every misspelt word keeps a wavy underline */
+#editorPane.sp-all .sp{text-decoration:underline wavy;text-decoration-color:var(--spc);text-decoration-color:color-mix(in srgb,var(--spc) 75%,transparent);text-decoration-skip-ink:none;text-underline-offset:3px;}
+#editorPane.sp-all .sp.sp-hold{text-decoration:none;}
 .sp.sp-on,.sp.sp-menu{border-radius:3px;text-decoration:underline wavy;text-decoration-color:var(--spc);text-decoration-skip-ink:none;text-underline-offset:3px;}
 .sp.sp-on{animation:spBlink 1.1s ease-in-out infinite;}
 .sp.sp-menu{animation:none;background:color-mix(in srgb,var(--spc) 26%,transparent);}
@@ -1152,7 +1155,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v4.5</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v4.6</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1211,6 +1214,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
         <button data-mode="read" data-sfx role="tab" aria-label="Read rendered markdown"><span class="sgi"></span><span>Read</span></button>
       </div>
       <button id="btnStudy" class="ib" hidden aria-label="Study these flashcards" title="Study these flashcards"></button>
+      <button id="btnSpellAll" class="ib" hidden aria-pressed="false" aria-label="Show all spelling mistakes" title="Show all spelling mistakes (⌘⇧;)"></button>
       <button id="btnFocus" class="ib" aria-label="Full screen" title="Full screen (⌘⇧F)"></button>
       <button id="btnPdf" class="ib" aria-label="Export note as PDF" title="Export note as PDF (⌘⇧P)"></button>
       <button id="btnInfo" class="ib" aria-label="How mdnotes works" title="How mdnotes works"></button>
@@ -1242,6 +1246,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
           <div><kbd>⌘S</kbd> save now</div>
           <div><kbd>⌘⇧P</kbd> export note as PDF</div>
           <div><kbd>⌘;</kbd> fix the misspelt word</div>
+          <div><kbd>⌘⇧;</kbd> show all spelling mistakes</div>
           <div>drop .md files or images anywhere</div>
         </div>
       </div>
@@ -1292,12 +1297,12 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <dd><code>( [ { &lt; " ' * _ ~ `</code> close themselves; type the closer to step over. Select text, then type one to wrap it. <code>```</code> at a line start makes a code block.</dd>
     <dd>⋯ → <i>Export as standard .md</i> removes mdnotes-only syntax (highlights, ~underline~, bullet shapes).</dd>
     <dt>Spelling</dt>
-    <dd>A misspelt word blinks once you type a space after it, and stops when you type on (delete back to the space and it blinks again); once you move on, it isn't pointed out again. Tap the blinking word (or press <b>⌘;</b>) for suggestions, <i>Ignore in this note</i> or <i>Add to dictionary</i> — ↑ ↓ and Return work in the menu. Choose English (UK, Canada, USA) or Italiano in ⚙ Settings → Editor. The language, ignored words and your dictionary (<code>.mdnotes/dictionary.txt</code>) are kept in the repository.</dd>
+    <dd>A misspelt word blinks once you type a space after it, and stops when you type on (delete back to the space and it blinks again); once you move on, it isn't pointed out again — unless you turn on <b>show all mistakes</b> (the <b>AB</b> button in the top bar, or <b>⌘⇧;</b>), which underlines every misspelt word and lets you tap any of them. Tap the blinking word (or press <b>⌘;</b>) for suggestions, <i>Ignore in this note</i> or <i>Add to dictionary</i> — ↑ ↓ and Return work in the menu. Choose English (UK, Canada, USA) or Italiano in ⚙ Settings → Editor. The language, ignored words and your dictionary (<code>.mdnotes/dictionary.txt</code>) are kept in the repository.</dd>
     <dt>Flashcards</dt>
     <dd>Start a note with a heading (<code># Set name</code>), then pairs of lines: <code>Q: a question</code> and, on the next line, <code>A: its answer</code>. A picture goes with the Q: or A: above it; blank lines, <code>## headings</code> and <code>---</code> are skipped.</dd>
     <dd>When a note is in this form, the cards button appears in the top bar: tap it to study the set. Space shows the answer; <b>1–4</b> answer Again / Hard / Good / Easy. <b>Stats</b> shows your progress.</dd>
     <dt>Keys</dt>
-    <dd>⌘K search · ⌘E write/read · ⌘⇧F full screen · ⌘S save · ⌘B ⌘I ⌘U bold/italic/underline · ⌘⇧X strike · ⌘⇧P PDF · ⌘; spelling</dd>
+    <dd>⌘K search · ⌘E write/read · ⌘⇧F full screen · ⌘S save · ⌘B ⌘I ⌘U bold/italic/underline · ⌘⇧X strike · ⌘⇧P PDF · ⌘; spelling · ⌘⇧; show all mistakes</dd>
   </dl>
 </div>
 <div id="popSettings" class="pop" hidden>
@@ -1409,7 +1414,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v4.5 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v4.6 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -3345,6 +3350,7 @@ const IC={
   grip:I('<circle cx="9" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.4" fill="currentColor" stroke="none"/>'),
   checkSq:I('<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="m8.5 12.3 2.4 2.4 4.8-5.2"/>'),
   check:I('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
+  spell:I('<path d="M3.5 15 7.5 4.5l4 10.5M5 11.2h5"/><path d="M14 4.5h3.3a2.6 2.6 0 0 1 0 5.2H14zm0 5.2h3.8a2.65 2.65 0 0 1 0 5.3H14z"/><path d="M2.5 19.6c1.6-1.5 3.2-1.5 4.8 0s3.2 1.5 4.8 0 3.2-1.5 4.8 0 3.2 1.5 4.8 0"/>'),
   trash:I('<path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>'),
   copy:I('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5.5 14.5V6A1.5 1.5 0 0 1 7 4.5h8.5"/>'),
   dl:I('<path d="M12 4v11M7.5 11 12 15.5 16.5 11M4.5 19.5h15"/>'),
@@ -3480,7 +3486,7 @@ function seedData(){
     "- A fresh launch shows **connect to …** for each linked repository; one tap opens it",
     "- Link up to **3 repositories**, each with its own name — pick one on the launch screen, or switch in ⚙ Settings → GitHub","",
     "## Ways to look at a note",
-    "- **Write** — raw markdown with live syntax highlighting and **spell check**: a misspelt word blinks after you type a space — tap it, or press `⌘;`, for suggestions",
+    "- **Write** — raw markdown with live syntax highlighting and **spell check**: a misspelt word blinks after you type a space — tap it, or press `⌘;`, for suggestions; the **AB** button (`⌘⇧;`) shows every mistake in the note",
     "- **Read** — a clean document with ==no markdown symbols== in sight",
     "- **Full screen** — just the text, in Write *or* Read (`⌘⇧F` or the ⤢ button, `Esc` to leave)",
     "- Each note **remembers** whether you last had it in Write or Read, and for 20 minutes it also remembers **exactly where you were** — hop to another note and back without losing your place",
@@ -3504,7 +3510,7 @@ function seedData(){
     "console.log(`saved to GitHub: ${note.format}`);",
     "```","",
     "---",
-    "⌘K search · ⌘E write ⇄ read · ⌘⇧F full screen · ⌘S save to GitHub · ⌘B bold · ⌘I italic · ⌘U underline · ⌘⇧X strikethrough · ⌘⇧P PDF · ⌘; spelling"
+    "⌘K search · ⌘E write ⇄ read · ⌘⇧F full screen · ⌘S save to GitHub · ⌘B bold · ⌘I italic · ⌘U underline · ⌘⇧X strikethrough · ⌘⇧P PDF · ⌘; spelling · ⌘⇧; show all mistakes"
   ].join("\n");
   const guide=[
     "# Markdown field guide","",
@@ -3863,6 +3869,7 @@ function ghMetaText(){
   /* spelling: the language, and the words each note ignores */
   const sl=spLangSetting(),spl={};
   if(sl)spl.lang=sl;
+  if(SPELL.showAll)spl.showAll=true;
   if(Object.keys(ignore).length)spl.ignore=so(ignore);
   if(Object.keys(spl).length)meta.spelling=spl;
   return JSON.stringify(meta,null,1)+"\n";
@@ -3956,7 +3963,7 @@ function ghCacheNow(){
   clearTimeout(GH.saveT);GH.saveT=null;
   if(!GH.linked)return Promise.resolve(false);
   return kvSet("state:"+ghRepoKey(),{notes,folders,activeId,base:GH.base,dirs:GH.dirs,files:GH.files,head:GH.head,tree:GH.tree,pendingAssets:GH.pendingAssets,lastSync:GH.lastSync,
-    spell:SPELL.userKey===ghRepoKey()&&SPELL.langKey===ghRepoKey()?{user:[...SPELL.user],lang:SPELL.lang}:null});
+    spell:SPELL.userKey===ghRepoKey()&&SPELL.langKey===ghRepoKey()?{user:[...SPELL.user],lang:SPELL.lang,showAll:SPELL.showAll}:null});
 }
 
 /* ---- images ---- */
@@ -4144,7 +4151,7 @@ function ghApplyMeta(text){
   let m;try{m=JSON.parse(text);}catch(e){return;}
   const pinned=new Set(Array.isArray(m.pinned)?m.pinned:[]),order=m.order||{},times=m.times||{},diagrams=m.diagrams||{};
   const spl=m.spelling&&typeof m.spelling==="object"?m.spelling:{},ign=spl.ignore&&typeof spl.ignore==="object"?spl.ignore:{};
-  SPELL.lang=typeof spl.lang==="string"?spl.lang:"";SPELL.langKey=ghRepoKey();
+  SPELL.lang=typeof spl.lang==="string"?spl.lang:"";SPELL.showAll=spl.showAll===true;SPELL.langKey=ghRepoKey();
   for(const n of notes){
     const rel=ghRel(notePath(n));
     n.pinned=pinned.has(rel);
@@ -4340,7 +4347,7 @@ async function ghConnect(){
   dedupeConflicts();
   /* spelling changes not yet committed when the app was last closed */
   SPELL.langKey=SPELL.userKey=null;spInvalidate();
-  if(st&&st.spell&&Array.isArray(st.spell.user)){SPELL.user=new Set(st.spell.user);SPELL.userKey=ghRepoKey();SPELL.lang=String(st.spell.lang||"");SPELL.langKey=ghRepoKey();}
+  if(st&&st.spell&&Array.isArray(st.spell.user)){SPELL.user=new Set(st.spell.user);SPELL.userKey=ghRepoKey();SPELL.lang=String(st.spell.lang||"");SPELL.showAll=st.spell.showAll===true;SPELL.langKey=ghRepoKey();}
   spCloseMenu();spEnsure();
   if(st)ghSync("link");
   else if(!notes.length)toast("This repository has no notes yet",{icon:IC.info,action:"Add guide notes",dur:8000,onAction:addGuideNotes});
@@ -4763,7 +4770,7 @@ function spSuggest(D,word,max=6){
 const SP_LANGS={"en-GB":"English (UK)","en-CA":"English (Canada)","en-US":"English (USA)","it":"Italiano"};
 const SP_SRC="https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/";
 const SP_DIR={"en-GB":"en-GB","en-CA":"en-CA","en-US":"en","it":"it"};
-const SPELL={lang:null,langKey:null,user:null,userKey:null,D:null,dLang:null,dicts:{},loading:{},failed:{},
+const SPELL={showAll:false,lang:null,langKey:null,user:null,userKey:null,D:null,dLang:null,dicts:{},loading:{},failed:{},
   cache:new Map(),lines:new Map(),lineKey:"",ranges:[],editAt:null,on:null,hold:null,menu:null};
 const spDictPath=()=>ghR()+".mdnotes/dictionary.txt";
 const spBasePath=(lang,ext)=>ghR()+".mdnotes/dictionaries/"+lang+"."+ext;
@@ -4777,7 +4784,7 @@ function spDefaultLang(){
 function spMetaOf(text){try{const m=JSON.parse(text||"{}");return m.spelling&&typeof m.spelling==="object"?m.spelling:{};}catch(e){return{};}}
 /* the repository's language setting ("" = never chosen, so the device's language is used) */
 function spLangSetting(){
-  if(SPELL.langKey!==ghRepoKey()){SPELL.lang=spMetaOf((GH.base[ghR()+".mdnotes.json"]||{}).text).lang||"";SPELL.langKey=ghRepoKey();}
+  if(SPELL.langKey!==ghRepoKey()){const m=spMetaOf((GH.base[ghR()+".mdnotes.json"]||{}).text);SPELL.lang=m.lang||"";SPELL.showAll=m.showAll===true;SPELL.langKey=ghRepoKey();}
   return SPELL.lang;
 }
 function spLang(){const l=spLangSetting();return l==="off"?"off":SP_LANGS[l]?l:spDefaultLang();}
@@ -4981,13 +4988,23 @@ function spShortcut(){
   if(SPELL.menu){spCloseMenu();return;}
   if(!SPELL.D){toast(spLang()==="off"?"Spelling is off — choose a language in Settings → Editor":"The dictionary is still loading…",{icon:IC.info,dur:2200});return;}
   SPELL.editAt=null;spCaret();
-  const r=spBlinkRange();
+  let r=spBlinkRange();
+  if(!r&&SPELL.showAll){
+    const s=ta.selectionStart;r=spRangeAt(s);
+    if(!r){for(const x of SPELL.ranges)if(x.b<=s)r=x;}
+    if(!r)r=SPELL.ranges[0]||null;
+    if(!r){toast("No spelling mistakes",{icon:IC.check,dur:1500});return;}
+  }
   if(!r){toast("No misspelt word just now — a misspelt word blinks after you type a space",{icon:IC.check,dur:2200});return;}
   if(!spEl(r))return;
   spEl(r).scrollIntoView&&spEl(r).scrollIntoView({block:"nearest"});
   spOpenMenu(r);
 }
 function syncSpellUI(){
+  spLangSetting();
+  const off=spLang()==="off",bt=$("btnSpellAll");
+  editorPane.classList.toggle("sp-all",SPELL.showAll&&!off);
+  if(bt){bt.hidden=off||!GH.linked;bt.classList.toggle("on",SPELL.showAll);bt.setAttribute("aria-pressed",SPELL.showAll);}
   const s=$("setSpell");if(!s)return;
   const v=spLangSetting();s.value=v==="off"?"off":SP_LANGS[v]?v:"";
   const lang=spLang(),st=$("setSpellState"),n=spUser().size;
@@ -4995,6 +5012,14 @@ function syncSpellUI(){
     (v?"":`automatic: ${SP_LANGS[lang]} · `)+
     (SPELL.loading[lang]?"loading dictionary…":SPELL.failed[lang]?"dictionary couldn't be loaded":
      (n?`${n} word${n===1?"":"s"} added · `:"")+"⌘; for suggestions");
+}
+/* top bar / ⌘⇧; : show every misspelt word, not only the one just typed */
+function toggleSpellAll(){
+  if(!GH.linked)return;
+  if(spLang()==="off"){toast("Spelling is off — choose a language in Settings → Editor",{icon:IC.info,dur:2200});return;}
+  SPELL.showAll=!SPELL.showAll;SPELL.langKey=ghRepoKey();
+  spCloseMenu();syncSpellUI();ghNoteChanged();sfx("toggle");
+  toast(SPELL.showAll?"Showing every spelling mistake":"Showing only the word you just finished",{icon:IC.check,dur:1600});
 }
 function setSpellLang(v){
   SPELL.lang=v;SPELL.langKey=ghRepoKey();
@@ -5952,8 +5977,18 @@ const pdfFace=(kind,bold,italic)=>{
   return set[(bold?1:0)+(italic?2:0)];
 };
 function pdfFontName(kind,bold,italic){return pdfFace(kind,bold,italic).name;}
-function measure(str,kind,size,bold,italic){
-  const f=pdfFace(kind,bold,italic),s=toWinAnsi(str);
+/* arrows (→ ← ↔) are drawn as lines, the same in every PDF viewer (the standard fonts have
+   no arrow): [direction: 1 right, -1 left, 0 both ways; width in 1/1000 em] */
+const PDF_ARW={"\u2192":[1,1000],"\u2190":[-1,1000],"\u2194":[0,1250]};
+const PDF_ARW_RX=/([\u2190\u2192\u2194])/;
+function measure(str,kind,size,bold,italic){return measureFace(String(str),pdfFace(kind,bold,italic),size);}
+function faceByName(name){
+  for(const k in PDFX.faces){const f=(PDFX.faces[k]||[]).find(x=>x&&x.name===name);if(f)return f;}
+  return null;
+}
+function measureFace(str,f,size){
+  if(PDF_ARW_RX.test(str))return str.split(PDF_ARW_RX).reduce((t,p)=>t+(PDF_ARW[p]?PDF_ARW[p][1]*size/1000:p?measureFace(p,f,size):0),0);
+  const s=toWinAnsi(str);
   if(f.cw){let t=0;for(let k=0;k<s.length;k++)t+=f.cw[s.charCodeAt(k)]||0;return t*size/1000;}
   if(f.mono)return s.length*.6*size;
   const ctx=mctx();
@@ -6000,7 +6035,28 @@ function makeDoc(W,H,margin){
       }
     },
     ensure(h){if(y-h<margin)doc.newPage();},
-    text(str,x,yy,size,font,color,tw){ops.push(`BT /${font} ${size} Tf ${color} rg ${tw?tw.toFixed(3)+" Tw ":""}1 0 0 1 ${x.toFixed(2)} ${yy.toFixed(2)} Tm (${pdfEsc(str)}) Tj${tw?" 0 Tw":""} ET`);},
+    text(str,x,yy,size,font,color,tw){
+      const face=PDF_ARW_RX.test(str)&&faceByName(font);
+      if(face){   /* text with arrows: the arrows in Symbol, the rest as usual */
+        let cx=x;
+        for(const p of String(str).split(PDF_ARW_RX)){
+          if(!p)continue;
+          const a=PDF_ARW[p];
+          if(a){
+            const wd=a[1]*size/1000,pad=size*.1,x1=cx+pad,x2=cx+wd-pad,my=yy+size*.3,hl=size*.24,hh=size*.2;
+            const lw=size*(face.bold?.1:.075),F=n=>n.toFixed(2);
+            let d=`${F(x1)} ${F(my)} m ${F(x2)} ${F(my)} l`;
+            if(a[0]>=0)d+=` ${F(x2-hl)} ${F(my+hh)} m ${F(x2)} ${F(my)} l ${F(x2-hl)} ${F(my-hh)} l`;
+            if(a[0]<=0)d+=` ${F(x1+hl)} ${F(my+hh)} m ${F(x1)} ${F(my)} l ${F(x1+hl)} ${F(my-hh)} l`;
+            ops.push(`q ${color} RG ${lw.toFixed(2)} w 1 J 1 j ${d} S Q`);
+            cx+=wd;continue;
+          }
+          doc.text(p,cx,yy,size,font,color,tw);
+          cx+=measureFace(p,face,size)+(tw?(p.match(/ /g)||[]).length*tw:0);
+        }
+        return;
+      }
+      ops.push(`BT /${font} ${size} Tf ${color} rg ${tw?tw.toFixed(3)+" Tw ":""}1 0 0 1 ${x.toFixed(2)} ${yy.toFixed(2)} Tm (${pdfEsc(str)}) Tj${tw?" 0 Tw":""} ET`);},
     rect(x,yy,w,h,color){ops.push(`${color} rg ${x.toFixed(2)} ${yy.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`);},
     strokeRect(x,yy,w,h,color,lw){ops.push(`${color} RG ${lw} w ${x.toFixed(2)} ${yy.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S`);},
     line(x1,y1,x2,y2,color,w,dash){ops.push(`${color} RG ${w} w ${dash?`[${dash}] 0 d `:""}${x1.toFixed(2)} ${y1.toFixed(2)} m ${x2.toFixed(2)} ${y2.toFixed(2)} l S${dash?" [] 0 d":""}`);},
@@ -6462,7 +6518,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v4.5 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v4.6 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;
@@ -7441,7 +7497,7 @@ function setIcons(){
   const map={
     btnMenu:IC.menu,sbClose:IC.chevL,searchIco:IC.search,btnNewFolder:IC.folderPlus,btnNew:IC.plus,
     crumbBack:IC.chevL,selToggle:IC.checkSq,selCancel:IC.x,selDelIco:IC.trash,
-    btnBackup:IC.dl,btnImport:IC.ul,btnSettings:IC.gear,btnInfo:IC.info,fbImgIco:IC.image,fbLinkIco:IC.link,btnMore:IC.dots,btnFocus:IC.expand,btnPdf:IC.pdf,
+    btnBackup:IC.dl,btnImport:IC.ul,btnSettings:IC.gear,btnInfo:IC.info,fbImgIco:IC.image,fbLinkIco:IC.link,btnMore:IC.dots,btnSpellAll:IC.spell,btnFocus:IC.expand,btnPdf:IC.pdf,
     emptyPlus:IC.plus,btnStudy:IC.cards,sBackIco:IC.chevL,sStudyIco:IC.cards,sStatsIco:IC.stats,sUndo:IC.undo,sSettings:IC.gear,setUploadIco:IC.ul,setExportIco:IC.dl,setPdfIco:IC.pdf,setResetIco:IC.undo,ghNowIco:IC.ul,ghGuideIco:IC.plus,ghLegacyUpIco:IC.ul,ghLegacyDlIco:IC.dl,ghLegacyDelIco:IC.trash
   };
   for(const[id,svg]of Object.entries(map)){const el=$(id);if(el)el.innerHTML=svg;}
@@ -8115,9 +8171,18 @@ bindPdfUI();
   ta.addEventListener("pointerdown",()=>{SPELL.tap=SPELL.on?{r:SPELL.on,caret:ta.selectionStart}:null;SPELL.editAt=null;});
   ta.addEventListener("click",()=>{
     const t=SPELL.tap;SPELL.tap=null;
-    if(!SPELL.D||ta.selectionStart!==ta.selectionEnd||!t){spCloseMenu();return;}
-    const s=ta.selectionStart,r=SPELL.ranges.find(x=>x.a===t.r.a&&x.w===t.r.w);
-    if(r&&s>=r.a&&s<=r.b&&spEl(r))spOpenMenu(r,t.caret);else spCloseMenu();
+    if(!SPELL.D||ta.selectionStart!==ta.selectionEnd){spCloseMenu();return;}
+    const s=ta.selectionStart;
+    /* the word that was blinking when the finger went down… */
+    const r=t&&SPELL.ranges.find(x=>x.a===t.r.a&&x.w===t.r.w);
+    if(r&&s>=r.a&&s<=r.b&&spEl(r)){spOpenMenu(r,t.caret);return;}
+    /* …or, with every mistake shown, any marked word */
+    if(SPELL.showAll){
+      SPELL.editAt=null;spCaret();
+      const q=spRangeAt(s);
+      if(q&&spEl(q)){spOpenMenu(q);return;}
+    }
+    spCloseMenu();
   });
   ta.addEventListener("scroll",()=>{if(SPELL.menu)spCloseMenu();},{passive:true});
   document.addEventListener("selectionchange",()=>{if(document.activeElement===ta)spCaret();});
@@ -8126,6 +8191,7 @@ bindPdfUI();
   spPop.addEventListener("pointermove",e=>{const b=e.target.closest(".sp-item");if(b&&e.pointerType==="mouse"&&+b.dataset.i!==(SPELL.menu||{}).sel)spMenuSel(+b.dataset.i);});
   spPop.addEventListener("click",e=>{const b=e.target.closest(".sp-item");if(b)spMenuDo(+b.dataset.i);});
   document.addEventListener("pointerdown",e=>{if(SPELL.menu&&!spPop.contains(e.target)&&e.target!==ta)spCloseMenu();},true);
+  $("btnSpellAll").addEventListener("click",()=>{ensureAudio();toggleSpellAll();});
   $("setSpell").addEventListener("change",e=>{setSpellLang(e.target.value);sfx("toggle");});
   ta.addEventListener("scroll",syncScroll,{passive:true});
   ta.addEventListener("paste",e=>{
@@ -8136,7 +8202,7 @@ bindPdfUI();
   ta.addEventListener("keydown",e=>{
     if(e.isComposing)return;
     /* spelling: ⌘; / Ctrl+; opens the menu; while it's open ↑ ↓ choose, Return takes, Esc closes */
-    if((e.metaKey||e.ctrlKey)&&!e.altKey&&(e.key===";"||e.code==="Semicolon")){e.preventDefault();spShortcut();return;}
+    if((e.metaKey||e.ctrlKey)&&!e.altKey&&!e.shiftKey&&(e.key===";"||e.code==="Semicolon")){e.preventDefault();spShortcut();return;}
     if(SPELL.menu){
       if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();spMenuSel(SPELL.menu.sel+(e.key==="ArrowDown"?1:-1));return;}
       if(e.key==="Enter"&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();e.stopImmediatePropagation();spMenuDo(SPELL.menu.sel);return;}
@@ -8229,6 +8295,7 @@ bindPdfUI();
     if(k==="p"&&e.shiftKey){e.preventDefault();if(activeId)exportPDF([activeId]);return;}
     if(k==="x"&&e.shiftKey&&document.activeElement===ta){e.preventDefault();runCmd("s");return;}
     if(k==="f"&&e.shiftKey){e.preventDefault();if(activeNote())toggleFocus();return;}
+    if(e.shiftKey&&(e.code==="Semicolon"||k===":"||k===";")){e.preventDefault();toggleSpellAll();return;}
     if((k==="b"||k==="i"||k==="u")&&document.activeElement===ta&&!e.shiftKey){e.preventDefault();runCmd(k);}
   });
 
