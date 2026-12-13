@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v4.7
+  mdnotes — a markdown notes console for iPad  ·  v4.8
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -479,8 +479,20 @@ html[data-theme="oled"]{
   --syn-num:#ffb74d;--syn-fn:#4fc3f7;--syn-tag:#ef5350;--syn-key:#4dd0e1;--curline:rgba(79,195,247,0.06);--gutter-fg:#333333;
 }
 .clr{width:46px;height:28px;padding:0;border:1px solid var(--border);border-radius:7px;background:var(--raised);cursor:pointer;}
-.pdf-prev{margin:8px 12px 4px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:12px;line-height:1.6;background:#fff;color:#1a1a1c;font-family:Helvetica,Arial,sans-serif;}
-.pdf-prev b{font-weight:700;}.pdf-prev mark{padding:0 2px;border-radius:2px;color:inherit;}.pdf-prev .ph{font-size:14px;font-weight:700;display:block;margin-bottom:2px;}
+.pdf-prev-wrap{position:sticky;top:var(--stabs-h,30px);z-index:1;background:var(--raised);margin:0 -6px;padding:0 6px 6px;border-bottom:1px solid var(--border);}
+.pdf-prev-wrap .pop-title span{letter-spacing:0;margin-left:8px;text-transform:none;opacity:.8;}
+.pdf-prev{position:relative;margin:0 4px;max-height:min(250px,32vh);overflow-y:auto;border:1px solid var(--border);border-radius:8px;background:#fff;color:#1a1a1c;box-shadow:0 2px 10px rgba(0,0,0,.18);}
+.pdf-prev .pp-page{font-size:12px;word-break:break-word;}
+.pdf-prev b{font-weight:700;}.pdf-prev p{margin:0;}
+.pdf-prev .pp-load{position:absolute;top:4px;right:6px;font:9px/1.4 system-ui,sans-serif;color:#555;background:rgba(255,255,255,.85);padding:1px 6px;border-radius:6px;}
+.pdf-hls{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 8px;padding:0 10px 8px;}
+.pdf-hl{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text);cursor:pointer;}
+.pdf-hl .clr{width:34px;height:24px;}
+.pdf-auto{font:inherit;font-size:9.5px;letter-spacing:.4px;padding:3px 7px;border-radius:6px;border:1px solid var(--border);background:var(--panel);color:var(--muted);cursor:pointer;margin-left:auto;margin-right:-4px;}
+.pdf-auto.on{background:var(--accent);border-color:var(--accent);color:var(--bg);}
+.pdf-reset{font:inherit;font-size:11px;padding:5px 12px;border-radius:7px;border:1px solid var(--border);background:var(--panel);color:var(--text);cursor:pointer;}
+#pdfCtl .set-row input[type=range]{flex:1;min-width:70px;max-width:120px;}
+#pdfCtl .libsel{max-width:150px;}
 html.no-crt{--scan:0 !important;--glow:0 0 0 transparent !important;}
 
 /* ============================== BASE ============================== */
@@ -967,6 +979,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
 .gh-help ol{padding-left:18px;margin:6px 0;}.gh-help li{margin:3px 0;}
 .gh-help b{color:var(--text);}.gh-help code{font-size:11px;}
 #popSettings.over-gate{z-index:160;}
+#popSettings.pdf-wide{width:380px;}
 #dlgInput{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:9px 11px;font-size:13px;transition:border-color .15s;}
 #dlgInput:focus{border-color:var(--accent);}
 #dlgInput.shake{animation:shake .3s;}
@@ -1155,7 +1168,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v4.7</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v4.8</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1339,37 +1352,10 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <div class="set-row"><span class="slab">Play alongside other audio<small>keeps sounding with a picture-in-picture video or music. The ring/silent switch then mutes mdnotes</small></span><label class="switch"><input type="checkbox" id="setMixAudio" checked><i></i></label></div>
   </div>
   <div id="setPdf" hidden>
-    <div class="pop-title">PAGE</div>
-    <div class="set-row"><span class="slab">Page size</span><span class="selwrap"><select id="pdfSize" class="libsel"><option value="letter">US Letter</option><option value="a4">A4</option><option value="a5">A5</option><option value="legal">US Legal</option></select></span></div>
-    <div class="set-row"><span class="slab">Margins</span><span class="selwrap"><select id="pdfMargin" class="libsel"><option value="narrow">Narrow</option><option value="normal">Normal</option><option value="wide">Wide</option></select></span></div>
-    <div class="set-row"><span class="slab">Paper colour</span><span class="selwrap"><select id="pdfPaper" class="libsel"><option value="white">White</option><option value="cream">Warm cream</option><option value="gray">Light gray</option><option value="blue">Pale blue</option></select></span></div>
-    <div class="pop-title">FONTS</div>
-    <div class="set-row"><span class="slab">Body font</span><span class="selwrap"><select id="pdfFont" class="libsel"></select></span></div>
-    <div class="set-row"><span class="slab">Heading font</span><span class="selwrap"><select id="pdfHeadFont" class="libsel"></select></span></div>
-    <div class="set-row"><span class="slab">Code font</span><span class="selwrap"><select id="pdfCodeFont" class="libsel"></select></span></div>
-    <div class="set-row"><span class="slab">Font size</span><input type="range" id="pdfFontSize" min="8" max="16" step="0.5" value="11"><span class="sval" id="pdfFontSizeVal">11pt</span></div>
-    <div class="set-row"><span class="slab">Line spacing</span><span class="selwrap"><select id="pdfLine" class="libsel"><option value="tight">Tight</option><option value="normal">Normal</option><option value="relaxed">Relaxed</option></select></span></div>
-    <div class="set-row"><span class="slab">Text alignment</span><span class="selwrap"><select id="pdfAlign" class="libsel"><option value="left">Left</option><option value="justify">Justified</option></select></span></div>
-    <div class="pop-title">COLOUR THEME</div>
-    <div class="set-row"><span class="slab">Theme</span><span class="selwrap"><select id="pdfTheme" class="libsel"><option value="none">None (plain black text)</option><option value="ocean">Ocean</option><option value="forest">Forest</option><option value="sunset">Sunset</option><option value="berry">Berry</option><option value="violet">Violet</option><option value="crimson">Crimson</option><option value="teal">Teal</option><option value="sepia">Sepia</option><option value="slate">Slate</option><option value="marker">Highlighter</option><option value="custom">Custom…</option></select></span></div>
-    <div id="pdfCustomRows" hidden>
-      <div class="set-row"><span class="slab">Headings</span><input type="color" id="pdfCHead" class="clr"></div>
-      <div class="set-row"><span class="slab">Bold text</span><input type="color" id="pdfCBold" class="clr"></div>
-      <div class="set-row"><span class="slab">Italic text</span><input type="color" id="pdfCItalic" class="clr"></div>
-      <div class="set-row"><span class="slab">Highlight</span><input type="color" id="pdfCMark" class="clr"></div>
-      <div class="set-row"><span class="slab">Links</span><input type="color" id="pdfCLink" class="clr"></div>
-    </div>
-    <div id="pdfPrev" class="pdf-prev"></div>
-    <div class="pop-title">CONTENT</div>
-    <div class="set-row"><span class="slab">Code blocks</span><span class="selwrap"><select id="pdfCode" class="libsel"><option value="shaded">Shaded</option><option value="bar">Shaded + bar</option><option value="plain">Plain</option></select></span></div>
-    <div class="set-row"><span class="slab">Render diagrams (nomnoml, D2)</span><label class="switch"><input type="checkbox" id="pdfNomnoml"><i></i></label></div>
-    <div class="set-row"><span class="slab">Image size</span><input type="range" id="pdfImg" min="20" max="100" step="5" value="100"><span class="sval" id="pdfImgVal">100%</span></div>
-    <div class="set-row"><span class="slab">nomnoml diagrams</span><input type="range" id="pdfNn" min="20" max="100" step="5" value="50"><span class="sval" id="pdfNnVal">50%</span></div>
-    <div class="set-row"><span class="slab">D2 diagrams</span><input type="range" id="pdfD2" min="20" max="100" step="5" value="50"><span class="sval" id="pdfD2Val">50%</span></div>
-    <div class="set-row"><span class="slab">Line under main title</span><label class="switch"><input type="checkbox" id="pdfRule"><i></i></label></div>
-    <div class="set-row"><span class="slab">Footer text</span><label class="switch"><input type="checkbox" id="pdfFooter"><i></i></label></div>
-    <div class="set-row"><span class="slab">Page numbers</span><label class="switch"><input type="checkbox" id="pdfNums"><i></i></label></div>
-    <div class="pop-foot">Extra fonts are embedded when you export (first use needs a connection, then they work offline). Image and diagram sizes here only affect PDFs; Editor → Reading sets them on screen. Images and diagrams are centred on the page.</div>
+    <div class="pdf-prev-wrap"><div class="pop-title">PREVIEW<span>how your PDF will look</span></div><div id="pdfPrev" class="pdf-prev"></div></div>
+    <div id="pdfCtl"></div>
+    <div class="set-row"><span class="slab">Reset PDF settings<small>back to the standard look</small></span><button type="button" class="pdf-reset" id="pdfReset">Reset</button></div>
+    <div class="pop-foot">Extra fonts are embedded when you export (first use needs a connection, then they work offline). Hiragino Sans belongs to Apple and can't be put in a PDF, so M PLUS 1p and Zen Kaku Gothic New, which look much like it, are offered. Image and diagram sizes here only affect PDFs; Editor → Reading sets them on screen. "auto" colours follow the text colour.</div>
   </div>
   <div id="setGithub" hidden>
     <div class="pop-title">REPOSITORIES · <span id="ghCount">0 / 3</span></div>
@@ -1414,7 +1400,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v4.7 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v4.8 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -3464,7 +3450,8 @@ function ensureWebFonts(){
 /* ============================== STATE ============================== */
 const KEY="mdnotes.v1",OLD_KEY="mdterm.v1";
 const DEF_PREFS={theme:"midnight",mode:"write",fontSize:15,lineNumbers:true,crt:true,sound:true,type:false,mixAudio:true,sort:"edited",filter:"folder",font:"sf",lastFolder:null,pdfSize:"letter",pdfBody:"sans",nnSize:50,d2Size:50,pdfD2Size:50,imgSize:100,readMargin:12,pdfNnSize:50,pdfImgSize:100,
-  pdfFont:"helv",pdfHeadFont:"same",pdfCodeFont:"courier",pdfFontSize:11,pdfLine:"normal",pdfMargin:"normal",pdfAlign:"left",pdfPaper:"white",pdfTheme:"none",pdfCustom:{head:"#1f2937",bold:"#b3261e",italic:"#5b6b8c",mark:"#ffe14d",link:"#0b6bcb"},pdfCode:"shaded",pdfRule:true,pdfNomnoml:true,pdfFooter:true,pdfNums:true};
+  pdfFont:"helv",pdfHeadFont:"same",pdfCodeFont:"courier",pdfFontSize:11,pdfAlign:"left",pdfPaper:"white",pdfCode:"shaded",pdfRule:true,pdfNomnoml:true,pdfFooter:true,pdfNums:true};
+/* every other PDF setting starts from PDF_DEFAULTS (Settings → PDF), filled in by sanitizePdfPrefs */
 let notes=[],folders=[],activeId=null,prefs={...DEF_PREFS},storageOK=true;
 const ui={query:"",folderId:null,selectMode:false,selection:new Set(),sbOpen:window.innerWidth>=900,mode:"write",focus:false,setTab:"appearance"};
 let dragging=null,saveT=null,prevCur=-1,dlgSubmit=null,inlineImgWarned=false,pdfBusy=false;
@@ -5781,6 +5768,9 @@ const BUILTIN_SETS={
 /* Built-in = always available, offline. Others are embedded from @fontsource (latin subset, OFL) the first
    time they are used, then kept in the browser cache so they also work offline afterwards. */
 const PDF_FAMS=[
+  /* built-in (Helvetica, Times, Courier) plus open-source families embedded from @fontsource.
+     Hiragino Sans is an Apple system font and can't be embedded: M PLUS 1p and Zen Kaku Gothic
+     New are open Japanese gothic designs in the same style */
   {id:"helv",name:"Helvetica",cat:"sans",base:"Helvetica"},
   {id:"inter",name:"Inter",cat:"sans",fs:"inter"},
   {id:"opensans",name:"Open Sans",cat:"sans",fs:"open-sans"},
@@ -5788,6 +5778,38 @@ const PDF_FAMS=[
   {id:"roboto",name:"Roboto",cat:"sans",fs:"roboto"},
   {id:"sourcesans",name:"Source Sans 3",cat:"sans",fs:"source-sans-3"},
   {id:"nunito",name:"Nunito",cat:"sans",fs:"nunito"},
+  {id:"archivo",name:"Archivo",cat:"sans",fs:"archivo"},
+  {id:"atkinson",name:"Atkinson Hyperlegible",cat:"sans",fs:"atkinson-hyperlegible"},
+  {id:"barlow",name:"Barlow",cat:"sans",fs:"barlow"},
+  {id:"cabin",name:"Cabin",cat:"sans",fs:"cabin"},
+  {id:"comfortaa",name:"Comfortaa",cat:"sans",fs:"comfortaa",noItalic:true},
+  {id:"dmsans",name:"DM Sans",cat:"sans",fs:"dm-sans"},
+  {id:"figtree",name:"Figtree",cat:"sans",fs:"figtree"},
+  {id:"firasans",name:"Fira Sans",cat:"sans",fs:"fira-sans"},
+  {id:"plexsans",name:"IBM Plex Sans",cat:"sans",fs:"ibm-plex-sans"},
+  {id:"josefin",name:"Josefin Sans",cat:"sans",fs:"josefin-sans"},
+  {id:"karla",name:"Karla",cat:"sans",fs:"karla"},
+  {id:"lexend",name:"Lexend",cat:"sans",fs:"lexend",noItalic:true},
+  {id:"mplus",name:"M PLUS 1p (like Hiragino Sans)",cat:"sans",fs:"m-plus-1p",noItalic:true},
+  {id:"manrope",name:"Manrope",cat:"sans",fs:"manrope",noItalic:true},
+  {id:"montserrat",name:"Montserrat",cat:"sans",fs:"montserrat"},
+  {id:"mulish",name:"Mulish",cat:"sans",fs:"mulish"},
+  {id:"notosans",name:"Noto Sans",cat:"sans",fs:"noto-sans"},
+  {id:"nunitosans",name:"Nunito Sans",cat:"sans",fs:"nunito-sans"},
+  {id:"outfit",name:"Outfit",cat:"sans",fs:"outfit",noItalic:true},
+  {id:"oxygen",name:"Oxygen",cat:"sans",fs:"oxygen",noItalic:true},
+  {id:"plusjakarta",name:"Plus Jakarta Sans",cat:"sans",fs:"plus-jakarta-sans"},
+  {id:"poppins",name:"Poppins",cat:"sans",fs:"poppins"},
+  {id:"ptsans",name:"PT Sans",cat:"sans",fs:"pt-sans"},
+  {id:"quicksand",name:"Quicksand",cat:"sans",fs:"quicksand",noItalic:true},
+  {id:"raleway",name:"Raleway",cat:"sans",fs:"raleway"},
+  {id:"redhatdisplay",name:"Red Hat Display",cat:"sans",fs:"red-hat-display"},
+  {id:"rubik",name:"Rubik",cat:"sans",fs:"rubik"},
+  {id:"spacegrotesk",name:"Space Grotesk",cat:"sans",fs:"space-grotesk",noItalic:true},
+  {id:"ubuntusans",name:"Ubuntu",cat:"sans",fs:"ubuntu"},
+  {id:"varela",name:"Varela Round",cat:"sans",fs:"varela-round",noItalic:true,noBold:true},
+  {id:"worksans",name:"Work Sans",cat:"sans",fs:"work-sans"},
+  {id:"zenkaku",name:"Zen Kaku Gothic New (like Hiragino Sans)",cat:"sans",fs:"zen-kaku-gothic-new",noItalic:true},
   {id:"times",name:"Times",cat:"serif",base:"Times"},
   {id:"lora",name:"Lora",cat:"serif",fs:"lora"},
   {id:"merriweather",name:"Merriweather",cat:"serif",fs:"merriweather"},
@@ -5795,6 +5817,35 @@ const PDF_FAMS=[
   {id:"garamond",name:"EB Garamond",cat:"serif",fs:"eb-garamond"},
   {id:"baskerville",name:"Libre Baskerville",cat:"serif",fs:"libre-baskerville"},
   {id:"crimson",name:"Crimson Pro",cat:"serif",fs:"crimson-pro"},
+  {id:"alegreya",name:"Alegreya",cat:"serif",fs:"alegreya"},
+  {id:"arvo",name:"Arvo",cat:"serif",fs:"arvo"},
+  {id:"besley",name:"Besley",cat:"serif",fs:"besley"},
+  {id:"bitter",name:"Bitter",cat:"serif",fs:"bitter"},
+  {id:"cardo",name:"Cardo",cat:"serif",fs:"cardo"},
+  {id:"cormorant",name:"Cormorant",cat:"serif",fs:"cormorant"},
+  {id:"cormorantg",name:"Cormorant Garamond",cat:"serif",fs:"cormorant-garamond"},
+  {id:"crimsontext",name:"Crimson Text",cat:"serif",fs:"crimson-text"},
+  {id:"dmserif",name:"DM Serif Text",cat:"serif",fs:"dm-serif-text",noBold:true},
+  {id:"domine",name:"Domine",cat:"serif",fs:"domine",noItalic:true},
+  {id:"frankruhl",name:"Frank Ruhl Libre",cat:"serif",fs:"frank-ruhl-libre",noItalic:true},
+  {id:"fraunces",name:"Fraunces",cat:"serif",fs:"fraunces"},
+  {id:"gentium",name:"Gentium Book Plus",cat:"serif",fs:"gentium-book-plus"},
+  {id:"plexserif",name:"IBM Plex Serif",cat:"serif",fs:"ibm-plex-serif"},
+  {id:"josefinslab",name:"Josefin Slab",cat:"serif",fs:"josefin-slab"},
+  {id:"bodoni",name:"Libre Bodoni",cat:"serif",fs:"libre-bodoni"},
+  {id:"caslon",name:"Libre Caslon Text",cat:"serif",fs:"libre-caslon-text"},
+  {id:"literata",name:"Literata",cat:"serif",fs:"literata"},
+  {id:"newsreader",name:"Newsreader",cat:"serif",fs:"newsreader"},
+  {id:"notoserif",name:"Noto Serif",cat:"serif",fs:"noto-serif"},
+  {id:"noticia",name:"Noticia Text",cat:"serif",fs:"noticia-text"},
+  {id:"oldstandard",name:"Old Standard TT",cat:"serif",fs:"old-standard-tt"},
+  {id:"petrona",name:"Petrona",cat:"serif",fs:"petrona"},
+  {id:"playfair",name:"Playfair Display",cat:"serif",fs:"playfair-display"},
+  {id:"ptserif",name:"PT Serif",cat:"serif",fs:"pt-serif"},
+  {id:"robotoslab",name:"Roboto Slab",cat:"serif",fs:"roboto-slab",noItalic:true},
+  {id:"spectral",name:"Spectral",cat:"serif",fs:"spectral"},
+  {id:"vollkorn",name:"Vollkorn",cat:"serif",fs:"vollkorn"},
+  {id:"zilla",name:"Zilla Slab",cat:"serif",fs:"zilla-slab"},
   /* every open-source font the editor offers, so a PDF can match the editor (the system fonts
      — SF Mono, Menlo, Monaco, Consolas, Lucida Console — can't be embedded) */
   {id:"courier",name:"Courier",cat:"mono",base:"Courier"},
@@ -5824,12 +5875,8 @@ const PDF_FAMS=[
   {id:"victor",name:"Victor Mono",cat:"mono",fs:"victor-mono"},
   {id:"vt323",name:"VT323",cat:"mono",fs:"vt323",noItalic:true,noBold:true}
 ];
-const PDF_PAGES={letter:[612,792,"US Letter"],a4:[595.28,841.89,"A4"],a5:[419.53,595.28,"A5"],legal:[612,1008,"US Legal"]};
-const PDF_MARGINS={narrow:36,normal:54,wide:72};
-const PDF_LINES={tight:1.35,normal:1.5,relaxed:1.72};
-const PDF_PAPERS={white:["#ffffff","White"],cream:["#fbf5e6","Warm cream"],gray:["#f1f2f4","Light gray"],blue:["#eef4fb","Pale blue"]};
-const PDF_CODESTYLES={shaded:"Shaded",bar:"Shaded + bar",plain:"Plain"};
-const PDF_THEMES=[
+/* the colour themes of v4.7 and before, kept only to carry their colours over */
+const PDF_OLD_THEMES=[
   {id:"ocean",name:"Ocean",head:"#0b4f8a",bold:"#0a6aa8",italic:"#4a6a8a",mark:"#bfe3ff",link:"#0b6bcb",bar:"#7fb2e5",code:"#eef5fb"},
   {id:"forest",name:"Forest",head:"#1f5c3a",bold:"#2a7a4b",italic:"#5b7a68",mark:"#d4f0c0",link:"#1f7a5a",bar:"#8fc4a3",code:"#eff6f1"},
   {id:"sunset",name:"Sunset",head:"#a8321f",bold:"#c2410c",italic:"#8a5a44",mark:"#ffd9a8",link:"#b4531a",bar:"#f0a37a",code:"#fbf1ea"},
@@ -5841,7 +5888,244 @@ const PDF_THEMES=[
   {id:"slate",name:"Slate",head:"#1f2937",bold:"#334155",italic:"#64748b",mark:"#cbd5e1",link:"#1d4ed8",bar:"#94a3b8",code:"#f1f5f9"},
   {id:"marker",name:"Highlighter",head:"#111111",bold:"#111111",italic:"#444444",mark:"#fff176",link:"#1a56db",bar:"#bdbdbd",code:"#f4f4f5"}
 ];
-const PDF_CUSTOM_DEF={head:"#1f2937",bold:"#b3261e",italic:"#5b6b8c",mark:"#ffe14d",link:"#0b6bcb"};
+/* ============================== PDF SETTINGS ==============================
+   Every control in Settings → PDF is described once here; the panel, its defaults, checks
+   and the live preview at the top are all built from this list. */
+const PDF_PAGES={letter:[612,792,"US Letter"],legal:[612,1008,"US Legal"],tabloid:[792,1224,"Tabloid"],executive:[522,756,"Executive"],statement:[396,612,"Statement (half letter)"],
+  a3:[841.89,1190.55,"A3"],a4:[595.28,841.89,"A4"],a5:[419.53,595.28,"A5"],a6:[297.64,419.53,"A6"],b5:[498.9,708.66,"B5"],square:[612,612,"Square"]};
+const PDF_PAPERS={white:["#ffffff","White"],ivory:["#fffdf6","Ivory"],cream:["#fbf5e6","Warm cream"],sepia:["#f4ecd8","Sepia"],gray:["#f1f2f4","Light grey"],
+  blue:["#eef4fb","Pale blue"],mint:["#eefaf3","Mint"],rose:["#fdf0f2","Rose"],lavender:["#f4f1fc","Lavender"],custom:["","Custom colour…"]};
+const PDF_CODESTYLES={shaded:"Shaded",bar:"Shaded + bar",border:"Outlined",plain:"Plain"};
+const PDF_HLS=[["yellow","Yellow","#ffe14d"],["red","Red","#ffc4bf"],["orange","Orange","#ffd9ad"],["green","Green","#c4eec9"],["blue","Blue","#c8e1ff"],["purple","Purple","#e4d2ff"]];
+const PDF_BULLETS={dot:["•","• Dot"],small:["·","· Small dot"],dash:["–","– Dash"],arrow:["›","› Arrow"],double:["»","» Double arrow"],star:["*","* Asterisk"],square:["shape:square","▪ Square"],diamond:["shape:diamond","◆ Diamond"]};
+const PDF_CTL=[
+  {s:"PAGE"},
+  {k:"pdfSize",t:"sel",l:"Page size",d:"letter",o:Object.entries(PDF_PAGES).map(([k,v])=>[k,v[2]])},
+  {k:"pdfOrient",t:"sel",l:"Orientation",d:"portrait",o:[["portrait","Portrait"],["landscape","Landscape"]]},
+  {k:"pdfMarginMm",t:"rng",l:"Margins",d:19,min:6,max:40,step:1,u:"mm"},
+  {k:"pdfPaper",t:"sel",l:"Paper colour",d:"white",o:Object.entries(PDF_PAPERS).map(([k,v])=>[k,v[1]])},
+  {k:"pdfCPaper",t:"clr",l:"Custom paper",d:"#ffffff",if:P=>P.pdfPaper==="custom"},
+  {s:"BODY TEXT"},
+  {k:"pdfFont",t:"font",l:"Font",d:"helv",cats:["sans","serif","mono"]},
+  {k:"pdfFontSize",t:"rng",l:"Size",d:11,min:7,max:18,step:.5,u:"pt"},
+  {k:"pdfLineMul",t:"rng",l:"Line spacing",d:1.5,min:1,max:2.4,step:.05,u:"×"},
+  {k:"pdfParaGap",t:"rng",l:"Space between paragraphs",d:6,min:0,max:24,step:1,u:"pt"},
+  {k:"pdfIndent",t:"rng",l:"First-line indent",d:0,min:0,max:4,step:.5,u:"em"},
+  {k:"pdfAlign",t:"sel",l:"Alignment",d:"left",o:[["left","Left"],["justify","Justified"],["center","Centred"],["right","Right"]]},
+  {k:"pdfCText",t:"clr",l:"Text colour",d:"#1a1a1c"},
+  {s:"HEADINGS"},
+  {k:"pdfHeadFont",t:"font",l:"Font",d:"same",cats:["sans","serif","mono"],same:"Same as body"},
+  {k:"pdfHeadScale",t:"rng",l:"Size",d:1,min:.8,max:1.8,step:.05,u:"×"},
+  {k:"pdfHeadWeight",t:"sel",l:"Weight",d:"bold",o:[["bold","Bold"],["regular","Regular"]]},
+  {k:"pdfHeadCase",t:"sel",l:"Letter case",d:"normal",o:[["normal","As written"],["upper","UPPERCASE"]]},
+  {k:"pdfHeadAlign",t:"sel",l:"Alignment",d:"left",o:[["left","Left"],["center","Centred"],["right","Right"]]},
+  {k:"pdfHeadSpace",t:"rng",l:"Space above",d:10,min:0,max:32,step:1,u:"pt"},
+  {k:"pdfCHead",t:"clr",l:"Colour",d:"",auto:"text"},
+  {k:"pdfRule",t:"sw",l:"Line under the title (H1)",d:true},
+  {k:"pdfRule2",t:"sw",l:"Line under section headings (H2)",d:false},
+  {k:"pdfRuleStyle",t:"sel",l:"Line style",d:"thin",o:[["thin","Thin"],["thick","Thick"],["dashed","Dashed"],["dotted","Dotted"],["double","Double"]],if:P=>P.pdfRule||P.pdfRule2},
+  {k:"pdfCRule",t:"clr",l:"Line colour",d:"",auto:"grey",if:P=>P.pdfRule||P.pdfRule2},
+  {s:"TEXT STYLES"},
+  {k:"pdfCBold",t:"clr",l:"Bold",d:"",auto:"text"},
+  {k:"pdfCItalic",t:"clr",l:"Italic",d:"",auto:"text"},
+  {k:"pdfCUnder",t:"clr",l:"Underline",h:"the text and its line",d:"",auto:"text"},
+  {k:"pdfCStrike",t:"clr",l:"Strikethrough",h:"the text and its line",d:"",auto:"text"},
+  {k:"pdfCLink",t:"clr",l:"Links",d:"#0b6bcb"},
+  {k:"pdfLinkUnder",t:"sw",l:"Underline links",d:true},
+  {s:"HIGHLIGHTER"},
+  {t:"hl"},
+  {k:"pdfHlStyle",t:"sel",l:"Highlight shape",d:"block",o:[["block","Full line height"],["marker","Marker (lower half)"],["under","Thick underline"]]},
+  {s:"LISTS"},
+  {k:"pdfBullet",t:"sel",l:"Bullet",d:"dot",o:Object.entries(PDF_BULLETS).map(([k,v])=>[k,v[1]])},
+  {k:"pdfListIndent",t:"rng",l:"Indent",d:14,min:8,max:36,step:1,u:"pt"},
+  {k:"pdfCBullet",t:"clr",l:"Bullet & number colour",d:"",auto:"grey"},
+  {s:"CODE"},
+  {k:"pdfCodeFont",t:"font",l:"Font",d:"courier",cats:["mono"]},
+  {k:"pdfCodeSize",t:"rng",l:"Size",h:"compared with body text",d:86,min:60,max:110,step:2,u:"%"},
+  {k:"pdfCode",t:"sel",l:"Code blocks",d:"shaded",o:Object.entries(PDF_CODESTYLES)},
+  {k:"pdfCodeNums",t:"sw",l:"Line numbers in code blocks",d:false},
+  {k:"pdfCodeLang",t:"sw",l:"Show the language above code blocks",d:true},
+  {k:"pdfCCode",t:"clr",l:"Code text",d:"",auto:"text"},
+  {k:"pdfCCodeBg",t:"clr",l:"Code background",d:"#f3f3f5"},
+  {s:"QUOTES"},
+  {k:"pdfQuote",t:"sel",l:"Style",d:"shaded",o:[["shaded","Shaded with a bar"],["bar","Bar only"],["border","Outlined"],["plain","Indented only"]]},
+  {k:"pdfQuoteItalic",t:"sw",l:"Italic quotes",d:false},
+  {k:"pdfCQuoteBar",t:"clr",l:"Bar colour",d:"#737378"},
+  {k:"pdfCQuoteBg",t:"clr",l:"Background",d:"#f3f3f5"},
+  {s:"TABLES"},
+  {k:"pdfTableGrid",t:"sel",l:"Lines",d:"all",o:[["all","All cell borders"],["rows","Between rows"],["outer","Outside only"],["none","None"]]},
+  {k:"pdfTableHead",t:"sw",l:"Shade the header row",d:true},
+  {k:"pdfTableZebra",t:"sw",l:"Stripe alternate rows",d:false},
+  {k:"pdfCTable",t:"clr",l:"Shading colour",d:"#f1f2f4"},
+  {s:"IMAGES & DIAGRAMS"},
+  {k:"pdfNomnoml",t:"sw",l:"Draw diagrams (nomnoml, D2)",d:true},
+  {k:"pdfImgSize",t:"rng",l:"Image size",d:100,min:20,max:100,step:5,u:"%"},
+  {k:"pdfNnSize",t:"rng",l:"nomnoml diagrams",d:50,min:20,max:100,step:5,u:"%"},
+  {k:"pdfD2Size",t:"rng",l:"D2 diagrams",d:50,min:20,max:100,step:5,u:"%"},
+  {s:"PAGE FOOTER"},
+  {k:"pdfFooter",t:"sw",l:"Footer text",d:true},
+  {k:"pdfNums",t:"sw",l:"Page numbers",d:true},
+  {k:"pdfNumStyle",t:"sel",l:"Number style",d:"of",o:[["of","1 / 3"],["page","Page 1 of 3"],["plain","1"]],if:P=>P.pdfNums},
+  {k:"pdfNumPos",t:"sel",l:"Number position",d:"right",o:[["right","Right"],["center","Centre"],["left","Left"]],if:P=>P.pdfNums},
+  {k:"pdfCFooter",t:"clr",l:"Footer colour",d:"#737378",if:P=>P.pdfFooter||P.pdfNums}
+];
+const PDF_DEFAULTS=Object.fromEntries([...PDF_CTL.filter(c=>c.k).map(c=>[c.k,c.d]),...PDF_HLS.map(([id,,hex])=>["pdfHl"+id,hex])]);
+const pdfCtl=k=>PDF_CTL.find(c=>c.k===k);
+/* the colour a "same as …" colour shows when it follows something else */
+function pdfAutoHex(c,P){return c.auto==="text"?(P.pdfCText||"#1a1a1c"):"#8e8e93";}
+function pdfFmt(c,v){const n=c.step>=1?String(Math.round(v)):(+v).toFixed(2).replace(/0+$/,"").replace(/\.$/,"");return n+(c.u==="×"||c.u==="%"?c.u:" "+c.u);}
+
+/* older settings: a colour theme becomes the matching colours; line spacing and margins become numbers */
+function migratePdfPrefs(){
+  const P=prefs;
+  if(P.pdfTheme&&P.pdfTheme!=="none"){
+    const t=P.pdfTheme==="custom"?{head:"#1f2937",bold:"#b3261e",italic:"#5b6b8c",mark:"#ffe14d",link:"#0b6bcb",...(P.pdfCustom||{})}:(PDF_OLD_THEMES.find(x=>x.id===P.pdfTheme)||null);
+    if(t){P.pdfCHead=t.head;P.pdfCBold=t.bold;P.pdfCItalic=t.italic;P.pdfHlyellow=t.mark;P.pdfCLink=t.link;
+      if(t.bar)P.pdfCQuoteBar=t.bar;if(t.code){P.pdfCCodeBg=t.code;P.pdfCQuoteBg=t.code;}}
+  }
+  if(P.pdfLine){P.pdfLineMul={tight:1.35,normal:1.5,relaxed:1.72}[P.pdfLine]||1.5;}
+  if(P.pdfMargin){P.pdfMarginMm={narrow:13,normal:19,wide:25}[P.pdfMargin]||19;}
+  delete P.pdfTheme;delete P.pdfCustom;delete P.pdfLine;delete P.pdfMargin;
+}
+function sanitizePdfPrefs(){
+  migratePdfPrefs();
+  const P=prefs,hex=v=>/^#[0-9a-f]{6}$/i.test(v);
+  for(const c of PDF_CTL){
+    if(!c.k)continue;
+    let v=P[c.k];
+    if(c.t==="sel"){if(!c.o.some(o=>o[0]===v))v=c.d;}
+    else if(c.t==="font"){const ok=[...(c.same?["same"]:[]),"editor",...PDF_FAMS.filter(f=>c.cats.includes(f.cat)).map(f=>f.id)];if(!ok.includes(v))v=c.d;}
+    else if(c.t==="rng"){v=+v;if(!Number.isFinite(v))v=c.d;v=Math.min(c.max,Math.max(c.min,v));}
+    else if(c.t==="sw")v=v===undefined?c.d:v!==false;
+    else if(c.t==="clr"){if(!(c.auto&&v==="")&&!hex(v))v=c.d;}
+    P[c.k]=v;
+  }
+  for(const[id,,d]of PDF_HLS){if(!hex(P["pdfHl"+id]))P["pdfHl"+id]=d;}
+}
+/* ---- the panel ---- */
+function pdfFontOptions(c){
+  const groups=[["sans","Sans serif"],["serif","Serif"],["mono","Monospace"]];
+  const sorted=cat=>PDF_FAMS.filter(f=>f.cat===cat).sort((a,b)=>(b.base?1:0)-(a.base?1:0)||a.name.localeCompare(b.name));
+  return(c.same?`<option value="same">${c.same}</option>`:"")+'<option value="editor">Same as editor</option>'+
+    groups.filter(g=>c.cats.includes(g[0])).map(([cat,l])=>`<optgroup label="${l}">`+sorted(cat).map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("")+"</optgroup>").join("");
+}
+function buildPdfPanel(){
+  const el=$("pdfCtl");if(!el||el.dataset.built)return;
+  el.dataset.built="1";
+  el.innerHTML=PDF_CTL.map(c=>{
+    if(c.s)return`<div class="pop-title">${c.s}</div>`;
+    if(c.t==="hl")return`<div class="set-row pdf-hl-row"><span class="slab">Shades<small>pick each highlighter colour</small></span></div><div class="pdf-hls">`+
+      PDF_HLS.map(([id,name])=>`<label class="pdf-hl"><input type="color" class="clr" data-hl="${id}" aria-label="${name} highlighter"><span>${name}</span></label>`).join("")+`</div>`;
+    const lab=`<span class="slab">${esc(c.l)}${c.h?`<small>${esc(c.h)}</small>`:""}</span>`;
+    let ctl="";
+    if(c.t==="sel")ctl=`<span class="selwrap"><select class="libsel" data-k="${c.k}">${c.o.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join("")}</select></span>`;
+    else if(c.t==="font")ctl=`<span class="selwrap"><select class="libsel pdf-fontsel" data-k="${c.k}">${pdfFontOptions(c)}</select></span>`;
+    else if(c.t==="rng")ctl=`<input type="range" data-k="${c.k}" min="${c.min}" max="${c.max}" step="${c.step}"><span class="sval" data-v="${c.k}"></span>`;
+    else if(c.t==="sw")ctl=`<label class="switch"><input type="checkbox" data-k="${c.k}"><i></i></label>`;
+    else if(c.t==="clr")ctl=(c.auto?`<button type="button" class="pdf-auto" data-auto="${c.k}" title="Follow the ${c.auto==="text"?"text colour":"default grey"}">auto</button>`:"")+`<input type="color" class="clr" data-k="${c.k}" aria-label="${esc(c.l)}">`;
+    return`<div class="set-row" data-row="${c.k}">${lab}${ctl}</div>`;
+  }).join("");
+  const set=(k,v)=>{prefs[k]=v;syncPdfUI();markDirty();};
+  el.addEventListener("input",e=>{
+    const t=e.target,k=t.dataset.k;
+    if(t.dataset.hl){prefs["pdfHl"+t.dataset.hl]=t.value;renderPdfPreview();markDirty();return;}
+    if(!k)return;const c=pdfCtl(k);
+    if(c.t==="rng"){prefs[k]=+t.value;const v=el.querySelector(`[data-v="${k}"]`);if(v)v.textContent=pdfFmt(c,prefs[k]);renderPdfPreview();markDirty();}
+    else if(c.t==="clr"){prefs[k]=t.value;const b=el.querySelector(`[data-auto="${k}"]`);if(b)b.classList.remove("on");renderPdfPreview();markDirty();}
+  });
+  el.addEventListener("change",e=>{
+    const t=e.target,k=t.dataset.k;if(!k)return;const c=pdfCtl(k);
+    if(c.t==="sel"||c.t==="font")set(k,t.value);
+    else if(c.t==="sw"){set(k,t.checked);sfx("toggle");}
+  });
+  el.addEventListener("click",e=>{
+    const b=e.target.closest("[data-auto]");if(!b)return;
+    set(b.dataset.auto,"");sfx("tap");
+  });
+}
+function syncPdfUI(){
+  buildPdfPanel();
+  sanitizePdfPrefs();
+  const el=$("pdfCtl"),P=prefs;if(!el)return;
+  for(const c of PDF_CTL){
+    if(!c.k)continue;
+    const row=el.querySelector(`[data-row="${c.k}"]`);if(row)row.hidden=!!(c.if&&!c.if(P));
+    const i=el.querySelector(`[data-k="${c.k}"]`);if(!i)continue;
+    if(c.t==="sw")i.checked=!!P[c.k];
+    else if(c.t==="clr"){i.value=P[c.k]||pdfAutoHex(c,P);const b=el.querySelector(`[data-auto="${c.k}"]`);if(b)b.classList.toggle("on",P[c.k]==="");}
+    else i.value=P[c.k];
+    if(c.t==="rng"){const v=el.querySelector(`[data-v="${c.k}"]`);if(v)v.textContent=pdfFmt(c,P[c.k]);}
+  }
+  el.querySelectorAll("[data-hl]").forEach(i=>{i.value=P["pdfHl"+i.dataset.hl];});
+  renderPdfPreview();
+}
+
+/* ---- the colours and measures an export uses ---- */
+function pdfStyle(P){
+  const H=v=>hex2pdf(v),text=P.pdfCText||"#1a1a1c";
+  const auto=(v,fallback)=>v?v:fallback;
+  const paperHex=P.pdfPaper==="custom"?(P.pdfCPaper||"#ffffff"):(PDF_PAPERS[P.pdfPaper]||PDF_PAPERS.white)[0];
+  const st={ink:H(text),gray:GRAY,light:LIGHT,paperHex,paper:H(paperHex),
+    head:H(auto(P.pdfCHead,text)),bold:P.pdfCBold?H(P.pdfCBold):null,italic:P.pdfCItalic?H(P.pdfCItalic):null,
+    under:P.pdfCUnder?H(P.pdfCUnder):null,strike:P.pdfCStrike?H(P.pdfCStrike):null,link:H(P.pdfCLink||"#0b6bcb"),accentHex:P.pdfCLink||"#0b6bcb",
+    code:P.pdfCCode?H(P.pdfCCode):null,codeBg:H(P.pdfCCodeBg||"#f3f3f5"),bar:H(P.pdfCQuoteBar||"#737378"),quoteBg:H(P.pdfCQuoteBg||"#f3f3f5"),
+    bullet:P.pdfCBullet?H(P.pdfCBullet):GRAY,bulletSet:!!P.pdfCBullet,rule:P.pdfCRule?H(P.pdfCRule):LIGHT,table:H(P.pdfCTable||"#f1f2f4"),footer:H(P.pdfCFooter||"#737378"),
+    hls:Object.fromEntries(PDF_HLS.map(([id])=>[id,H(P["pdfHl"+id])]))};
+  st.hl=st.hls.yellow;
+  return st;
+}
+
+/* ---- the live preview at the top of the panel ---- */
+const PREVIEW_FONTS=new Map();   /* font id → "loading" | CSS family */
+function pdfPreviewFamily(id){
+  if(id==="editor")id=pdfEditorFam().id;
+  const def=PDF_FAMS.find(f=>f.id===id)||PDF_FAMS[0];
+  if(def.base)return BUILTIN_SETS[def.base].fam;
+  const fam="mdnpdf-"+def.id,st=PREVIEW_FONTS.get(def.id);
+  if(st==="ready")return`"${fam}",${def.cat==="serif"?"Georgia,serif":def.cat==="mono"?"monospace":"Helvetica,sans-serif"}`;
+  if(!st&&typeof FontFace!=="undefined"){
+    PREVIEW_FONTS.set(def.id,"loading");
+    const vs=[[400,"normal"],[700,"normal"],[400,"italic"],[700,"italic"]].filter(([w,s])=>!(s==="italic"&&def.noItalic)&&!(w===700&&def.noBold));
+    Promise.all(vs.map(async([w,s])=>{
+      try{const f=new FontFace(fam,await fetchFontBuf(fontUrl(def.fs,w,s)),{weight:String(w),style:s});await f.load();document.fonts.add(f);return true;}catch(e){return false;}
+    })).then(r=>{PREVIEW_FONTS.set(def.id,r.some(Boolean)?"ready":"failed");renderPdfPreview();});
+  }
+  return def.cat==="serif"?"Georgia,serif":def.cat==="mono"?"monospace":"Helvetica,sans-serif";
+}
+function renderPdfPreview(){
+  const el=$("pdfPrev");if(!el)return;
+  const P=prefs,S=pdfStyle(P),c=v=>"rgb("+v.split(" ").map(x=>Math.round(+x*255)).join(",")+")";
+  const qf=f=>f.replace(/"/g,"'");   /* the families go inside style="…" */
+  const body=qf(pdfPreviewFamily(P.pdfFont)),head=P.pdfHeadFont==="same"?body:qf(pdfPreviewFamily(P.pdfHeadFont)),mono=qf(pdfPreviewFamily(P.pdfCodeFont));
+  const k=1.05,bs=P.pdfFontSize*k,hs=P.pdfHeadScale,tc=c(S.ink);
+  const pg=PDF_PAGES[P.pdfSize]||PDF_PAGES.letter,W=P.pdfOrient==="landscape"?pg[1]:pg[0];
+  const padX=Math.round(Math.max(6,P.pdfMarginMm*72/25.4/W*100)*10)/10;
+  const hlShape=(hex)=>P.pdfHlStyle==="marker"?`background:linear-gradient(transparent 45%,${hex} 45%)`:P.pdfHlStyle==="under"?`background:linear-gradient(transparent 72%,${hex} 72%)`:`background:${hex}`;
+  const col=(v,fb)=>v?`color:${c(v)}`:(fb||"");
+  const rule=(on)=>{if(!on)return"";const w={thin:"1px solid",thick:"2.5px solid",dashed:"1px dashed",dotted:"1.5px dotted",double:"3px double"}[P.pdfRuleStyle]||"1px solid";return`border-bottom:${w} ${c(S.rule)};padding-bottom:3px;`;};
+  const hcase=P.pdfHeadCase==="upper"?"text-transform:uppercase;letter-spacing:.02em;":"";
+  const hw=P.pdfHeadWeight==="bold"?700:400;
+  const bullet=PDF_BULLETS[P.pdfBullet]||PDF_BULLETS.dot,bch={"shape:circle":"○","shape:square":"▪","shape:diamond":"◆","shape:chevron":"›"}[bullet[0]]||bullet[0];
+  const q=P.pdfQuote,qs=q==="shaded"?`background:${c(S.quoteBg)};border-left:3px solid ${c(S.bar)};border-radius:0 4px 4px 0;`:q==="bar"?`border-left:3px solid ${c(S.bar)};`:q==="border"?`border:1px solid ${c(S.bar)};border-radius:4px;`:"";
+  const cs=P.pdfCode,cbs=cs==="plain"?"":cs==="border"?`border:1px solid ${c(S.light)};border-radius:3px;`:`background:${c(S.codeBg)};`+(cs==="bar"?`border-left:3px solid ${c(S.bar)};`:"");
+  const grid=P.pdfTableGrid,bd=`1px solid ${c(S.light)}`;
+  const td=(i,j,h)=>`<${h?"th":"td"} style="padding:1px 5px;text-align:left;font-weight:${h?700:400};${grid==="all"?`border:${bd};`:grid==="rows"?`border-bottom:${bd};`:""}${(h&&P.pdfTableHead)||(!h&&P.pdfTableZebra&&i%2===0)?`background:${c(S.table)};`:""}">`;
+  const al=P.pdfAlign==="justify"?"justify":P.pdfAlign;
+  const ind=P.pdfIndent?`text-indent:${P.pdfIndent}em;`:"";
+  const gap=P.pdfParaGap*k;
+  const loading=[...PREVIEW_FONTS.values()].includes("loading");
+  el.style.background=S.paperHex;
+  el.innerHTML=`<div class="pp-page" style="padding:10px ${padX}%;font-family:${body};font-size:${bs}px;line-height:${P.pdfLineMul};color:${tc}">
+<div style="font-family:${head};font-size:${21*hs*bs/11}px;line-height:1.25;font-weight:${hw};${col(S.head)};text-align:${P.pdfHeadAlign};${hcase}${rule(P.pdfRule)}margin:0 0 ${Math.max(4,gap)}px">The title</div>
+<p style="margin:0 0 ${gap}px;text-align:${al};${ind}">Body text with <b style="${col(S.bold)}">bold</b>, <i style="${col(S.italic)}">italic</i>, <u style="${col(S.under)};text-decoration-color:${c(S.under||S.ink)}">underlined</u> and <s style="${col(S.strike)};text-decoration-color:${c(S.strike||S.ink)}">struck</s> words, a <span style="color:${c(S.link)};${P.pdfLinkUnder?"text-decoration:underline":""}">link</span> and <code style="font-family:${mono};font-size:${P.pdfCodeSize}%;${col(S.code)};background:${c(S.codeBg)};padding:0 2px;border-radius:2px">code</code> → arrows.</p>
+<p style="margin:0 0 ${gap}px;line-height:1.9">${PDF_HLS.map(([id,name])=>`<span style="${hlShape(P["pdfHl"+id])};padding:0 2px;border-radius:2px">${name}</span>`).join(" ")}</p>
+<div style="font-family:${head};font-size:${16.5*hs*bs/11}px;line-height:1.3;font-weight:${hw};${col(S.head)};text-align:${P.pdfHeadAlign};${hcase}${rule(P.pdfRule2)}margin:${P.pdfHeadSpace*k*.6}px 0 ${Math.max(3,gap*.6)}px">A section</div>
+<div style="margin:0 0 ${gap}px"><div style="padding-left:${P.pdfListIndent*k}px;position:relative"><span style="position:absolute;left:0;color:${c(S.bullet)}">${bch}</span>A list item</div><div style="padding-left:${P.pdfListIndent*k}px;position:relative"><span style="position:absolute;left:0;color:${c(S.bullet)}">2.</span>A numbered item</div></div>
+<div style="${qs}padding:3px 8px;margin:0 0 ${gap}px;${P.pdfQuoteItalic?"font-style:italic;":""}">A quote stands out like this.</div>
+<div style="font-family:${mono};font-size:${P.pdfCodeSize}%;${cbs}${col(S.code)};padding:3px 6px;margin:0 0 ${gap}px;line-height:1.4;white-space:pre">${P.pdfCodeNums?`<span style="color:#999">1 </span>`:""}let x = 1;\n${P.pdfCodeNums?`<span style="color:#999">2 </span>`:""}print(x)</div>
+<table style="border-collapse:collapse;font-size:.88em;${grid==="outer"?`border:${bd};`:""}"><tr>${td(0,0,1)}Name</th>${td(0,1,1)}Qty</th></tr><tr>${td(1,0)}Pens</td>${td(1,1)}4</td></tr><tr>${td(2,0)}Ink</td>${td(2,1)}2</td></tr></table>
+</div>${loading?'<div class="pp-load">loading font…</div>':""}`;
+}
 const INK="0.10 0.10 0.11",GRAY="0.45 0.45 0.47",LIGHT="0.78 0.78 0.80",CODEBG="0.955 0.955 0.962",HL="1 0.882 0.302";
 const WA={0x20AC:0x80,0x201A:0x82,0x0192:0x83,0x201E:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,0x02C6:0x88,0x2030:0x89,0x0160:0x8A,0x2039:0x8B,0x0152:0x8C,0x017D:0x8E,0x2018:0x91,0x2019:0x92,0x201C:0x93,0x201D:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,0x02DC:0x98,0x2122:0x99,0x0161:0x9A,0x203A:0x9B,0x0153:0x9C,0x017E:0x9E,0x0178:0x9F};
 const WA_INV={};Object.keys(WA).forEach(u=>{WA_INV[WA[u]]=+u;});
@@ -5981,7 +6265,7 @@ async function resolveFamily(def,ctx){
       if(w===700&&def.noBold)return null;
       try{
         const buf=await fetchFontBuf(fontUrl(def.fs,w,st));
-        return await makeTTFFace(buf,def.name.replace(/\W+/g,"")+"-"+(w===700?"Bold":"Regular")+(st==="italic"?"Italic":""),w===700,st==="italic",mono);
+        return await makeTTFFace(buf,def.name.replace(/\s*\(.*\)/,"").replace(/\W+/g,"")+"-"+(w===700?"Bold":"Regular")+(st==="italic"?"Italic":""),w===700,st==="italic",mono);
       }catch(e){return null;}
     }));
     if(!got[0]){
@@ -6005,15 +6289,6 @@ function pdfEditorFam(){
   const id=prefs.font,m=pdfFamForEditor(id);
   if(m)return{id:m,standin:false};
   return{id:EDITOR_STANDIN[id]||"courier",standin:true};
-}
-/* the font menus in Settings → PDF are built from PDF_FAMS */
-function fillPdfFontSelects(){
-  const groups=[["sans","Sans serif"],["serif","Serif"],["mono","Monospace"]];
-  const opts=cats=>groups.filter(g=>cats.includes(g[0])).map(([c,l])=>`<optgroup label="${l}">`+PDF_FAMS.filter(f=>f.cat===c).map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("")+`</optgroup>`).join("");
-  const ed='<option value="editor">Same as editor</option>';
-  $("pdfFont").innerHTML=ed+opts(["sans","serif","mono"]);
-  $("pdfHeadFont").innerHTML='<option value="same">Same as body</option>'+ed+opts(["sans","serif","mono"]);
-  $("pdfCodeFont").innerHTML=ed+opts(["mono"]);
 }
 const pdfFace=(kind,bold,italic)=>{
   const set=PDFX.faces[kind]||PDFX.faces.sans;
@@ -6040,28 +6315,11 @@ function measureFace(str,f,size){
 }
 
 /* ---------- colours ---------- */
-const PDF_HL={red:"#ffc4bf",orange:"#ffd9ad",green:"#c4eec9",blue:"#c8e1ff",purple:"#e4d2ff"};
 function hex2pdf(h){
   h=String(h||"#000000").replace("#","");
   if(h.length===3)h=h.split("").map(c=>c+c).join("");
   return [0,2,4].map(i=>((parseInt(h.substr(i,2),16)||0)/255).toFixed(3)).join(" ");
 }
-function pdfStyle(P){
-  const st={ink:INK,gray:GRAY,light:LIGHT,codeBg:CODEBG,hl:HL,head:INK,bold:null,italic:null,link:null,bar:LIGHT,
-    paperHex:(PDF_PAPERS[P.pdfPaper]||PDF_PAPERS.white)[0],accentHex:"#0b6bcb"};
-  st.paper=hex2pdf(st.paperHex);
-  let t=null;
-  if(P.pdfTheme==="custom"){const c={...PDF_CUSTOM_DEF,...(P.pdfCustom||{})};t={head:c.head,bold:c.bold,italic:c.italic,mark:c.mark,link:c.link};}
-  else t=PDF_THEMES.find(x=>x.id===P.pdfTheme)||null;
-  if(t){
-    st.head=hex2pdf(t.head);st.bold=hex2pdf(t.bold);st.italic=hex2pdf(t.italic);
-    st.hl=hex2pdf(t.mark);st.link=hex2pdf(t.link);st.accentHex=t.link;
-    if(t.bar)st.bar=hex2pdf(t.bar);
-    if(t.code)st.codeBg=hex2pdf(t.code);
-  }
-  return st;
-}
-
 function makeDoc(W,H,margin){
   const pages=[];let ops=[],y=H-margin;
   const doc={W,H,margin,pages,
@@ -6069,12 +6327,12 @@ function makeDoc(W,H,margin){
     newPage(){if(ops.length)pages.push(ops);ops=[];y=H-margin;},
     /* where a block starts; behind() later paints under everything drawn since, on every page it spans */
     mark(){return{page:pages.length,idx:ops.length,y};},
-    behind(m,fn){
+    behind(m,fn,over){   /* over: paint on top instead (outlines) */
       const last=pages.length;
       for(let p=m.page;p<=last;p++){
         const arr=p<last?pages[p]:ops;if(!arr)continue;
-        const add=fn(p===m.page?m.y:H-margin+5,p===last?y:margin);   /* a continued block gets a little room above its text */
-        if(add&&add.length)arr.splice(p===m.page?m.idx:0,0,...add);
+        const add=fn(p===m.page?m.y:H-margin+(over?0:5),p===last?y:margin);   /* a continued block gets a little room above its text */
+        if(add&&add.length){if(over)arr.push(...add);else arr.splice(p===m.page?m.idx:0,0,...add);}
       }
     },
     ensure(h){if(y-h<margin)doc.newPage();},
@@ -6106,13 +6364,14 @@ function makeDoc(W,H,margin){
     poly(paths,color,mode,lw){   /* paths: arrays of [x,y]; mode "f" fills closed shapes, "S" strokes lines */
       const d=paths.map(p=>p.map((q,i)=>`${q[0].toFixed(2)} ${q[1].toFixed(2)} ${i?"l":"m"}`).join(" ")+(mode==="f"?" h":"")).join(" ");
       ops.push(mode==="f"?`${color} rg ${d} f`:`${color} RG ${lw||1} w 1 J 1 j ${d} S`);},
+    raw(op){ops.push(op);},
     image(name,x,yy,w,h){ops.push(`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${yy.toFixed(2)} cm /${name} Do Q`);},
     finish(){if(ops.length)pages.push(ops);return pages.map(a=>a.join("\n"));}
   };
   return doc;
 }
-function layoutRuns(runs,maxW){
-  const lines=[];let cur=[],curW=0;
+function layoutRuns(runs,maxW,firstIndent){
+  const lines=[];let cur=[],curW=firstIndent||0;
   const flush=()=>{while(cur.length&&/^\s+$/.test(cur[cur.length-1].t))cur.pop();if(cur.length)lines.push(cur);cur=[];curW=0;};
   for(const r of runs){
     if(r.br){flush();lines.push(null);continue;}
@@ -6142,8 +6401,13 @@ function drawLineAt(doc,line,x,base,size,color,jw){
   for(const r of line){
     const w=measure(r.t,r.kind,r.size,r.b,r.i)+extra*spaceCount(r.t);
     const b0=base+(r.rise||0);
-    if(r.mark)doc.rect(cx,b0-r.size*.22,w,r.size*1.08,r.markFill||S.hl);
-    else if(r.code)doc.rect(cx-1,b0-r.size*.22,w+2,r.size*1.08,S.codeBg);
+    if(r.mark){
+      const hs=PDFX.hlStyle,f=r.markFill||S.hl;
+      if(hs==="marker")doc.rect(cx,b0-r.size*.14,w,r.size*.56,f);
+      else if(hs==="under")doc.rect(cx,b0-r.size*.24,w,r.size*.3,f);
+      else doc.rect(cx,b0-r.size*.22,w,r.size*1.08,f);
+    }
+    else if(r.code&&PDFX.codeStyle!=="plain")doc.rect(cx-1,b0-r.size*.22,w+2,r.size*1.08,S.codeBg);
     cx+=w;
   }
   cx=x;
@@ -6151,19 +6415,25 @@ function drawLineAt(doc,line,x,base,size,color,jw){
     const w=measure(r.t,r.kind,r.size,r.b,r.i)+extra*spaceCount(r.t);
     const b0=base+(r.rise||0);   /* superscript / subscript sit above / below the line */
     doc.text(r.t,cx,b0,r.size,pdfFontName(r.kind,r.b,r.i),r.color||color,extra&&spaceCount(r.t)?extra:0);
-    if(r.u||r.link)doc.line(cx,b0-r.size*.16,cx+w,b0-r.size*.16,r.color||color,.6);
-    if(r.st)doc.line(cx,b0+r.size*.3,cx+w,b0+r.size*.3,r.color||color,.6);
+    if(r.u||(r.link&&PDFX.linkUnder))doc.line(cx,b0-r.size*.16,cx+w,b0-r.size*.16,r.u&&S.under&&!r.link?S.under:(r.color||color),.6);
+    if(r.st)doc.line(cx,b0+r.size*.3,cx+w,b0+r.size*.3,S.strike||r.color||color,.6);
     cx+=w;
   }
 }
-function drawLines(doc,lines,x,lh,size,color,barX,jw){
+const lineWidth=line=>line?line.reduce((t,r)=>t+measure(r.t,r.kind,r.size,r.b,r.i),0):0;
+/* opt: {indent: first line starts further in, align: "center"/"right" within w} */
+function drawLines(doc,lines,x,lh,size,color,barX,jw,opt){
+  opt=opt||{};
   for(let i=0;i<lines.length;i++){
     const line=lines[i];
     doc.ensure(lh);
     const top=doc.y,base=top-size*.82;
     if(barX!=null)doc.line(barX,top,barX,top-lh,PDFX.sty.bar,2);
     const lastOfPara=i===lines.length-1||lines[i+1]===null;
-    drawLineAt(doc,line,x,base,size,color,(jw&&!lastOfPara)?jw:0);
+    const ind=i===0?(opt.indent||0):0;
+    let lx=x+ind;
+    if(opt.w&&(opt.align==="center"||opt.align==="right")){const free=opt.w-ind-lineWidth(line);if(free>0)lx+=opt.align==="center"?free/2:free;}
+    drawLineAt(doc,line,lx,base,size,color,(jw&&!lastOfPara)?jw-ind:0);
     doc.y-=lh;
   }
 }
@@ -6179,11 +6449,11 @@ function runsFromNode(node,style,out){
     const s={...style};
     if(tag==="STRONG"||tag==="B"){s.b=true;if(S.bold)s.color=S.bold;}
     if(tag==="EM"||tag==="I"){s.i=true;if(S.italic)s.color=S.italic;}
-    if(tag==="U")s.u=true;
-    if(tag==="S"||tag==="DEL")s.st=true;
+    if(tag==="U"){s.u=true;if(S.under)s.color=S.under;}
+    if(tag==="S"||tag==="DEL"){s.st=true;if(S.strike)s.color=S.strike;}
     if(tag==="SUP"||tag==="SUB"){const base=s.size||PDFX.bodySize;s.size=base*.72;s.rise=(s.rise||0)+(tag==="SUP"?base*.36:-base*.16);}
-    if(tag==="MARK"){s.mark=true;const c=(ch.className.match(/\bhl-(\w+)/)||[])[1];s.markFill=c&&PDF_HL[c]?hex2pdf(PDF_HL[c]):null;}
-    if(tag==="CODE"){s.kind="mono";s.code=true;s.size=Math.max(7,(s.size||PDFX.bodySize)*.9);}
+    if(tag==="MARK"){s.mark=true;const c=(ch.className.match(/\bhl-(\w+)/)||[])[1];s.markFill=S.hls[c]||S.hls.yellow;}
+    if(tag==="CODE"){s.kind="mono";s.code=true;s.size=Math.max(6,(s.size||PDFX.bodySize)*PDFX.codeSize*1.05);if(S.code)s.color=S.code;}
     if(tag==="A"){s.link=true;if(S.link)s.color=S.link;}
     if(tag==="SPAN"&&ch.classList.contains("img-missing")){out.push({t:"[image missing]",...s,color:S.gray});continue;}
     runsFromNode(ch,s,out);
@@ -6191,7 +6461,7 @@ function runsFromNode(node,style,out){
 }
 function runsOf(el,o,size,bold,color){
   const out=[];
-  runsFromNode(el,{kind:"sans",size:size||o.bodySize,b:!!bold,i:false,u:false,mark:false,code:false,link:false,color:color||null},out);
+  runsFromNode(el,{kind:"sans",size:size||o.bodySize,b:!!bold,i:!!o.italic,u:false,mark:false,code:false,link:false,color:color||null},out);
   return out;
 }
 function loadImgTimeout(src,ms){
@@ -6268,25 +6538,49 @@ async function drawNomnoml(doc,el,x,w,o){
 function drawCodeBlock(doc,el,x,w,o){
   const S=PDFX.sty,style=PDFX.codeStyle;
   const codeEl=el.querySelector("code");
-  const text=codeEl?codeEl.textContent:"";
+  const text=codeEl?codeEl.textContent.replace(/\n$/,""):"";
   const langEl=el.querySelector(".cb-h span");
   const lang=langEl?langEl.textContent:"";
-  const size=Math.max(7.5,o.bodySize*.86),lh=size*1.38,pad=style==="plain"?4:8;
-  if(lang&&lang!=="text"){doc.ensure(12);doc.text(lang.toUpperCase(),x,doc.y-8,7.5,"F1",S.gray);doc.y-=12;}
-  const charW=measure("M","mono",size,false,false)||size*.6;
-  const perLine=Math.max(8,Math.floor((w-pad*2)/charW));
-  doc.ensure(pad+lh);doc.y-=pad;
-  for(const raw of text.split("\n")){
+  const size=Math.max(6,o.bodySize*PDFX.codeSize),lh=size*1.38,pad=style==="plain"?4:8;
+  const ink=S.code||S.ink,face=pdfFontName("mono",false,false);
+  if(PDFX.codeLang&&lang&&lang!=="text"){doc.ensure(12+lh);doc.text(lang.toUpperCase(),x,doc.y-8,7.5,"F1",S.gray);doc.y-=12;}
+  const src=text.split("\n"),charW=measure("M","mono",size,false,false)||size*.6;
+  const gut=PDFX.codeNums?(String(src.length).length+1)*charW+4:0;
+  const inX=x+pad+(style==="bar"?2:0);
+  const perLine=Math.max(8,Math.floor((w-pad*2-gut-(style==="bar"?2:0))/charW));
+  doc.ensure(pad+lh);
+  const m=doc.mark();
+  doc.y-=pad;
+  src.forEach((raw,n)=>{
     const chunks=raw.length?raw.match(new RegExp(`.{1,${perLine}}`,"g"))||[""]:[""];
-    for(const ln of chunks){
+    chunks.forEach((ln,j)=>{
       doc.ensure(lh);
-      if(style!=="plain")doc.rect(x,doc.y-lh,w,lh,S.codeBg);
-      if(style==="bar")doc.rect(x,doc.y-lh,2.4,lh,S.bar);
-      doc.text(ln,x+pad+(style==="bar"?2:0),doc.y-size*.82-(lh-size)*.35,size,pdfFontName("mono",false,false),S.ink);
+      const by=doc.y-size*.82-(lh-size)*.35;
+      if(gut&&j===0){const t=String(n+1);doc.text(t,inX+gut-4-measure(t,"mono",size,false,false),by,size,face,S.light);}
+      doc.text(ln,inX+gut,by,size,face,ink);
       doc.y-=lh;
-    }
-  }
-  doc.y-=pad+4;
+    });
+  });
+  doc.y-=pad;
+  const f=v=>v.toFixed(2);
+  if(style!=="plain")doc.behind(m,(top,bot)=>{
+    const out=[];
+    if(style==="border")out.push(`${S.light} RG 0.8 w ${f(x)} ${f(bot)} ${f(w)} ${f(top-bot)} re S`);
+    else out.push(`${S.codeBg} rg ${f(x)} ${f(bot)} ${f(w)} ${f(top-bot)} re f`);
+    if(style==="bar")out.push(`${S.bar} rg ${f(x)} ${f(bot)} 2.4 ${f(top-bot)} re f`);
+    if(gut)out.push(`${S.light} RG 0.5 w ${f(inX+gut-2)} ${f(bot+3)} m ${f(inX+gut-2)} ${f(top-3)} l S`);
+    return out;
+  });
+  doc.y-=4;
+}
+/* Settings → PDF → Bullet: a character, or a small shape drawn as lines */
+function drawBullet(doc,x,base,size){
+  const S=PDFX.sty,b=(PDF_BULLETS[PDFX.bullet]||PDF_BULLETS.dot)[0],c=S.bullet,my=base+size*.3,r=size*.17;
+  if(b==="shape:circle"){const R=size*.21;doc.poly([[...Array(17)].map((_,i)=>[x+R+.5+R*Math.cos(i*Math.PI/8),my+R*Math.sin(i*Math.PI/8)])],c,"S",size*.065);}
+  else if(b==="shape:square")doc.rect(x+.5,my-r*.85,r*1.7,r*1.7,c);
+  else if(b==="shape:diamond")doc.poly([[[x+.3,my],[x+.3+r*1.15,my+r*1.15],[x+.3+r*2.3,my],[x+.3+r*1.15,my-r*1.15]]],c,"f");
+  else if(b==="shape:chevron")doc.poly([[[x+.8,my+r*1.2],[x+.8+r*1.3,my],[x+.8,my-r*1.2]]],c,"S",size*.09);
+  else doc.text(b,x,base,size,pdfFontName("sans",false,false),c);
 }
 async function drawList(doc,el,x,w,o,depth){
   const S=PDFX.sty;
@@ -6296,12 +6590,12 @@ async function drawList(doc,el,x,w,o,depth){
   for(const li of el.children){
     if(li.tagName!=="LI")continue;
     const isTask=li.classList.contains("task-li"),done=li.classList.contains("done");
-    const textX=x+(isTask?16:14+Math.max(0,(String(num).length-1)*4));
+    const textX=x+Math.max(isTask?16:0,PDFX.listIndent)+(ordered?Math.max(0,(String(num).length-1)*4):0);
     const runs=[];
     for(const ch of li.childNodes){
       if(ch.nodeType===1&&(ch.tagName==="UL"||ch.tagName==="OL"))continue;
       if(ch.nodeType===1&&ch.classList&&ch.classList.contains("li-cont"))continue;
-      runsFromNode({childNodes:[ch]},{kind:"sans",size,b:false,i:false,u:false,mark:false,code:false,link:false,color:done?S.gray:(o.color||null)},runs);
+      runsFromNode({childNodes:[ch]},{kind:"sans",size,b:false,i:!!o.italic,u:false,mark:false,code:false,link:false,color:done?S.gray:(o.color||null)},runs);
     }
     const tw=Math.max(30,w-(textX-x));
     const lines=layoutRuns(runs,tw);
@@ -6313,17 +6607,18 @@ async function drawList(doc,el,x,w,o,depth){
         if(isTask){
           doc.strokeRect(x,base-1,8,8,S.gray,.8);
           if(done){doc.line(x+1.5,base+3,x+3.4,base+1.2,S.ink,1);doc.line(x+3.4,base+1.2,x+6.6,base+5.4,S.ink,1);}
-        }else if(ordered){doc.text(num+".",x,base,size-.5,pdfFontName("sans",false,false),S.gray);}
+        }else if(ordered){doc.text(num+".",x,base,size-.5,pdfFontName("sans",false,false),S.bullet);}
         else if(li.dataset&&li.dataset.shape&&BULLETS[li.dataset.shape]){
           const sh=BULLETS[li.dataset.shape],k=size*.068,ox=x-.4*k,oy=base+size*.36+5*k;   /* 10×10 box, y flipped */
           const tr=p=>p.map(q=>[ox+q[0]*k,oy-q[1]*k]);
-          if(sh.fill)doc.poly(sh.fill.map(tr),S.accentHex?hex2pdf(S.accentHex):S.gray,"f");
-          if(sh.stroke)doc.poly(sh.stroke.map(tr),S.accentHex?hex2pdf(S.accentHex):S.gray,"S",1.6*k);
+          const bc=S.bulletSet?S.bullet:hex2pdf(S.accentHex);
+          if(sh.fill)doc.poly(sh.fill.map(tr),bc,"f");
+          if(sh.stroke)doc.poly(sh.stroke.map(tr),bc,"S",1.6*k);
         }
-        else{doc.text("•",x,base,size,pdfFontName("sans",false,false),S.gray);}
+        else drawBullet(doc,x,base,size);
       }
       const lastOfPara=i===lines.length-1||lines[i+1]===null;
-      drawLineAt(doc,lines[i],textX,base,size,done?S.gray:(o.color||S.ink),(PDFX.justify&&!lastOfPara)?tw:0);
+      drawLineAt(doc,lines[i],textX,base,size,done?S.gray:(o.color||S.ink),(PDFX.align==="justify"&&!lastOfPara)?tw:0);
       doc.y-=lh;
     }
     num++;
@@ -6354,8 +6649,10 @@ async function drawTable(doc,table,x,w,o){
   let widths=nat.map(v=>Math.max(36,v/total*w));
   const sum=widths.reduce((a,b)=>a+b,0);
   widths=widths.map(v=>v/sum*w);
-  let isFirst=true;
+  let isFirst=true,ri=0;
+  const grid=PDFX.grid,tm=doc.mark();
   for(const r of rows){
+    const head=r.parentElement&&r.parentElement.tagName==="THEAD"||[...r.children].every(c=>c.tagName==="TH");
     const cells=[...r.children];
     const cellLines=cells.map((c,j)=>layoutRuns(runsOf(c,o,size,c.tagName==="TH",null),Math.max(20,widths[j]-pad*2)));
     const maxLines=Math.max(1,...cellLines.map(l=>l.length));
@@ -6365,10 +6662,11 @@ async function drawTable(doc,table,x,w,o){
       if(avail<=0){doc.newPage();avail=Math.floor((doc.y-doc.margin-pad*2)/lh);}
       const take=Math.min(maxLines-offset,Math.max(1,avail));
       const chunkH=take*lh+pad*2,top=doc.y;
-      if(isFirst&&offset===0)doc.rect(x,top-chunkH,w,chunkH,S.codeBg);
+      if(head?PDFX.tHead:(PDFX.zebra&&ri%2===0))doc.rect(x,top-chunkH,w,chunkH,S.table);
+      if(grid==="rows"){if(isFirst&&offset===0)doc.line(x,top,x+w,top,S.light,.6);if(offset+take>=maxLines)doc.line(x,top-chunkH,x+w,top-chunkH,S.light,head?.9:.6);}
       let cx=x;
       for(let j=0;j<nCols;j++){
-        doc.strokeRect(cx,top-chunkH,widths[j],chunkH,S.light,.6);
+        if(grid==="all")doc.strokeRect(cx,top-chunkH,widths[j],chunkH,S.light,.6);
         let yy=top-pad;
         for(let k=offset;k<offset+take;k++){
           const line=cellLines[j]?cellLines[j][k]:null;
@@ -6379,28 +6677,29 @@ async function drawTable(doc,table,x,w,o){
       }
       doc.y-=chunkH;offset+=take;
     }
-    isFirst=false;
+    isFirst=false;ri++;
   }
+  if(grid==="outer")doc.behind(tm,(top,bot)=>[`${S.light} RG 0.7 w ${x.toFixed(2)} ${bot.toFixed(2)} ${w.toFixed(2)} ${(top-bot).toFixed(2)} re S`],true);
   doc.y-=8;
 }
 async function drawBlock(doc,el,x,w,o){
   const S=PDFX.sty,tag=el.tagName,bs=o.bodySize;
   if(/^H[1-6]$/.test(tag)){
     const HS={H1:21,H2:16.5,H3:13.5,H4:12,H5:11,H6:10.5};
-    const size=HS[tag]*bs/11,lh=size*1.3;
+    const size=HS[tag]*bs/11*PDFX.headScale,lh=size*1.3;
     doc.ensure(lh+26);
-    doc.y-=tag==="H1"?4:10;
-    const runs=runsOf(el,o,size,true,S.head).map(r=>r.kind==="sans"?{...r,kind:"head"}:r);
-    drawLines(doc,layoutRuns(runs,w),x,lh,size,S.head,null,0);
-    if(tag==="H1"&&PDFX.h1Rule){doc.y-=4;doc.line(x,doc.y,x+w,doc.y,S.head===INK?S.light:S.head,.8);doc.y-=8;}
+    doc.y-=tag==="H1"?Math.min(4,PDFX.headSpace):PDFX.headSpace;
+    const runs=runsOf(el,o,size,PDFX.headBold,S.head).map(r=>({...r,kind:r.kind==="sans"?"head":r.kind,t:PDFX.headUpper?r.t.toUpperCase():r.t}));
+    drawLines(doc,layoutRuns(runs,w),x,lh,size,S.head,null,0,{align:PDFX.headAlign,w});
+    if((tag==="H1"&&PDFX.h1Rule)||(tag==="H2"&&PDFX.h2Rule)){doc.y-=tag==="H1"?4:3;drawRule(doc,x,w);doc.y-=tag==="H1"?8:5;}
     doc.y-=6;
     return;
   }
   if(tag==="P"){
     if(el.children.length===1&&el.children[0].tagName==="IMG"){await drawImageBlock(doc,el.children[0],x,w,o);return;}
-    const runs=runsOf(el,o,bs,false,o.color||null);
-    drawLines(doc,layoutRuns(runs,w),x,bs*PDFX.lineMul,bs,o.color||S.ink,o.barX,PDFX.justify?w:0);
-    doc.y-=6;
+    const runs=runsOf(el,o,bs,false,o.color||null),ind=PDFX.indent*bs;
+    drawLines(doc,layoutRuns(runs,w,ind),x,bs*PDFX.lineMul,bs,o.color||S.ink,o.barX,PDFX.align==="justify"?w:0,{indent:ind,align:PDFX.align,w});
+    doc.y-=PDFX.paraGap;
     return;
   }
   if(el.classList&&el.classList.contains("cb")){
@@ -6410,15 +6709,18 @@ async function drawBlock(doc,el,x,w,o){
   }
   if(tag==="BLOCKQUOTE"){
     /* a shaded block with a bar down its left side and rounded right corners, as in Read view */
+    const qs=PDFX.quote;
     doc.ensure(bs*PDFX.lineMul+16);doc.y-=2;
-    const m=doc.mark();doc.y-=7;
-    await drawBlocks(doc,el,x+13,Math.max(40,w-20),{...o,color:o.color||S.ink,barX:null});
-    doc.y-=1;
-    const bar=S.bar===LIGHT?S.gray:S.bar,f=v=>v.toFixed(2);
-    doc.behind(m,(top,bot)=>{
+    const m=doc.mark();doc.y-=qs==="plain"||qs==="bar"?3:7;
+    await drawBlocks(doc,el,x+13,Math.max(40,w-20),{...o,color:o.color||S.ink,barX:null,italic:o.italic||PDFX.quoteItalic});
+    doc.y+=Math.max(0,PDFX.paraGap-6)-1;   /* the last paragraph's gap is the quote's own padding */
+    const f=v=>v.toFixed(2);
+    if(qs!=="plain")doc.behind(m,(top,bot)=>{
       const x0=x,x1=x+w,r=Math.min(5,(top-bot)/2),k=r*.5523;
-      return[`${S.codeBg} rg ${f(x0)} ${f(bot)} m ${f(x1-r)} ${f(bot)} l ${f(x1-r+k)} ${f(bot)} ${f(x1)} ${f(bot+r-k)} ${f(x1)} ${f(bot+r)} c ${f(x1)} ${f(top-r)} l ${f(x1)} ${f(top-r+k)} ${f(x1-r+k)} ${f(top)} ${f(x1-r)} ${f(top)} c ${f(x0)} ${f(top)} l h f`,
-        `${bar} rg ${f(x0)} ${f(bot)} 3 ${f(top-bot)} re f`];
+      const path=`${f(x0)} ${f(bot)} m ${f(x1-r)} ${f(bot)} l ${f(x1-r+k)} ${f(bot)} ${f(x1)} ${f(bot+r-k)} ${f(x1)} ${f(bot+r)} c ${f(x1)} ${f(top-r)} l ${f(x1)} ${f(top-r+k)} ${f(x1-r+k)} ${f(top)} ${f(x1-r)} ${f(top)} c ${f(x0)} ${f(top)} l h`;
+      if(qs==="border")return[`${S.bar} RG 0.8 w ${path} S`];
+      const bar=`${S.bar} rg ${f(x0)} ${f(bot)} 3 ${f(top-bot)} re f`;
+      return qs==="bar"?[bar]:[`${S.quoteBg} rg ${path} f`,bar];
     });
     doc.y-=8;
     return;
@@ -6429,7 +6731,18 @@ async function drawBlock(doc,el,x,w,o){
   if(tag==="DIV"){await drawBlocks(doc,el,x,w,o);return;}
   const runs=runsOf(el,o,bs,false,o.color||null);
   drawLines(doc,layoutRuns(runs,w),x,bs*PDFX.lineMul,bs,o.color||S.ink,o.barX,0);
-  doc.y-=6;
+  doc.y-=PDFX.paraGap;
+}
+/* the line under a heading: Settings → PDF → Headings → Line style */
+function drawRule(doc,x,w){
+  const S=PDFX.sty,c=S.rule,F=v=>v.toFixed(2),y=doc.y;
+  switch(PDFX.ruleStyle){
+    case"thick":doc.line(x,y,x+w,y,c,2);break;
+    case"dashed":doc.line(x,y,x+w,y,c,.8,"4 3");break;
+    case"dotted":doc.raw(`q ${c} RG 1.3 w 1 J [0 3] 0 d ${F(x+.7)} ${F(y)} m ${F(x+w)} ${F(y)} l S Q`);break;
+    case"double":doc.line(x,y+1.2,x+w,y+1.2,c,.6);doc.line(x,y-1.2,x+w,y-1.2,c,.6);break;
+    default:doc.line(x,y,x+w,y,c,.8);
+  }
 }
 async function drawBlocks(doc,container,x,w,o){
   for(const el of container.children)await drawBlock(doc,el,x,w,o);
@@ -6474,7 +6787,9 @@ async function exportPDF(ids){
   toast("Preparing PDF…",{icon:IC.pdf,dur:2500});
   try{
     const P=prefs;
-    const pg=PDF_PAGES[P.pdfSize]||PDF_PAGES.letter,W=pg[0],H=pg[1],margin=PDF_MARGINS[P.pdfMargin]||54;
+    sanitizePdfPrefs();
+    const pg=PDF_PAGES[P.pdfSize]||PDF_PAGES.letter,land=P.pdfOrient==="landscape";
+    const W=land?pg[1]:pg[0],H=land?pg[0]:pg[1],margin=Math.round(P.pdfMarginMm*72/25.4*10)/10;
     let standin=false;
     const famOf=id=>{if(id==="editor"){const e=pdfEditorFam();standin=standin||e.standin;id=e.id;}return PDF_FAMS.find(f=>f.id===id)||PDF_FAMS[0];};
     const ctx={fams:new Map(),embedded:[],nEmb:0,fallback:false};
@@ -6483,8 +6798,11 @@ async function exportPDF(ids){
     if([bodyDef,headDef,codeDef].some(d=>d.fs))toast("Loading fonts…",{icon:IC.pdf,dur:2500});
     const [bodyF,headF,codeF]=await Promise.all([resolveFamily(bodyDef,ctx),resolveFamily(headDef,ctx),resolveFamily(codeDef,ctx)]);
     PDFX={faces:{sans:bodyF,head:headF,mono:codeF,foot:builtinFaces("Helvetica")},
-      sty:pdfStyle(P),bodySize:Math.min(16,Math.max(8,+P.pdfFontSize||11)),lineMul:PDF_LINES[P.pdfLine]||1.5,
-      justify:P.pdfAlign==="justify",h1Rule:!!P.pdfRule,nomnoml:!!P.pdfNomnoml,codeStyle:PDF_CODESTYLES[P.pdfCode]?P.pdfCode:"shaded"};
+      sty:pdfStyle(P),bodySize:P.pdfFontSize,lineMul:P.pdfLineMul,paraGap:P.pdfParaGap,indent:P.pdfIndent,align:P.pdfAlign,
+      headScale:P.pdfHeadScale,headBold:P.pdfHeadWeight==="bold",headUpper:P.pdfHeadCase==="upper",headAlign:P.pdfHeadAlign,headSpace:P.pdfHeadSpace,
+      h1Rule:!!P.pdfRule,h2Rule:!!P.pdfRule2,ruleStyle:P.pdfRuleStyle,nomnoml:!!P.pdfNomnoml,codeStyle:P.pdfCode,codeSize:P.pdfCodeSize/100,
+      codeNums:!!P.pdfCodeNums,codeLang:!!P.pdfCodeLang,quote:P.pdfQuote,quoteItalic:!!P.pdfQuoteItalic,bullet:P.pdfBullet,listIndent:P.pdfListIndent,
+      grid:P.pdfTableGrid,tHead:!!P.pdfTableHead,zebra:!!P.pdfTableZebra,linkUnder:!!P.pdfLinkUnder,hlStyle:P.pdfHlStyle};
     const S=PDFX.sty;
     const doc=makeDoc(W,H,margin);
     const images=[];
@@ -6504,16 +6822,20 @@ async function exportPDF(ids){
     const pages=doc.finish();
     const footerLeft=list.length===1?"mdnotes · "+titleOf(list[0]):`mdnotes · ${list.length} notes`;
     const wantFooter=!!P.pdfFooter,wantNums=!!P.pdfNums;
-    const fy=Math.min(margin-24,margin*.5);
+    const fy=Math.max(10,Math.min(margin-24,margin*.5)),pos=P.pdfNumPos;
+    const numText=i=>P.pdfNumStyle==="page"?`Page ${i+1} of ${pages.length}`:P.pdfNumStyle==="plain"?String(i+1):`${i+1} / ${pages.length}`;
     pages.forEach((content,i)=>{
       let left=footerLeft;
-      while(measure(left,"foot",8,false,false)>W-margin*2-60&&left.length>4)left=left.slice(0,-2);
+      const room=wantNums?(pos==="center"?W/2-margin-measure(numText(i),"foot",8,false,false)/2-12:W-margin*2-measure(numText(i),"foot",8,false,false)-24):W-margin*2;
+      while(measure(left,"foot",8,false,false)>room&&left.length>4)left=left.slice(0,-2);
       let pre=S.paperHex.toLowerCase()==="#ffffff"?"":`${S.paper} rg 0 0 ${W} ${H} re f\n`;
       let post="";
       if(wantFooter||wantNums){
         post+=`\n${S.light} RG 0.6 w ${margin} ${(fy+10).toFixed(1)} m ${W-margin} ${(fy+10).toFixed(1)} l S\n`;
-        if(wantFooter)post+=`BT /F1 8 Tf ${S.gray} rg 1 0 0 1 ${margin} ${fy.toFixed(1)} Tm (${pdfEsc(left)}) Tj ET\n`;
-        if(wantNums){const t=`${i+1} / ${pages.length}`;post+=`BT /F1 8 Tf ${S.gray} rg 1 0 0 1 ${(W-margin-measure(t,"foot",8,false,false)).toFixed(1)} ${fy.toFixed(1)} Tm (${t}) Tj ET`;}
+        const fx=wantNums&&pos==="left"?W-margin-measure(left,"foot",8,false,false):margin;
+        if(wantFooter)post+=`BT /F1 8 Tf ${S.footer} rg 1 0 0 1 ${fx.toFixed(1)} ${fy.toFixed(1)} Tm (${pdfEsc(left)}) Tj ET\n`;
+        if(wantNums){const t=numText(i),tw=measure(t,"foot",8,false,false),nx=pos==="left"?margin:pos==="center"?(W-tw)/2:W-margin-tw;
+          post+=`BT /F1 8 Tf ${S.footer} rg 1 0 0 1 ${nx.toFixed(1)} ${fy.toFixed(1)} Tm (${pdfEsc(t)}) Tj ET`;}
       }
       pages[i]=pre+content+post;
     });
@@ -6563,7 +6885,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v4.7 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v4.8 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;
@@ -7057,6 +7379,14 @@ function syncSetTab(){
   $("setAppearance").hidden=ui.setTab!=="appearance";
   $("setEditor").hidden=ui.setTab!=="editor";
   $("setPdf").hidden=ui.setTab!=="pdf";
+  /* the PDF tab is wider, for its preview; it keeps its right edge where it was */
+  const wide=ui.setTab==="pdf";
+  if(wide!==popSettings.classList.contains("pdf-wide")){
+    const r=popSettings.getBoundingClientRect();
+    popSettings.classList.toggle("pdf-wide",wide);
+    if(!popSettings.hidden&&popSettings.style.left){const nw=popSettings.offsetWidth;popSettings.style.left=Math.max(8,Math.min(r.right-nw,window.innerWidth-nw-8))+"px";}
+  }
+  if(wide){const t=popSettings.querySelector(".set-tabs");if(t)popSettings.style.setProperty("--stabs-h",(t.offsetHeight-6)+"px");syncPdfUI();}
   $("setLibrary").hidden=ui.setTab!=="library";
   $("setGithub").hidden=ui.setTab!=="github";
   if(ui.setTab==="github"){fillGhFields();syncGhSettings();}
@@ -7147,45 +7477,13 @@ function syncSoundUI(){
   $("setSnd").checked=prefs.sound;
 }
 
-/* ---------- PDF settings ---------- */
-const PDF_SELECTS=["pdfSize","pdfMargin","pdfPaper","pdfFont","pdfHeadFont","pdfCodeFont","pdfLine","pdfAlign","pdfTheme","pdfCode"];
-const PDF_SWITCHES=["pdfNomnoml","pdfRule","pdfFooter","pdfNums"];
-const PDF_CKEYS={pdfCHead:"head",pdfCBold:"bold",pdfCItalic:"italic",pdfCMark:"mark",pdfCLink:"link"};
-function sanitizePdfPrefs(){
-  const D=DEF_PREFS,ok=(k,list)=>{if(!list.includes(prefs[k]))prefs[k]=D[k];};
-  ok("pdfSize",Object.keys(PDF_PAGES));ok("pdfMargin",Object.keys(PDF_MARGINS));ok("pdfPaper",Object.keys(PDF_PAPERS));
-  ok("pdfLine",Object.keys(PDF_LINES));ok("pdfAlign",["left","justify"]);ok("pdfCode",Object.keys(PDF_CODESTYLES));
-  ok("pdfFont",["editor",...PDF_FAMS.map(f=>f.id)]);ok("pdfCodeFont",["editor",...PDF_FAMS.filter(f=>f.cat==="mono").map(f=>f.id)]);
-  ok("pdfHeadFont",["same","editor",...PDF_FAMS.map(f=>f.id)]);
-  ok("pdfTheme",["none","custom",...PDF_THEMES.map(t=>t.id)]);
-  prefs.pdfFontSize=Math.min(16,Math.max(8,+prefs.pdfFontSize||11));
-  prefs.pdfCustom={...PDF_CUSTOM_DEF,...(prefs.pdfCustom&&typeof prefs.pdfCustom==="object"?prefs.pdfCustom:{})};
-  PDF_SWITCHES.forEach(k=>{prefs[k]=prefs[k]!==false;});
-}
-function renderPdfPreview(){
-  const el=$("pdfPrev");if(!el)return;
-  const st=pdfStyle(prefs);
-  const c=v=>"rgb("+v.split(" ").map(x=>Math.round(+x*255)).join(",")+")";
-  const head=c(st.head),bold=st.bold?c(st.bold):"inherit",it=st.italic?c(st.italic):"inherit",mk=c(st.hl),lk=st.link?c(st.link):"inherit";
-  el.style.background=st.paperHex;
-  el.innerHTML=`<span class="ph" style="color:${head}">Heading</span>Body text with <b style="color:${bold}">bold</b>, <i style="color:${it}">italic</i>, <mark style="background:${mk}">highlight</mark> and a <u style="color:${lk}">link</u>.`;
-}
-let _pdfFontsFilled=false;
-function syncPdfUI(){
-  if(!_pdfFontsFilled){fillPdfFontSelects();_pdfFontsFilled=true;}
-  sanitizePdfPrefs();
-  PDF_SELECTS.forEach(k=>{$(k).value=prefs[k];});
-  PDF_SWITCHES.forEach(k=>{$(k).checked=!!prefs[k];});
-  $("pdfFontSize").value=prefs.pdfFontSize;$("pdfFontSizeVal").textContent=prefs.pdfFontSize+"pt";
-  Object.keys(PDF_CKEYS).forEach(id=>{$(id).value=prefs.pdfCustom[PDF_CKEYS[id]];});
-  $("pdfCustomRows").hidden=prefs.pdfTheme!=="custom";
-  renderPdfPreview();
-}
+/* ---------- PDF settings (built from PDF_CTL) ---------- */
 function bindPdfUI(){
-  PDF_SELECTS.forEach(k=>$(k).addEventListener("change",e=>{prefs[k]=e.target.value;syncPdfUI();markDirty();}));
-  PDF_SWITCHES.forEach(k=>$(k).addEventListener("change",e=>{prefs[k]=e.target.checked;markDirty();sfx("toggle");}));
-  $("pdfFontSize").addEventListener("input",e=>{prefs.pdfFontSize=+e.target.value;$("pdfFontSizeVal").textContent=prefs.pdfFontSize+"pt";markDirty();});
-  Object.keys(PDF_CKEYS).forEach(id=>$(id).addEventListener("input",e=>{prefs.pdfCustom={...prefs.pdfCustom,[PDF_CKEYS[id]]:e.target.value};renderPdfPreview();markDirty();}));
+  buildPdfPanel();
+  $("pdfReset").addEventListener("click",()=>{
+    Object.assign(prefs,PDF_DEFAULTS);syncPdfUI();markDirty();sfx("tap");
+    toast("PDF settings reset",{icon:IC.pdf,dur:2000});
+  });
 }
 function syncChips(){
   $("chipFolder").classList.toggle("active",prefs.filter==="folder");
@@ -7202,9 +7500,6 @@ function applyPrefs(){
   $("setImg").value=prefs.imgSize;$("setImgVal").textContent=prefs.imgSize+"%";applyImgSize();
   $("setMargin").value=prefs.readMargin;$("setMarginVal").textContent=prefs.readMargin+"%";
   document.documentElement.style.setProperty("--read-margin",prefs.readMargin);
-  $("pdfImg").value=prefs.pdfImgSize;$("pdfImgVal").textContent=prefs.pdfImgSize+"%";
-  $("pdfNn").value=prefs.pdfNnSize;$("pdfNnVal").textContent=prefs.pdfNnSize+"%";
-  $("pdfD2").value=prefs.pdfD2Size;$("pdfD2Val").textContent=prefs.pdfD2Size+"%";
   editorPane.classList.toggle("no-ln",!prefs.lineNumbers);
   $("setLn").checked=prefs.lineNumbers;
   syncSpellUI();
@@ -8184,9 +8479,6 @@ function wire(){
     $("setMarginVal").textContent=prefs.readMargin+"%";
     document.documentElement.style.setProperty("--read-margin",prefs.readMargin);markDirty();
   });
-  $("pdfImg").addEventListener("input",e=>{prefs.pdfImgSize=+e.target.value;$("pdfImgVal").textContent=prefs.pdfImgSize+"%";markDirty();});
-  $("pdfNn").addEventListener("input",e=>{prefs.pdfNnSize=+e.target.value;$("pdfNnVal").textContent=prefs.pdfNnSize+"%";markDirty();});
-  $("pdfD2").addEventListener("input",e=>{prefs.pdfD2Size=+e.target.value;$("pdfD2Val").textContent=prefs.pdfD2Size+"%";markDirty();});
   $("setD2").addEventListener("input",e=>{prefs.d2Size=+e.target.value;$("setD2Val").textContent=prefs.d2Size+"%";applyNnSize();markDirty();});
   $("setLn").addEventListener("change",e=>{prefs.lineNumbers=e.target.checked;editorPane.classList.toggle("no-ln",!prefs.lineNumbers);if(activeNote())buildHighlight();markDirty();sfx("toggle");});
   $("setCrt").addEventListener("change",e=>{prefs.crt=e.target.checked;document.documentElement.classList.toggle("no-crt",!prefs.crt);markDirty();sfx("toggle");});
