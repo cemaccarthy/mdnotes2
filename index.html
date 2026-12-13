@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v4.4
+  mdnotes — a markdown notes console for iPad  ·  v4.5
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -666,13 +666,14 @@ div.wprobe{height:auto;}
 #lines{position:relative;}
 #caret{position:absolute;left:0;top:0;width:2px;margin-left:-1px;border-radius:1px;background:var(--accent);pointer-events:none;display:none;animation:caretBlink 1.06s steps(1) infinite;}
 #caret.on{display:block;}
-/* spelling: a quiet underline on every misspelt word; the one just finished (a space typed
-   after it) blinks in the theme's own red until something else is typed */
-.sp{--spc:var(--spell,var(--red));text-decoration:underline wavy;text-decoration-color:var(--spc);text-decoration-color:color-mix(in srgb,var(--spc) 75%,transparent);text-decoration-skip-ink:none;text-underline-offset:3px;}
-.sp.sp-hold{text-decoration:none;}
+/* spelling: the misspelt word just finished (a space typed after it) blinks in the theme's own
+   red until something else is typed; a word you've moved on from isn't pointed out again */
+.sp{--spc:var(--spell,var(--red));}
 /* single-phosphor CRT themes keep their one colour */
 html[data-theme="terminal"],html[data-theme="amber"]{--spell:var(--accent);}
-.sp.sp-on{border-radius:3px;animation:spBlink 1.1s ease-in-out infinite;}
+.sp.sp-on,.sp.sp-menu{border-radius:3px;text-decoration:underline wavy;text-decoration-color:var(--spc);text-decoration-skip-ink:none;text-underline-offset:3px;}
+.sp.sp-on{animation:spBlink 1.1s ease-in-out infinite;}
+.sp.sp-menu{animation:none;background:color-mix(in srgb,var(--spc) 26%,transparent);}
 @keyframes spBlink{0%,100%{background:transparent;color:inherit;}50%{background:color-mix(in srgb,var(--spc) 32%,transparent);color:var(--spc);}}
 @media (prefers-reduced-motion:reduce){.sp.sp-on{animation:none;background:color-mix(in srgb,var(--spc) 26%,transparent);}}
 .sp-pop{width:auto;min-width:200px;max-width:min(320px,92vw);z-index:150;}
@@ -706,6 +707,11 @@ html[data-theme="terminal"],html[data-theme="amber"]{--spell:var(--accent);}
 .tk-s{color:var(--syn-i);text-decoration:line-through;}
 /* <sup>/<sub>: coloured only — raising or shrinking text would knock the editor out of line */
 .tk-sup,.tk-sub{color:var(--syn-num);}
+/* -> <- <-> drawn as arrows over their own characters, so the text keeps its width */
+.tk-arw{color:transparent;-webkit-text-fill-color:transparent;background:var(--accent);-webkit-mask:var(--arw) center/100% 70% no-repeat;mask:var(--arw) center/100% 70% no-repeat;}
+.tk-arw.r{--arw:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10'%3E%3Cpath d='M2 5H17.5M13 1.6L17.8 5L13 8.4' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");}
+.tk-arw.l{--arw:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10'%3E%3Cpath d='M18 5H2.5M7 1.6L2.2 5L7 8.4' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");}
+.tk-arw.lr{--arw:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 10'%3E%3Cpath d='M2.5 5H27.5M7 1.6L2.2 5L7 8.4M23 1.6L27.8 5L23 8.4' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");}
 .tk-sup{text-decoration:overline;text-decoration-color:var(--border);}
 .tk-sub{text-decoration:underline;text-decoration-color:var(--border);text-underline-offset:2px;}
 .tk-m{background:var(--hl);color:var(--hl-text);border-radius:3px;}
@@ -1146,7 +1152,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v4.4</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v4.5</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1268,6 +1274,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <dd>Each note keeps its Write/Read view, and your place for 20 min. Saves to GitHub after a pause.</dd>
     <dt>Text</dt>
     <dd><code>**bold**</code> <b>bold</b> · <code>*italic*</code> <i>italic</i> · <code>***both***</code> <b><i>both</i></b></dd>
+    <dd><code>-&gt;</code> → · <code>&lt;-</code> ← · <code>&lt;-&gt;</code> ↔ — write <code>\-&gt;</code> to keep the characters as they are</dd>
     <dd><code>~underline~</code> <u>underline</u> · <code>~~strike~~</code> <s>strike</s> · <code>`code`</code> <code>code</code> · <code>``code``</code> <code>`code`</code></dd>
     <dd><code>x&lt;sup&gt;2&lt;/sup&gt;</code> x<sup>2</sup> superscript · <code>H&lt;sub&gt;2&lt;/sub&gt;O</code> H<sub>2</sub>O subscript</dd>
     <dd><code>==text==</code> <mark>highlight</mark> · <code>==&lt;red&gt;text==</code> <mark class="hl-red">red</mark> <mark class="hl-orange">orange</mark> <mark class="hl-green">green</mark> <mark class="hl-blue">blue</mark> <mark class="hl-purple">purple</mark></dd>
@@ -1285,7 +1292,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <dd><code>( [ { &lt; " ' * _ ~ `</code> close themselves; type the closer to step over. Select text, then type one to wrap it. <code>```</code> at a line start makes a code block.</dd>
     <dd>⋯ → <i>Export as standard .md</i> removes mdnotes-only syntax (highlights, ~underline~, bullet shapes).</dd>
     <dt>Spelling</dt>
-    <dd>A misspelt word blinks once you type a space after it, and stops when you type on; other misspelt words keep a wavy underline. Tap one (or press <b>⌘;</b>) for suggestions, <i>Ignore in this note</i> or <i>Add to dictionary</i> — ↑ ↓ and Return work in the menu. Choose English (UK, Canada, USA) or Italiano in ⚙ Settings → Editor. The language, ignored words and your dictionary (<code>.mdnotes/dictionary.txt</code>) are kept in the repository.</dd>
+    <dd>A misspelt word blinks once you type a space after it, and stops when you type on (delete back to the space and it blinks again); once you move on, it isn't pointed out again. Tap the blinking word (or press <b>⌘;</b>) for suggestions, <i>Ignore in this note</i> or <i>Add to dictionary</i> — ↑ ↓ and Return work in the menu. Choose English (UK, Canada, USA) or Italiano in ⚙ Settings → Editor. The language, ignored words and your dictionary (<code>.mdnotes/dictionary.txt</code>) are kept in the repository.</dd>
     <dt>Flashcards</dt>
     <dd>Start a note with a heading (<code># Set name</code>), then pairs of lines: <code>Q: a question</code> and, on the next line, <code>A: its answer</code>. A picture goes with the Q: or A: above it; blank lines, <code>## headings</code> and <code>---</code> are skipped.</dd>
     <dd>When a note is in this form, the cards button appears in the top bar: tap it to study the set. Space shows the answer; <b>1–4</b> answer Again / Hard / Good / Easy. <b>Stats</b> shows your progress.</dd>
@@ -1402,7 +1409,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v4.4 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v4.5 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -3509,6 +3516,8 @@ function seedData(){
     "| `***both***` | ***both*** |",
     "| `~underline~` | ~underline~ |",
     "| `~~strikethrough~~` | ~~strikethrough~~ |",
+    "| `->` `<-` `<->` | -> <- <-> |",
+    "| `\\->` (a backslash keeps it as typed) | \\-> |",
     "| `x<sup>2</sup>` | x<sup>2</sup> |",
     "| `H<sub>2</sub>O` | H<sub>2</sub>O |",
     "| a backtick each side | `code` |",
@@ -4747,9 +4756,10 @@ function spSuggest(D,word,max=6){
    .mdnotes/dictionaries/. A dictionary not yet in the repository is fetched once from the
    public Hunspell dictionaries (wooorm/dictionaries) and committed there; nothing is kept
    on the device beyond the app's usual working copy of the repository.
-   A misspelt word blinks once a space follows it, until something else is typed after it;
-   every other misspelt word keeps a quiet underline. Tap a marked word, or press ⌘; (Ctrl+;),
-   for suggestions, Ignore (this note only) and Add to dictionary. */
+   A misspelt word blinks once a space follows it, until something else is typed after it
+   (and again if that is deleted); a word you've moved on from isn't pointed out again. Tap the
+   blinking word, or press ⌘; (Ctrl+;), for suggestions, Ignore (this note only) and Add to
+   dictionary. */
 const SP_LANGS={"en-GB":"English (UK)","en-CA":"English (Canada)","en-US":"English (USA)","it":"Italiano"};
 const SP_SRC="https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/";
 const SP_DIR={"en-GB":"en-GB","en-CA":"en-CA","en-US":"en","it":"it"};
@@ -4911,7 +4921,7 @@ function spCaret(){
 }
 
 /* ---- the suggestions menu ---- */
-function spOpenMenu(r){
+function spOpenMenu(r,caret=ta.selectionStart){
   const D=SPELL.D;if(!D||!r)return;
   spCloseMenu();
   const el=$("spPop"),sug=spSuggest(D,r.w,6);
@@ -4924,7 +4934,8 @@ function spOpenMenu(r){
       (it.kind==="sug"?`<span class="mlab">${esc(it.text)}</span>`:
        it.kind==="ignore"?`${IC.x}<span class="mlab">Ignore in this note</span>`:`${IC.plus}<span class="mlab">Add to dictionary</span>`)+
       `</button>`).join("");
-  SPELL.menu={r,items,sel:0,text:ta.value,caret:ta.selectionStart};
+  SPELL.menu={r,items,sel:0,text:ta.value,caret};
+  const we=spEl(r);if(we)we.classList.add("sp-menu");
   el.hidden=false;
   /* under the word (or above it, near the bottom of the screen) */
   const w=spEl(r),rc=w?w.getBoundingClientRect():ta.getBoundingClientRect();
@@ -4942,7 +4953,7 @@ function spMenuSel(i){
   $("spPop").querySelectorAll(".sp-item").forEach(b=>b.classList.toggle("on",+b.dataset.i===M.sel));
   const b=$("spPop").querySelector(".sp-item.on");if(b&&b.scrollIntoView)b.scrollIntoView({block:"nearest"});
 }
-function spCloseMenu(){if(!SPELL.menu)return;SPELL.menu=null;$("spPop").hidden=true;}
+function spCloseMenu(){if(!SPELL.menu)return;const e=spEl(SPELL.menu.r);if(e)e.classList.remove("sp-menu");SPELL.menu=null;$("spPop").hidden=true;}
 function spMenuDo(i){
   const M=SPELL.menu;if(!M)return;
   const it=M.items[i],r=M.r,n=activeNote();spCloseMenu();
@@ -4955,11 +4966,11 @@ function spMenuDo(i){
   }else if(it.kind==="ignore"){
     const lw=r.w.toLowerCase().replace(/’/g,"'");
     n.spIgnore=[...new Set([...(n.spIgnore||[]),lw])].sort();
-    spInvalidate();ghNoteChanged();buildHighlight();ta.focus();
+    spInvalidate();ghNoteChanged();buildHighlight();ta.focus();ta.setSelectionRange(M.caret,M.caret);spCaret();
     toast(`“${r.w}” ignored in this note`,{icon:IC.check,dur:1800});
   }else{
     spUser().add(r.w.replace(/’/g,"'"));
-    spInvalidate();ghNoteChanged();buildHighlight();ta.focus();
+    spInvalidate();ghNoteChanged();buildHighlight();ta.focus();ta.setSelectionRange(M.caret,M.caret);spCaret();
     toast(`“${r.w}” added to the dictionary`,{icon:IC.check,dur:1800});
   }
   sfx("tick");
@@ -4969,12 +4980,9 @@ function spMenuDo(i){
 function spShortcut(){
   if(SPELL.menu){spCloseMenu();return;}
   if(!SPELL.D){toast(spLang()==="off"?"Spelling is off — choose a language in Settings → Editor":"The dictionary is still loading…",{icon:IC.info,dur:2200});return;}
-  const s=ta.selectionStart;
   SPELL.editAt=null;spCaret();
-  let r=spBlinkRange()||spRangeAt(s);
-  if(!r){for(const x of SPELL.ranges)if(x.b<=s)r=x;}
-  if(!r)r=SPELL.ranges[0]||null;
-  if(!r){toast("No spelling mistakes",{icon:IC.check,dur:1500});return;}
+  const r=spBlinkRange();
+  if(!r){toast("No misspelt word just now — a misspelt word blinks after you type a space",{icon:IC.check,dur:2200});return;}
   if(!spEl(r))return;
   spEl(r).scrollIntoView&&spEl(r).scrollIntoView({block:"nearest"});
   spOpenMenu(r);
@@ -5000,6 +5008,23 @@ const HL_TAG_RX=/^(?:&lt;|<)(yellow|red|orange|green|blue|purple)(?:&gt;|>)/i;
    text inside a styled span is highlighted again, so both styles show. Bold may hold *italic*
    and italic may hold **bold**; a double-backtick pair (``code``) is one code span. */
 const E_RX=/(``[^\n]+?``|`[^`\n]+`)|(&lt;sup&gt;[^\n]*?&lt;\/sup&gt;|&lt;sub&gt;[^\n]*?&lt;\/sub&gt;)|(!?\[[^\]\n]*\]\([^)\n]*\))|(\*\*\*[^*\n]+\*\*\*)|(\*\*(?:[^*\n]|\*[^*\n]+\*)+\*\*)|(\*(?:[^*\n]|\*\*[^*\n]+\*\*)+\*)|(~~[^~\n]+~~)|(~[^~\n]+~)|(==[^=\n]+==)|(https?:\/\/[^\s<>()]+)/g;
+/* -> and <- (and <->) show as arrows; a backslash in front keeps them as typed. In the editor
+   the characters stay (so the caret lines up) and an arrow is drawn over them. */
+const ARW_RX=/(\\)?(&lt;-&gt;|-&gt;|&lt;-)/g;
+const ARW_SKIP=/\btk-(?:code|url|tag|mt|fence|lang)\b/;
+function arwLine(html){
+  if(!html||(html.indexOf("-&gt;")<0&&html.indexOf("&lt;-")<0))return html;
+  let out="",skip=0;const stack=[];const rx=/(<[^>]*>)|([^<]+)/g;let m;
+  while(m=rx.exec(html)){
+    if(m[1]){const t=m[1];
+      if(t.startsWith("</")){if(stack.pop())skip--;}
+      else if(!/^<br/i.test(t)){const k=ARW_SKIP.test(t);stack.push(k);if(k)skip++;}
+      out+=t;continue;}
+    out+=skip?m[2]:m[2].replace(ARW_RX,(x,bs,a)=>bs?`<span class="tk-p">\\</span>${a}`:
+      `<span class="tk-arw ${a==="-&gt;"?"r":a==="&lt;-"?"l":"lr"}">${a}</span>`);
+  }
+  return out;
+}
 function inl(escaped,depth=0){
   const sub=t=>depth<4?inl(t,depth+1):t;
   return escaped.replace(E_RX,(m,code,ss,link,bi,b,i,st,u,mk,url)=>{
@@ -5192,7 +5217,7 @@ function buildHighlight(){
       if(fence===null){fence=fm[3].trim();const lg=fence.toLowerCase();nm=lg==="nomnoml"?nmNew():null;dd=lg==="d2"?{block:false}:null;body=`<span class="tk-fence">${esc(fm[1]+fm[2])}</span><span class="tk-lang">${esc(fm[3])}</span>`;}
       else{fence=null;body=`<span class="tk-fence">${esc(raw)}</span>`;}
     }else if(fence!==null){body=nm?hlNomnoml(raw,nm):dd?hlD2(raw,dd):hlCode(raw,fence);}
-    else body=spMarkLine(mdLine(raw),off,li);
+    else body=spMarkLine(arwLine(mdLine(raw)),off,li);
     off+=raw.length+1;
     html+=`<div class="ln${inCode?" cb":""}">${body||"<br>"}</div>`;
   }
@@ -5354,6 +5379,9 @@ function inlR(text){
   s=s.replace(/(^|[^`])``(?!`)\s?`?([^`\n]+?)`?\s?``(?!`)/g,(m,pre,c)=>pre+stash(`<code>\`${c}\`</code>`));
   s=s.replace(/(`+)([^`]+?)\1/g,(m,f,c)=>stash(`<code>${c}</code>`));
   s=s.replace(/&lt;(sup|sub)&gt;([\s\S]*?)&lt;\/\1&gt;/g,"<$1>$2</$1>");
+  /* arrows: -> → , <- ← , <-> ↔ ; \-> and \<- stay as typed (without the backslash) */
+  s=s.replace(/\\(&lt;-&gt;|-&gt;|&lt;-)/g,(m,a)=>stash(a));
+  s=s.replace(/&lt;-&gt;/g,"\u2194").replace(/-&gt;/g,"\u2192").replace(/&lt;-/g,"\u2190");
   s=s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g,(m,alt,u)=>{
     let src=u.trim();
     if(src.startsWith("img:")){
@@ -6434,7 +6462,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v4.4 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v4.5 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;
@@ -8084,18 +8112,18 @@ bindPdfUI();
   /* editor */
   ta.addEventListener("input",()=>{SPELL.editAt=ta.selectionStart;spCloseMenu();emit();typeSfx();});
   /* spelling: a tap or click on a marked word opens its menu */
-  ta.addEventListener("pointerdown",()=>{SPELL.editAt=null;});
+  ta.addEventListener("pointerdown",()=>{SPELL.tap=SPELL.on?{r:SPELL.on,caret:ta.selectionStart}:null;SPELL.editAt=null;});
   ta.addEventListener("click",()=>{
-    if(!SPELL.D||ta.selectionStart!==ta.selectionEnd){spCloseMenu();return;}
-    SPELL.editAt=null;spCaret();
-    const r=spRangeAt(ta.selectionStart);
-    if(r&&spEl(r))spOpenMenu(r);else spCloseMenu();
+    const t=SPELL.tap;SPELL.tap=null;
+    if(!SPELL.D||ta.selectionStart!==ta.selectionEnd||!t){spCloseMenu();return;}
+    const s=ta.selectionStart,r=SPELL.ranges.find(x=>x.a===t.r.a&&x.w===t.r.w);
+    if(r&&s>=r.a&&s<=r.b&&spEl(r))spOpenMenu(r,t.caret);else spCloseMenu();
   });
   ta.addEventListener("scroll",()=>{if(SPELL.menu)spCloseMenu();},{passive:true});
   document.addEventListener("selectionchange",()=>{if(document.activeElement===ta)spCaret();});
   const spPop=$("spPop");
   spPop.addEventListener("mousedown",e=>e.preventDefault());   /* keep the keyboard up */
-  spPop.addEventListener("pointerover",e=>{const b=e.target.closest(".sp-item");if(b&&e.pointerType==="mouse")spMenuSel(+b.dataset.i);});
+  spPop.addEventListener("pointermove",e=>{const b=e.target.closest(".sp-item");if(b&&e.pointerType==="mouse"&&+b.dataset.i!==(SPELL.menu||{}).sel)spMenuSel(+b.dataset.i);});
   spPop.addEventListener("click",e=>{const b=e.target.closest(".sp-item");if(b)spMenuDo(+b.dataset.i);});
   document.addEventListener("pointerdown",e=>{if(SPELL.menu&&!spPop.contains(e.target)&&e.target!==ta)spCloseMenu();},true);
   $("setSpell").addEventListener("change",e=>{setSpellLang(e.target.value);sfx("toggle");});
