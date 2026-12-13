@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v4.3
+  mdnotes — a markdown notes console for iPad  ·  v4.4
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -666,6 +666,23 @@ div.wprobe{height:auto;}
 #lines{position:relative;}
 #caret{position:absolute;left:0;top:0;width:2px;margin-left:-1px;border-radius:1px;background:var(--accent);pointer-events:none;display:none;animation:caretBlink 1.06s steps(1) infinite;}
 #caret.on{display:block;}
+/* spelling: a quiet underline on every misspelt word; the one just finished (a space typed
+   after it) blinks in the theme's own red until something else is typed */
+.sp{--spc:var(--spell,var(--red));text-decoration:underline wavy;text-decoration-color:var(--spc);text-decoration-color:color-mix(in srgb,var(--spc) 75%,transparent);text-decoration-skip-ink:none;text-underline-offset:3px;}
+.sp.sp-hold{text-decoration:none;}
+/* single-phosphor CRT themes keep their one colour */
+html[data-theme="terminal"],html[data-theme="amber"]{--spell:var(--accent);}
+.sp.sp-on{border-radius:3px;animation:spBlink 1.1s ease-in-out infinite;}
+@keyframes spBlink{0%,100%{background:transparent;color:inherit;}50%{background:color-mix(in srgb,var(--spc) 32%,transparent);color:var(--spc);}}
+@media (prefers-reduced-motion:reduce){.sp.sp-on{animation:none;background:color-mix(in srgb,var(--spc) 26%,transparent);}}
+.sp-pop{width:auto;min-width:200px;max-width:min(320px,92vw);z-index:150;}
+.sp-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:6px 10px 4px;}
+.sp-word{font-weight:700;color:var(--spell,var(--red));text-decoration:underline wavy;text-underline-offset:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.sp-lang{font-size:11px;color:var(--muted);white-space:nowrap;}
+.sp-none{padding:6px 10px;font-size:12.5px;color:var(--muted);font-style:italic;}
+.sp-sep{height:1px;background:var(--border);margin:4px 6px;}
+.sp-sug .mlab{font-weight:600;}
+.sp-item.on{background:var(--sel);box-shadow:inset 2px 0 0 var(--accent);}
 @keyframes caretBlink{0%,50%{opacity:1;}50.01%,100%{opacity:0;}}
 #lines{counter-reset:ln;}
 .ln{counter-increment:ln;position:relative;padding-left:calc(var(--gw) + 22px);min-height:var(--lh);}
@@ -1129,7 +1146,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v4.3</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v4.4</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1218,6 +1235,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
           <div><kbd>⌘⇧F</kbd> full-screen writing</div>
           <div><kbd>⌘S</kbd> save now</div>
           <div><kbd>⌘⇧P</kbd> export note as PDF</div>
+          <div><kbd>⌘;</kbd> fix the misspelt word</div>
           <div>drop .md files or images anywhere</div>
         </div>
       </div>
@@ -1240,6 +1258,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
 </div>
 
 <div id="popDiag" class="pop" hidden></div>
+<div id="spPop" class="pop sp-pop" role="menu" aria-label="Spelling suggestions" hidden></div>
 <div id="popInfo" class="pop info-pop" hidden>
   <div class="pop-title">HOW MDNOTES WORKS</div>
   <dl>
@@ -1265,11 +1284,13 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <dt>Typing</dt>
     <dd><code>( [ { &lt; " ' * _ ~ `</code> close themselves; type the closer to step over. Select text, then type one to wrap it. <code>```</code> at a line start makes a code block.</dd>
     <dd>⋯ → <i>Export as standard .md</i> removes mdnotes-only syntax (highlights, ~underline~, bullet shapes).</dd>
+    <dt>Spelling</dt>
+    <dd>A misspelt word blinks once you type a space after it, and stops when you type on; other misspelt words keep a wavy underline. Tap one (or press <b>⌘;</b>) for suggestions, <i>Ignore in this note</i> or <i>Add to dictionary</i> — ↑ ↓ and Return work in the menu. Choose English (UK, Canada, USA) or Italiano in ⚙ Settings → Editor. The language, ignored words and your dictionary (<code>.mdnotes/dictionary.txt</code>) are kept in the repository.</dd>
     <dt>Flashcards</dt>
     <dd>Start a note with a heading (<code># Set name</code>), then pairs of lines: <code>Q: a question</code> and, on the next line, <code>A: its answer</code>. A picture goes with the Q: or A: above it; blank lines, <code>## headings</code> and <code>---</code> are skipped.</dd>
     <dd>When a note is in this form, the cards button appears in the top bar: tap it to study the set. Space shows the answer; <b>1–4</b> answer Again / Hard / Good / Easy. <b>Stats</b> shows your progress.</dd>
     <dt>Keys</dt>
-    <dd>⌘K search · ⌘E write/read · ⌘⇧F full screen · ⌘S save · ⌘B ⌘I ⌘U bold/italic/underline · ⌘⇧X strike · ⌘⇧P PDF</dd>
+    <dd>⌘K search · ⌘E write/read · ⌘⇧F full screen · ⌘S save · ⌘B ⌘I ⌘U bold/italic/underline · ⌘⇧X strike · ⌘⇧P PDF · ⌘; spelling</dd>
   </dl>
 </div>
 <div id="popSettings" class="pop" hidden>
@@ -1291,6 +1312,8 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <div class="pop-title">EDITOR</div>
     <div class="set-row"><span class="slab">Font size</span><input type="range" id="setSize" min="13" max="22" step="1" value="15"><span class="sval" id="setSizeVal">15px</span></div>
     <div class="set-row"><span class="slab">Line numbers</span><label class="switch"><input type="checkbox" id="setLn" checked><i></i></label></div>
+    <div class="pop-title">SPELLING</div>
+    <div class="set-row"><span class="slab">Language<small id="setSpellState"></small></span><span class="selwrap"><select id="setSpell" class="libsel"><option value="">Automatic</option><option value="en-GB">English (UK)</option><option value="en-CA">English (Canada)</option><option value="en-US">English (USA)</option><option value="it">Italiano</option><option value="off">Off</option></select></span></div>
     <div class="pop-title">READING</div>
     <div class="set-row"><span class="slab">Image size</span><input type="range" id="setImg" min="20" max="100" step="5" value="100"><span class="sval" id="setImgVal">100%</span></div>
     <div class="set-row"><span class="slab">nomnoml diagrams</span><input type="range" id="setNn" min="20" max="100" step="5" value="50"><span class="sval" id="setNnVal">50%</span></div>
@@ -1379,7 +1402,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v4.3 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v4.4 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -3450,7 +3473,7 @@ function seedData(){
     "- A fresh launch shows **connect to …** for each linked repository; one tap opens it",
     "- Link up to **3 repositories**, each with its own name — pick one on the launch screen, or switch in ⚙ Settings → GitHub","",
     "## Ways to look at a note",
-    "- **Write** — raw markdown with live syntax highlighting",
+    "- **Write** — raw markdown with live syntax highlighting and **spell check**: a misspelt word blinks after you type a space — tap it, or press `⌘;`, for suggestions",
     "- **Read** — a clean document with ==no markdown symbols== in sight",
     "- **Full screen** — just the text, in Write *or* Read (`⌘⇧F` or the ⤢ button, `Esc` to leave)",
     "- Each note **remembers** whether you last had it in Write or Read, and for 20 minutes it also remembers **exactly where you were** — hop to another note and back without losing your place",
@@ -3474,7 +3497,7 @@ function seedData(){
     "console.log(`saved to GitHub: ${note.format}`);",
     "```","",
     "---",
-    "⌘K search · ⌘E write ⇄ read · ⌘⇧F full screen · ⌘S save to GitHub · ⌘B bold · ⌘I italic · ⌘U underline · ⌘⇧X strikethrough · ⌘⇧P PDF"
+    "⌘K search · ⌘E write ⇄ read · ⌘⇧F full screen · ⌘S save to GitHub · ⌘B bold · ⌘I italic · ⌘U underline · ⌘⇧X strikethrough · ⌘⇧P PDF · ⌘; spelling"
   ].join("\n");
   const guide=[
     "# Markdown field guide","",
@@ -3560,7 +3583,7 @@ function seedData(){
   ]};
 }
 function normalizeNote(n){
-  return {id:String(n.id||uid()),file:String(n.file||""),content:String(n.content||""),created:+n.created||now(),updated:+n.updated||now(),pinned:!!n.pinned,order:Number.isFinite(+n.order)?+n.order:0,folderId:n.folderId||null,diag:n.diag&&typeof n.diag==="object"?{...n.diag}:{}};
+  return {id:String(n.id||uid()),file:String(n.file||""),content:String(n.content||""),created:+n.created||now(),updated:+n.updated||now(),pinned:!!n.pinned,order:Number.isFinite(+n.order)?+n.order:0,folderId:n.folderId||null,diag:n.diag&&typeof n.diag==="object"?{...n.diag}:{},spIgnore:Array.isArray(n.spIgnore)?n.spIgnore.map(String):[]};
 }
 function load(){
   /* Only preferences live on the device now. Notes from earlier versions are moved aside
@@ -3793,6 +3816,7 @@ function ghRel(p){const R=ghR();return p.startsWith(R)?p.slice(R.length):null;}
 function ghKind(p){
   const rel=ghRel(p);if(!rel)return null;
   if(rel===".mdnotes.json")return"meta";
+  if(rel===".mdnotes/dictionary.txt")return"dict";
   const segs=rel.split("/"),last=segs[segs.length-1],dirs=segs.slice(0,-1);
   if(dirs[0]==="assets"||dirs.some(s=>s.startsWith(".")))return null;
   if(last===".gitkeep")return dirs.length?"keep":null;
@@ -3815,10 +3839,11 @@ function subtreeIds(fid){const ids=new Set([fid]);let grew=true,g=0;while(grew&&
 
 /* ---- the files the repository should contain right now ---- */
 function ghMetaText(){
-  const pinned=[],order={},times={},diagrams={};
+  const pinned=[],order={},times={},diagrams={},ignore={};
   for(const n of notes){
     const rel=ghRel(notePath(n));
     if(n.pinned)pinned.push(rel);
+    if(n.spIgnore&&n.spIgnore.length)ignore[rel]=[...n.spIgnore].sort();
     if(n.diag&&Object.keys(n.diag).length)diagrams[rel]=Object.fromEntries(Object.keys(n.diag).sort((a,b)=>a-b).map(k=>[k,n.diag[k]]));
     order[rel]=n.order||0;
     times[rel]=[Math.round((n.created||0)/1000),Math.round((n.updated||0)/1000)];
@@ -3826,6 +3851,11 @@ function ghMetaText(){
   const so=o=>Object.fromEntries(Object.keys(o).sort().map(k=>[k,o[k]]));
   const meta={app:"mdnotes",version:1,pinned:pinned.sort(),order:so(order),times:so(times)};
   if(Object.keys(diagrams).length)meta.diagrams=so(diagrams);   /* Read-view sizes of individual diagrams */
+  /* spelling: the language, and the words each note ignores */
+  const sl=spLangSetting(),spl={};
+  if(sl)spl.lang=sl;
+  if(Object.keys(ignore).length)spl.ignore=so(ignore);
+  if(Object.keys(spl).length)meta.spelling=spl;
   return JSON.stringify(meta,null,1)+"\n";
 }
 function ghDesired(){
@@ -3839,6 +3869,7 @@ function ghDesired(){
     if(!withNotes.has(f.id)||GH.base[k])out[k]=GH.base[k]?GH.base[k].text:"";
   }
   out[R+".mdnotes.json"]=ghMetaText();
+  const dp=spDictPath();if(spUser().size||GH.base[dp])out[dp]=spUserText();
   return out;
 }
 function ghDiff(){
@@ -3852,11 +3883,12 @@ function ghMetaMeaningful(text){
   const b=GH.base[ghR()+".mdnotes.json"];if(!b)return true;
   try{
     const o=JSON.parse(b.text||"{}"),n=JSON.parse(text),J=JSON.stringify;
-    return J(o.pinned)!==J(n.pinned)||J(o.order)!==J(n.order)||J(o.diagrams||{})!==J(n.diagrams||{})||Object.keys(o.times||{}).join()!==Object.keys(n.times||{}).join();
+    return J(o.pinned)!==J(n.pinned)||J(o.order)!==J(n.order)||J(o.diagrams||{})!==J(n.diagrams||{})||J(o.spelling||{})!==J(n.spelling||{})||Object.keys(o.times||{}).join()!==Object.keys(n.times||{}).join();
   }catch(e){return true;}
 }
 function ghRealDiff(){return ghDiff().filter(c=>ghKind(c.path)!=="meta"||c.del||ghMetaMeaningful(c.text));}
-function ghPending(){return GH.linked?ghRealDiff().length+GH.pendingAssets.length:0;}
+const ghPendingText=()=>Object.keys(GH.pendingText||{});
+function ghPending(){return GH.linked?ghRealDiff().length+GH.pendingAssets.length+ghPendingText().length:0;}
 
 /* ---- low level ---- */
 const te=new TextEncoder();
@@ -3914,7 +3946,8 @@ function ghCacheSoon(){clearTimeout(GH.saveT);GH.saveT=setTimeout(ghCacheNow,400
 function ghCacheNow(){
   clearTimeout(GH.saveT);GH.saveT=null;
   if(!GH.linked)return Promise.resolve(false);
-  return kvSet("state:"+ghRepoKey(),{notes,folders,activeId,base:GH.base,dirs:GH.dirs,files:GH.files,head:GH.head,tree:GH.tree,pendingAssets:GH.pendingAssets,lastSync:GH.lastSync});
+  return kvSet("state:"+ghRepoKey(),{notes,folders,activeId,base:GH.base,dirs:GH.dirs,files:GH.files,head:GH.head,tree:GH.tree,pendingAssets:GH.pendingAssets,lastSync:GH.lastSync,
+    spell:SPELL.userKey===ghRepoKey()&&SPELL.langKey===ghRepoKey()?{user:[...SPELL.user],lang:SPELL.lang}:null});
 }
 
 /* ---- images ---- */
@@ -4003,7 +4036,7 @@ async function ghMerge(remote,dirs){
   const desired=ghDesired();
   for(const rel of dirs)ensureFolderPath(rel);
   const rank=p=>{const k=ghKind(p);return k==="meta"?2:k==="keep"?0:1;};
-  let metaText=null,conflicts=0,combined=0,activeGone=false,activeChanged=false;
+  let metaText=null,conflicts=0,combined=0,activeGone=false,activeChanged=false,dictChanged=false;
   /* when each file was last edited on the other side (from the repository's own list of dates) */
   let rTimes={};
   {const mp=[...all].find(p=>ghKind(p)==="meta");
@@ -4013,6 +4046,7 @@ async function ghMerge(remote,dirs){
     const kind=ghKind(p),rt=remote[p]?texts[p]:null,bt=GH.base[p]?GH.base[p].text:null,lt=p in desired?desired[p]:null;
     if(kind==="meta"){if(rt!=null&&(bt==null||lt===bt))metaText=rt;}
     else if(kind==="keep"){if(rt!=null)ensureFolderPath(ghRel(p).split("/").slice(0,-1).join("/"));}
+    else if(kind==="dict"){spMergeWords(bt,rt);dictChanged=true;}
     else if(lt===bt||(lt==null&&rt!=null)){       /* untouched here (or deleted here but edited there): take theirs */
       const n=noteByPath(p);
       if(rt==null){if(n){notes=notes.filter(x=>x!==n);if(n.id===activeId)activeGone=true;}}
@@ -4049,6 +4083,8 @@ async function ghMerge(remote,dirs){
   }
   if(metaText!=null)ghApplyMeta(metaText);
   if(activeGone)activeId=null;
+  if(dictChanged||metaText!=null)spInvalidate();
+  if((dictChanged||metaText!=null)&&!activeChanged&&activeNote()&&ui.mode==="write")buildHighlight();
   if(activeChanged){const n=activeNote();if(n&&ta.value!==n.content){const s=ta.selectionStart,e=ta.selectionEnd;ta.value=n.content;buildHighlight();try{ta.setSelectionRange(Math.min(s,ta.value.length),Math.min(e,ta.value.length));}catch(_){}}}
   if(combined||conflicts)toast(`${combined+conflicts} note${combined+conflicts===1?"":"s"} also changed on another device — `+(conflicts?"the newer version kept":"both sets of changes combined"),{icon:IC.info,dur:5000});
   dedupeConflicts();
@@ -4098,9 +4134,12 @@ function dedupeConflicts(){
 function ghApplyMeta(text){
   let m;try{m=JSON.parse(text);}catch(e){return;}
   const pinned=new Set(Array.isArray(m.pinned)?m.pinned:[]),order=m.order||{},times=m.times||{},diagrams=m.diagrams||{};
+  const spl=m.spelling&&typeof m.spelling==="object"?m.spelling:{},ign=spl.ignore&&typeof spl.ignore==="object"?spl.ignore:{};
+  SPELL.lang=typeof spl.lang==="string"?spl.lang:"";SPELL.langKey=ghRepoKey();
   for(const n of notes){
     const rel=ghRel(notePath(n));
     n.pinned=pinned.has(rel);
+    n.spIgnore=Array.isArray(ign[rel])?ign[rel].map(String):[];
     n.diag=diagrams[rel]&&typeof diagrams[rel]==="object"?{...diagrams[rel]}:{};
     if(Number.isFinite(+order[rel]))n.order=+order[rel];
     const t=times[rel];if(Array.isArray(t)){if(t[0])n.created=t[0]*1000;if(t[1])n.updated=t[1]*1000;}
@@ -4109,10 +4148,14 @@ function ghApplyMeta(text){
 
 /* ---- push: one commit with everything that changed ---- */
 async function ghPush(){
-  const changes=ghDiff(),assets=GH.pendingAssets.slice();
-  if(!changes.length&&!assets.length)return false;
-  if(!assets.length&&!ghRealDiff().length)return false;
+  const changes=ghDiff(),assets=GH.pendingAssets.slice(),texts=ghPendingText().filter(p=>!GH.files[p]);
+  if(!changes.length&&!assets.length&&!texts.length){GH.pendingText={};return false;}
+  if(!assets.length&&!texts.length&&!ghRealDiff().length)return false;
   const entries=[];
+  for(const p of texts){   /* large text files (dictionaries) go up as blobs first */
+    const b=await ghApi("POST",`${ghRepoPath()}/git/blobs`,{content:GH.pendingText[p],encoding:"utf-8"});
+    entries.push({path:p,mode:"100644",type:"blob",sha:b.sha});GH.files[p]=b.sha;
+  }
   for(const p of assets){
     const d=await ghAssetData(p);if(!d)continue;
     const b=await ghApi("POST",`${ghRepoPath()}/git/blobs`,{content:d.split(",")[1],encoding:"base64"});
@@ -4121,12 +4164,13 @@ async function ghPush(){
   for(const c of changes)entries.push(c.del?{path:c.path,mode:"100644",type:"blob",sha:null}:{path:c.path,mode:"100644",type:"blob",content:c.text});
   const tree=await ghApi("POST",`${ghRepoPath()}/git/trees`,{base_tree:GH.tree,tree:entries});
   const notesCh=changes.filter(c=>ghKind(c.path)==="md");
-  const msg=notesCh.length===1&&!assets.length?`mdnotes: ${notesCh[0].del?"delete":"update"} ${ghRel(notesCh[0].path)}`:(()=>{const k=changes.length+assets.length;return`mdnotes: update ${k} file${k===1?"":"s"}`;})();
+  const msg=notesCh.length===1&&!assets.length&&!texts.length?`mdnotes: ${notesCh[0].del?"delete":"update"} ${ghRel(notesCh[0].path)}`:(()=>{const k=changes.length+assets.length+texts.length;return`mdnotes: update ${k} file${k===1?"":"s"}`;})();
   const commit=await ghApi("POST",`${ghRepoPath()}/git/commits`,{message:msg,tree:tree.sha,parents:GH.head?[GH.head]:[]});
   await ghApi("PATCH",`${ghRepoPath()}/git/refs/heads/${encPath(ghCfg.branch)}`,{sha:commit.sha,force:false});
   GH.head=commit.sha;GH.tree=tree.sha;
   for(const c of changes){if(c.del)delete GH.base[c.path];else GH.base[c.path]={sha:await gitSha(te.encode(c.text)),text:c.text};}
   GH.pendingAssets=GH.pendingAssets.filter(p=>!assets.includes(p));
+  for(const p of ghPendingText())if(GH.files[p])delete GH.pendingText[p];
   GH.dirs=folders.map(f=>folderDir(f.id));
   return true;
 }
@@ -4152,7 +4196,7 @@ async function ghSync(reason){
     GH.online=!e.net;GH.error=e.net?"":(e.message||"GitHub error");
     if(!e.net&&reason!=="auto")toast(GH.error,{kind:"danger",icon:IC.warn,dur:6000});
   }finally{
-    GH.syncing=false;await ghCacheNow();ghStatus();syncGhSettings();
+    GH.syncing=false;await ghCacheNow();ghStatus();syncGhSettings();spEnsure();
     if(GH.again){GH.again=false;ghScheduleSync(300);}
   }
 }
@@ -4285,6 +4329,10 @@ async function ghConnect(){
   openNote(start?start.id:null,{silent:true});
   syncChips();renderList(true);updateStats();ghStatus();syncGhSettings();updateCrumb();
   dedupeConflicts();
+  /* spelling changes not yet committed when the app was last closed */
+  SPELL.langKey=SPELL.userKey=null;spInvalidate();
+  if(st&&st.spell&&Array.isArray(st.spell.user)){SPELL.user=new Set(st.spell.user);SPELL.userKey=ghRepoKey();SPELL.lang=String(st.spell.lang||"");SPELL.langKey=ghRepoKey();}
+  spCloseMenu();spEnsure();
   if(st)ghSync("link");
   else if(!notes.length)toast("This repository has no notes yet",{icon:IC.info,action:"Add guide notes",dur:8000,onAction:addGuideNotes});
   return true;
@@ -4548,6 +4596,403 @@ function keyClick(pan){
   hiss({when:.012,dur:.03,type:"lowpass",freq:rnd(500,700),q:.7,gain:.018,pan,send:.1});
 }
 
+/* ---- spelling engine: the part of Hunspell these dictionaries use ----
+   One-letter flags, prefix and suffix rules (with cross products), REP and TRY for
+   suggestions. Words are checked by taking affixes off, not by expanding the whole
+   dictionary, so even the Italian one is ready in a moment. */
+function spParse(affText,dicText){
+  const D={words:new Map(),lower:new Map(),sfx:new Map(),pfx:new Map(),sfxMax:0,pfxMax:0,rep:[],tryCh:"",nosug:"",only:"",stems:[]};
+  const groups={};
+  for(const line of affText.split(/\r?\n/)){
+    const p=line.trim().split(/\s+/);if(!p[0]||p[0].startsWith("#"))continue;
+    const k=p[0];
+    if(k==="TRY")D.tryCh=p[1]||"";
+    else if(k==="NOSUGGEST")D.nosug=p[1]||"";
+    else if(k==="ONLYINCOMPOUND"||k==="NEEDAFFIX")D.only+=p[1]||"";
+    else if(k==="REP"&&p.length>=3)D.rep.push([p[1].replace(/_/g," "),p[2].replace(/_/g," ")]);
+    else if((k==="SFX"||k==="PFX")&&p.length>=4){
+      if(!groups[k+p[1]]&&/^[YN]$/.test(p[2])){groups[k+p[1]]={cross:p[2]==="Y"};continue;}
+      const g=groups[k+p[1]];if(!g)continue;
+      const strip=p[2]==="0"?"":p[2],add=(p[3]==="0"?"":p[3]).split("/")[0],cond=p[4]&&p[4]!=="."?p[4]:"";
+      let rx=null;
+      if(cond){try{rx=new RegExp(k==="SFX"?"(?:"+cond+")$":"^(?:"+cond+")","u");}catch(e){continue;}}
+      const r={flag:p[1],cross:g.cross,strip,add,rx},map=k==="SFX"?D.sfx:D.pfx;
+      if(!map.has(add))map.set(add,[]);map.get(add).push(r);
+      if(k==="SFX")D.sfxMax=Math.max(D.sfxMax,add.length);else D.pfxMax=Math.max(D.pfxMax,add.length);
+    }
+  }
+  const lines=dicText.split(/\r?\n/);
+  for(let i=1;i<lines.length;i++){
+    const l=lines[i];if(!l||l[0]==="/"||l[0]==="#"||l[0]===" "||l[0]==="\t")continue;
+    const ws=l.search(/[\s]/),e=ws<0?l:l.slice(0,ws);
+    const sl=e.indexOf("/"),w=sl<0?e:e.slice(0,sl),f=sl<0?"":e.slice(sl+1);
+    if(!w)continue;
+    const prev=D.words.get(w);D.words.set(w,prev!=null?prev+f:f);
+    const lw=w.toLowerCase();if(lw!==w&&!D.lower.has(lw))D.lower.set(lw,w);
+  }
+  return D;
+}
+function spHas(D,w,flag){
+  const f=D.words.get(w);if(f==null)return false;
+  if(flag)return f.includes(flag);
+  for(const c of D.only)if(f.includes(c))return false;
+  return true;
+}
+function spSfx(D,w,needCross,pflag){
+  for(let n=Math.min(D.sfxMax,w.length-1);n>=0;n--){
+    const rs=D.sfx.get(w.slice(w.length-n));if(!rs)continue;
+    const base=w.slice(0,w.length-n);
+    for(const r of rs){
+      if(needCross&&!r.cross)continue;
+      const stem=base+r.strip;if(!stem)continue;
+      if(r.rx&&!r.rx.test(stem))continue;
+      if(spHas(D,stem,r.flag)&&(!pflag||spHas(D,stem,pflag)))return true;
+    }
+  }
+  return false;
+}
+function spAffixed(D,w){
+  if(spSfx(D,w,false))return true;
+  for(let n=Math.min(D.pfxMax,w.length-1);n>=0;n--){
+    const rs=D.pfx.get(w.slice(0,n));if(!rs)continue;
+    const rest=w.slice(n);
+    for(const r of rs){
+      const stem=r.strip+rest;if(!stem)continue;
+      if(r.rx&&!r.rx.test(stem))continue;
+      if(spHas(D,stem,r.flag))return true;
+      if(r.cross&&spSfx(D,stem,true,r.flag))return true;
+    }
+  }
+  return false;
+}
+function spWordOK(D,w){return spHas(D,w)||spAffixed(D,w);}
+/* case as Hunspell treats it: a dictionary word in lower case may be capitalised or
+   written in capitals; a capitalised one may be written in capitals */
+function spCheck(D,word){
+  const w=word.replace(/’/g,"'");
+  if(spWordOK(D,w))return true;
+  const lw=w.toLowerCase(),cap=lw.charAt(0).toUpperCase()+lw.slice(1);
+  if(w===cap||w===w.toUpperCase()){if(spWordOK(D,lw))return true;}
+  if(w===w.toUpperCase()&&w!==cap){if(spWordOK(D,cap))return true;}
+  return false;
+}
+/* suggestions: REP swaps, one edit away (letters from TRY), a missing space; then the
+   nearest dictionary stems by letter pairs and edit distance */
+function spLev(a,b){
+  const m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+  let p=Array.from({length:n+1},(_,j)=>j),pp=null;
+  for(let i=1;i<=m;i++){
+    const c=[i];
+    for(let j=1;j<=n;j++){
+      let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
+      if(pp&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,pp[j-2]+1);
+      c.push(v);
+    }
+    pp=p;p=c;
+  }
+  return p[n];
+}
+function spSuggest(D,word,max=6){
+  const w=word.replace(/’/g,"'"),lw=w.toLowerCase();
+  const isCap=w.length>1&&w===w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()&&w!==lw,isUp=w.length>1&&w===w.toUpperCase()&&w!==lw;
+  const out=[],seen=new Map([[w,0]]);
+  const shape=s=>isUp?s.toUpperCase():isCap?s.charAt(0).toUpperCase()+s.slice(1):s;
+  const nosug=s=>{const f=D.words.get(s);return f&&D.nosug&&f.includes(D.nosug);};
+  const ok=s=>s.split(" ").every(x=>x&&spCheck(D,x))&&!nosug(s);
+  /* bonus: lower is better — kinds of slip people make most */
+  const add=(s,bonus=0)=>{const t=shape(s);if(seen.has(t)){const o=out.find(x=>x[0]===t);if(o)o[1]=Math.min(o[1],bonus);return;}seen.set(t,1);if(ok(t))out.push([t,bonus]);else if(ok(s))out.push([s,bonus]);};
+  const base=lw;
+  /* the same word in other capitals */
+  if(D.lower.has(base))add(D.lower.get(base),-9);
+  for(const[a,b]of D.rep){let i=base.indexOf(a);while(i>=0){add(base.slice(0,i)+b+base.slice(i+a.length),-4);i=base.indexOf(a,i+1);}}
+  const tc=[...new Set((D.tryCh||"abcdefghijklmnopqrstuvwxyz").toLowerCase().replace(/[^\p{L}']/gu,""))];
+  const n=base.length;
+  for(let i=0;i<n-1;i++)add(base.slice(0,i)+base[i+1]+base[i]+base.slice(i+2),-2);  /* swapped letters */
+  for(let i=0;i<n;i++)for(const c of tc)if(c!==base[i])add(base.slice(0,i)+c+base.slice(i+1)); /* wrong letter */
+  for(let i=0;i<n;i++)add(base.slice(0,i)+base.slice(i+1));                         /* extra letter */
+  for(let i=0;i<=n;i++)for(const c of tc)add(base.slice(0,i)+c+base.slice(i),-1);    /* missing letter */
+  for(let i=1;i<n;i++)add(base.slice(0,i)+" "+base.slice(i));                         /* missing space */
+  const plain=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),single=s=>s.replace(/(.)\1+/g,"$1");
+  const pb=plain(base);
+  const score=(s,bonus=0)=>{const ls=s.toLowerCase(),ps=plain(s);
+    return spLev(base,ls)*10+bonus+(ls[0]===base[0]?0:3)+(s.includes(" ")?4:0)+(s!==ls&&w===lw?2:0)
+      -(ps===pb?8:0)-(single(ps)===single(pb)?5:0);};
+  let res=out.map(([s,b])=>[s,score(s,b)]);
+  if(res.length<3){
+    /* nearest stems: shared letter pairs first, then edit distance */
+    const bg=s=>{const r=new Set();for(let i=0;i<s.length-1;i++)r.add(s.slice(i,i+2));return r;};
+    const B=bg(base),cand=[];
+    if(!D.stems.length)D.stems=[...D.words.keys()];
+    for(const s of D.stems){
+      if(Math.abs(s.length-n)>3)continue;
+      const ls=s.toLowerCase();let k=0;
+      for(let i=0;i<ls.length-1;i++)if(B.has(ls.slice(i,i+2)))k++;
+      if(k*2>=B.size)cand.push([s,k]);
+    }
+    cand.sort((a,b)=>b[1]-a[1]);
+    for(const[s]of cand.slice(0,200)){
+      if(!spWordOK(D,s)||nosug(s))continue;
+      const t=shape(s);if(seen.has(t))continue;seen.set(t,1);
+      const d=spLev(base,s.toLowerCase());if(d<=Math.max(2,Math.floor(n/3)))res.push([t,score(t)+5]);
+    }
+  }
+  res.sort((a,b)=>a[1]-b[1]);
+  return res.slice(0,max).map(r=>r[0]);
+}
+
+/* ============================== SPELLING ==============================
+   The language, the words added to the dictionary and each note's ignored words all live
+   in the GitHub repository: the language and ignored words in .mdnotes.json, added words in
+   .mdnotes/dictionary.txt (one per line), and the language's dictionary itself in
+   .mdnotes/dictionaries/. A dictionary not yet in the repository is fetched once from the
+   public Hunspell dictionaries (wooorm/dictionaries) and committed there; nothing is kept
+   on the device beyond the app's usual working copy of the repository.
+   A misspelt word blinks once a space follows it, until something else is typed after it;
+   every other misspelt word keeps a quiet underline. Tap a marked word, or press ⌘; (Ctrl+;),
+   for suggestions, Ignore (this note only) and Add to dictionary. */
+const SP_LANGS={"en-GB":"English (UK)","en-CA":"English (Canada)","en-US":"English (USA)","it":"Italiano"};
+const SP_SRC="https://raw.githubusercontent.com/wooorm/dictionaries/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/";
+const SP_DIR={"en-GB":"en-GB","en-CA":"en-CA","en-US":"en","it":"it"};
+const SPELL={lang:null,langKey:null,user:null,userKey:null,D:null,dLang:null,dicts:{},loading:{},failed:{},
+  cache:new Map(),lines:new Map(),lineKey:"",ranges:[],editAt:null,on:null,hold:null,menu:null};
+const spDictPath=()=>ghR()+".mdnotes/dictionary.txt";
+const spBasePath=(lang,ext)=>ghR()+".mdnotes/dictionaries/"+lang+"."+ext;
+function spDefaultLang(){
+  const l=(navigator.language||"en-US").toLowerCase();
+  if(l.startsWith("it"))return"it";
+  if(l==="en-gb"||l.startsWith("en-ie")||l.startsWith("en-au")||l.startsWith("en-nz"))return"en-GB";
+  if(l==="en-ca")return"en-CA";
+  return"en-US";
+}
+function spMetaOf(text){try{const m=JSON.parse(text||"{}");return m.spelling&&typeof m.spelling==="object"?m.spelling:{};}catch(e){return{};}}
+/* the repository's language setting ("" = never chosen, so the device's language is used) */
+function spLangSetting(){
+  if(SPELL.langKey!==ghRepoKey()){SPELL.lang=spMetaOf((GH.base[ghR()+".mdnotes.json"]||{}).text).lang||"";SPELL.langKey=ghRepoKey();}
+  return SPELL.lang;
+}
+function spLang(){const l=spLangSetting();return l==="off"?"off":SP_LANGS[l]?l:spDefaultLang();}
+const spWords=t=>new Set(String(t||"").split(/\r?\n/).map(s=>s.trim()).filter(s=>s&&!s.startsWith("#")));
+function spUser(){
+  if(SPELL.userKey!==ghRepoKey()){SPELL.user=spWords((GH.base[spDictPath()]||{}).text);SPELL.userKey=ghRepoKey();}
+  return SPELL.user;
+}
+function spUserText(){
+  const w=[...spUser()].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:"base"})||(a<b?-1:1));
+  return w.length?w.join("\n")+"\n":"";
+}
+/* three-way merge of the added words: anything added on either side stays, anything removed
+   on either side goes */
+function spMergeWords(bt,rt){
+  const B=spWords(bt),L=spUser(),R=spWords(rt),out=new Set();
+  for(const w of new Set([...L,...R]))if(!(B.has(w)&&(!L.has(w)||!R.has(w))))out.add(w);
+  SPELL.user=out;SPELL.userKey=ghRepoKey();
+}
+function spUserHas(w){const u=spUser();if(u.has(w))return true;const l=w.toLowerCase();for(const x of u)if(x.toLowerCase()===l)return true;return false;}
+
+/* ---- dictionaries ---- */
+async function spFetchText(url){
+  const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);
+  return await r.text();
+}
+async function spLoad(lang){
+  if(SPELL.dicts[lang]||SPELL.loading[lang])return;
+  SPELL.loading[lang]=true;
+  try{
+    const pa=spBasePath(lang,"aff"),pd=spBasePath(lang,"dic");
+    let aff,dic;
+    if(GH.files[pa]&&GH.files[pd]){
+      [aff,dic]=await Promise.all([ghBlobText(GH.files[pa]),ghBlobText(GH.files[pd])]);
+    }else{
+      [aff,dic]=await Promise.all([spFetchText(SP_SRC+SP_DIR[lang]+"/index.aff"),spFetchText(SP_SRC+SP_DIR[lang]+"/index.dic")]);
+      /* keep a copy in the repository, so it's there for every device from now on */
+      GH.pendingText=GH.pendingText||{};GH.pendingText[pa]=aff;GH.pendingText[pd]=dic;
+      ghNoteChanged();
+    }
+    SPELL.dicts[lang]=spParse(aff,dic);delete SPELL.failed[lang];
+  }catch(e){SPELL.failed[lang]=Date.now();}
+  finally{delete SPELL.loading[lang];}
+  spEnsure();
+}
+/* make the dictionary for the chosen language the active one (loading it if needed) */
+function spEnsure(){
+  if(!GH.linked)return;
+  const lang=spLang();
+  const D=lang==="off"?null:SPELL.dicts[lang]||null;
+  if(lang!=="off"&&!D&&!SPELL.loading[lang]&&!(SPELL.failed[lang]&&Date.now()-SPELL.failed[lang]<60000)&&GH.head)spLoad(lang);
+  if(D!==SPELL.D){SPELL.D=D;SPELL.dLang=lang;SPELL.cache.clear();spInvalidate();spRefresh();}
+  syncSpellUI();
+}
+function spRefresh(){if(activeNote()&&ui.mode==="write")buildHighlight();}
+
+/* ---- which words are wrong ---- */
+function spWrong(w){
+  const D=SPELL.D;if(!D)return false;
+  let r=SPELL.cache.get(w);
+  if(r===undefined){r=!spCheck(D,w);if(SPELL.cache.size>20000)SPELL.cache.clear();SPELL.cache.set(w,r);}
+  if(!r)return false;
+  const n=activeNote(),lw=w.toLowerCase().replace(/’/g,"'");
+  if(n&&n.spIgnore&&n.spIgnore.includes(lw))return false;
+  return!spUserHas(w);
+}
+/* words in a line of highlighted HTML (text outside code, URLs, tags and markers) get a
+   span with their position in the note; SPELL.ranges collects them in order */
+const SP_SKIP=/\btk-(?:code|url|tag|mt|p|hm|li|t|tx|fence|lang|hr)\b/;
+const SP_TOKEN=/&(?:#\d+|\w+);|[\p{L}\p{M}\p{N}_]+(?:['’][\p{L}\p{M}\p{N}_]+)*/gu;
+function spMarkLine(html,off,li){
+  if(!SPELL.D||!html)return html;
+  /* unchanged lines aren't checked again: results are kept per line of HTML (and per note,
+     since each note ignores its own words) */
+  const id=activeId+"\u0000"+SPELL.dLang;
+  if(SPELL.lineKey!==id||SPELL.lines.size>8000){SPELL.lines.clear();SPELL.lineKey=id;}
+  let c=SPELL.lines.get(html);
+  if(!c){c=spMarkCompute(html);SPELL.lines.set(html,c);}
+  for(const x of c.list)SPELL.ranges.push({a:off+x.rel,b:off+x.rel+x.w.length,w:x.w,li,rel:x.rel});
+  return c.out;
+}
+function spMarkCompute(html){
+  const list=[];
+  let out="",pos=0;const stack=[];let skip=0;
+  const rx=/(<[^>]*>)|([^<]+)/g;let m;
+  while(m=rx.exec(html)){
+    if(m[1]){
+      const t=m[1];
+      if(t.startsWith("</")){const s=stack.pop();if(s)skip--;}
+      else if(!t.endsWith("/>")&&!/^<br/i.test(t)){const s=SP_SKIP.test(t);stack.push(s);if(s)skip++;}
+      out+=t;continue;
+    }
+    const seg=m[2];
+    if(skip){pos+=seg.replace(/&(?:#\d+|\w+);/g,"x").length;out+=seg;continue;}
+    let last=0,k;SP_TOKEN.lastIndex=0;
+    while(k=SP_TOKEN.exec(seg)){
+      const tok=k[0];
+      const before=seg.slice(last,k.index);pos+=before.replace(/&(?:#\d+|\w+);/g,"x").length;out+=before;last=k.index+tok.length;
+      if(tok[0]==="&"){pos+=1;out+=tok;continue;}
+      /* _markers_ around a word aren't part of it */
+      const lead=tok.match(/^_*/)[0].length,trail=tok.match(/_*$/)[0].length;
+      const w=tok.slice(lead,tok.length-trail);
+      const check=w&&!/[\p{N}_]/u.test(w)&&!/\p{Ll}\p{Lu}/u.test(w)&&spWrong(w);
+      if(check){
+        const a=pos+lead;
+        list.push({rel:a,w});
+        out+=tok.slice(0,lead)+`<span class="sp" data-a="${a}">${w}</span>`+tok.slice(tok.length-trail);
+      }else out+=tok;
+      pos+=tok.length;
+    }
+    const rest=seg.slice(last);pos+=rest.replace(/&(?:#\d+|\w+);/g,"x").length;out+=rest;
+  }
+  return{out,list};
+}
+const spRangeAt=(s,inclEnd=true)=>SPELL.ranges.find(r=>r.a<=s&&(inclEnd?s<=r.b:s<r.b))||null;
+/* the word that should blink: the last misspelt word before the caret, followed only by
+   closing punctuation and at least one space */
+function spBlinkRange(){
+  const s=ta.selectionStart;if(s!==ta.selectionEnd)return null;
+  let r=null;for(const x of SPELL.ranges){if(x.b<s)r=x;else break;}
+  if(!r)return null;
+  return/^[.,;:!?…)\]}"'”’»*_~=`]*[ \t]+$/.test(ta.value.slice(r.b,s))?r:null;
+}
+const spEl=r=>{const l=r&&linesEl.children[r.li];return l?l.querySelector(`.sp[data-a="${r.rel}"]`):null;};
+function spInvalidate(){SPELL.lines.clear();}
+/* after every caret move: the word being typed isn't marked yet; the finished one blinks */
+function spCaret(){
+  if(!SPELL.ranges.length&&!SPELL.on&&!SPELL.hold)return;
+  const s=ta.selectionStart;
+  const hold=s===ta.selectionEnd&&SPELL.editAt!=null?spRangeAt(s):null;
+  const on=hold?null:spBlinkRange();
+  const set=(key,r,cls)=>{
+    const prev=SPELL[key];
+    if(prev&&r&&prev.a===r.a&&spEl(r)&&spEl(r).classList.contains(cls))return;
+    if(prev){const e=spEl(prev);if(e)e.classList.remove(cls);}
+    SPELL[key]=r;
+    if(r){const e=spEl(r);if(e){e.classList.remove(cls);if(cls==="sp-on")void e.offsetWidth;e.classList.add(cls);}}
+  };
+  set("hold",hold&&SPELL.editAt>=hold.a&&SPELL.editAt<=hold.b?hold:null,"sp-hold");
+  set("on",on,"sp-on");
+}
+
+/* ---- the suggestions menu ---- */
+function spOpenMenu(r){
+  const D=SPELL.D;if(!D||!r)return;
+  spCloseMenu();
+  const el=$("spPop"),sug=spSuggest(D,r.w,6);
+  const items=sug.map(s=>({kind:"sug",text:s}));
+  items.push({kind:"ignore"},{kind:"add"});
+  el.innerHTML=`<div class="sp-head"><span class="sp-word">${esc(r.w)}</span><span class="sp-lang">${esc(SP_LANGS[SPELL.dLang]||"")}</span></div>`+
+    (sug.length?"":`<div class="sp-none">No suggestions</div>`)+
+    items.map((it,i)=>(it.kind==="ignore"?'<div class="sp-sep"></div>':"")+
+      `<button class="menu-row sp-item${it.kind==="sug"?" sp-sug":""}" type="button" data-i="${i}">`+
+      (it.kind==="sug"?`<span class="mlab">${esc(it.text)}</span>`:
+       it.kind==="ignore"?`${IC.x}<span class="mlab">Ignore in this note</span>`:`${IC.plus}<span class="mlab">Add to dictionary</span>`)+
+      `</button>`).join("");
+  SPELL.menu={r,items,sel:0,text:ta.value,caret:ta.selectionStart};
+  el.hidden=false;
+  /* under the word (or above it, near the bottom of the screen) */
+  const w=spEl(r),rc=w?w.getBoundingClientRect():ta.getBoundingClientRect();
+  const vw=window.innerWidth,vh=window.visualViewport?visualViewport.height:window.innerHeight;
+  const ew=el.offsetWidth,eh=el.offsetHeight;
+  let left=Math.max(8,Math.min(rc.left-10,vw-ew-8)),top=rc.bottom+6;
+  if(top+eh>vh-8)top=Math.max(8,rc.top-eh-6);
+  el.style.left=left+"px";el.style.top=top+"px";
+  spMenuSel(0);
+  sfx("tap");
+}
+function spMenuSel(i){
+  const M=SPELL.menu;if(!M)return;
+  M.sel=(i+M.items.length)%M.items.length;
+  $("spPop").querySelectorAll(".sp-item").forEach(b=>b.classList.toggle("on",+b.dataset.i===M.sel));
+  const b=$("spPop").querySelector(".sp-item.on");if(b&&b.scrollIntoView)b.scrollIntoView({block:"nearest"});
+}
+function spCloseMenu(){if(!SPELL.menu)return;SPELL.menu=null;$("spPop").hidden=true;}
+function spMenuDo(i){
+  const M=SPELL.menu;if(!M)return;
+  const it=M.items[i],r=M.r,n=activeNote();spCloseMenu();
+  if(!it||!n||ta.value!==M.text){ta.focus();return;}
+  if(it.kind==="sug"){
+    const caret=M.caret,d=it.text.length-(r.b-r.a);
+    const to=caret>=r.b?caret+d:r.a+it.text.length;
+    SPELL.editAt=null;
+    replaceRange(r.a,r.b,it.text,to,to);
+  }else if(it.kind==="ignore"){
+    const lw=r.w.toLowerCase().replace(/’/g,"'");
+    n.spIgnore=[...new Set([...(n.spIgnore||[]),lw])].sort();
+    spInvalidate();ghNoteChanged();buildHighlight();ta.focus();
+    toast(`“${r.w}” ignored in this note`,{icon:IC.check,dur:1800});
+  }else{
+    spUser().add(r.w.replace(/’/g,"'"));
+    spInvalidate();ghNoteChanged();buildHighlight();ta.focus();
+    toast(`“${r.w}” added to the dictionary`,{icon:IC.check,dur:1800});
+  }
+  sfx("tick");
+}
+/* the keyboard shortcut: the blinking word, else the marked word at the caret, else the
+   nearest one before it */
+function spShortcut(){
+  if(SPELL.menu){spCloseMenu();return;}
+  if(!SPELL.D){toast(spLang()==="off"?"Spelling is off — choose a language in Settings → Editor":"The dictionary is still loading…",{icon:IC.info,dur:2200});return;}
+  const s=ta.selectionStart;
+  SPELL.editAt=null;spCaret();
+  let r=spBlinkRange()||spRangeAt(s);
+  if(!r){for(const x of SPELL.ranges)if(x.b<=s)r=x;}
+  if(!r)r=SPELL.ranges[0]||null;
+  if(!r){toast("No spelling mistakes",{icon:IC.check,dur:1500});return;}
+  if(!spEl(r))return;
+  spEl(r).scrollIntoView&&spEl(r).scrollIntoView({block:"nearest"});
+  spOpenMenu(r);
+}
+function syncSpellUI(){
+  const s=$("setSpell");if(!s)return;
+  const v=spLangSetting();s.value=v==="off"?"off":SP_LANGS[v]?v:"";
+  const lang=spLang(),st=$("setSpellState"),n=spUser().size;
+  if(st)st.textContent=lang==="off"?"":
+    (v?"":`automatic: ${SP_LANGS[lang]} · `)+
+    (SPELL.loading[lang]?"loading dictionary…":SPELL.failed[lang]?"dictionary couldn't be loaded":
+     (n?`${n} word${n===1?"":"s"} added · `:"")+"⌘; for suggestions");
+}
+function setSpellLang(v){
+  SPELL.lang=v;SPELL.langKey=ghRepoKey();
+  ghNoteChanged();spEnsure();
+}
+
 /* ============================== MARKDOWN: EDITOR HIGHLIGHT ============================== */
 const HL_COLORS=["yellow","red","orange","green","blue","purple"];
 const HL_TAG_RX=/^(?:&lt;|<)(yellow|red|orange|green|blue|purple)(?:&gt;|>)/i;
@@ -4736,8 +5181,10 @@ const ta=$("ta"),hl=$("hl"),linesEl=$("lines"),editorPane=$("editorPane");
 function buildHighlight(){
   const v=ta.value,ls=v.split("\n");
   editorPane.style.setProperty("--gw",Math.max(2,String(ls.length).length)+"ch");
-  let fence=null,html="",nm=null,dd=null;
-  for(const raw of ls){
+  let fence=null,html="",nm=null,dd=null,off=0;
+  SPELL.ranges=[];
+  for(let li=0;li<ls.length;li++){
+    const raw=ls[li];
     let body,inCode=fence!==null;
     const fm=raw.match(/^(\s*)(`{3,}|~{3,})(.*)$/);
     if(fm){
@@ -4745,12 +5192,14 @@ function buildHighlight(){
       if(fence===null){fence=fm[3].trim();const lg=fence.toLowerCase();nm=lg==="nomnoml"?nmNew():null;dd=lg==="d2"?{block:false}:null;body=`<span class="tk-fence">${esc(fm[1]+fm[2])}</span><span class="tk-lang">${esc(fm[3])}</span>`;}
       else{fence=null;body=`<span class="tk-fence">${esc(raw)}</span>`;}
     }else if(fence!==null){body=nm?hlNomnoml(raw,nm):dd?hlD2(raw,dd):hlCode(raw,fence);}
-    else body=mdLine(raw);
+    else body=spMarkLine(mdLine(raw),off,li);
+    off+=raw.length+1;
     html+=`<div class="ln${inCode?" cb":""}">${body||"<br>"}</div>`;
   }
   if(v==="")html=`<div class="ln"><span class="tk-ghost"># hello, world — start typing…</span></div>`;
   linesEl.innerHTML=html;linesEl.appendChild(caretEl);
   prevCur=-1;markCurLine();syncScroll();scheduleWrapCheck();placeCaret();
+  SPELL.on=SPELL.hold=null;spCaret();
 }
 function markCurLine(){
   const idx=ta.value.slice(0,ta.selectionStart).split("\n").length-1;
@@ -5985,7 +6434,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v4.3 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v4.4 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;
@@ -6159,7 +6608,7 @@ function setMode(m,silent){
 
 /* ============================== NOTE ACTIONS ============================== */
 function openNote(id,{silent=false,focus=false}={}){
-  flushSave();
+  flushSave();spCloseMenu();SPELL.editAt=null;
   const old=activeNote();
   if(old&&shownId===old.id)capturePos(old);   /* only a note that is actually on screen has a place to remember */
   const n=byId(id);
@@ -6627,6 +7076,7 @@ function applyPrefs(){
   $("pdfD2").value=prefs.pdfD2Size;$("pdfD2Val").textContent=prefs.pdfD2Size+"%";
   editorPane.classList.toggle("no-ln",!prefs.lineNumbers);
   $("setLn").checked=prefs.lineNumbers;
+  syncSpellUI();
   document.documentElement.classList.toggle("no-crt",!prefs.crt);
   $("setCrt").checked=prefs.crt;
   $("setType").checked=prefs.type;
@@ -7632,7 +8082,23 @@ bindPdfUI();
   });
 
   /* editor */
-  ta.addEventListener("input",()=>{emit();typeSfx();});
+  ta.addEventListener("input",()=>{SPELL.editAt=ta.selectionStart;spCloseMenu();emit();typeSfx();});
+  /* spelling: a tap or click on a marked word opens its menu */
+  ta.addEventListener("pointerdown",()=>{SPELL.editAt=null;});
+  ta.addEventListener("click",()=>{
+    if(!SPELL.D||ta.selectionStart!==ta.selectionEnd){spCloseMenu();return;}
+    SPELL.editAt=null;spCaret();
+    const r=spRangeAt(ta.selectionStart);
+    if(r&&spEl(r))spOpenMenu(r);else spCloseMenu();
+  });
+  ta.addEventListener("scroll",()=>{if(SPELL.menu)spCloseMenu();},{passive:true});
+  document.addEventListener("selectionchange",()=>{if(document.activeElement===ta)spCaret();});
+  const spPop=$("spPop");
+  spPop.addEventListener("mousedown",e=>e.preventDefault());   /* keep the keyboard up */
+  spPop.addEventListener("pointerover",e=>{const b=e.target.closest(".sp-item");if(b&&e.pointerType==="mouse")spMenuSel(+b.dataset.i);});
+  spPop.addEventListener("click",e=>{const b=e.target.closest(".sp-item");if(b)spMenuDo(+b.dataset.i);});
+  document.addEventListener("pointerdown",e=>{if(SPELL.menu&&!spPop.contains(e.target)&&e.target!==ta)spCloseMenu();},true);
+  $("setSpell").addEventListener("change",e=>{setSpellLang(e.target.value);sfx("toggle");});
   ta.addEventListener("scroll",syncScroll,{passive:true});
   ta.addEventListener("paste",e=>{
     const fs=[...(e.clipboardData&&e.clipboardData.files||[])].filter(f=>/^image\//.test(f.type));
@@ -7641,6 +8107,15 @@ bindPdfUI();
   ta.addEventListener("beforeinput",autoPair);
   ta.addEventListener("keydown",e=>{
     if(e.isComposing)return;
+    /* spelling: ⌘; / Ctrl+; opens the menu; while it's open ↑ ↓ choose, Return takes, Esc closes */
+    if((e.metaKey||e.ctrlKey)&&!e.altKey&&(e.key===";"||e.code==="Semicolon")){e.preventDefault();spShortcut();return;}
+    if(SPELL.menu){
+      if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();spMenuSel(SPELL.menu.sel+(e.key==="ArrowDown"?1:-1));return;}
+      if(e.key==="Enter"&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();e.stopImmediatePropagation();spMenuDo(SPELL.menu.sel);return;}
+      if(e.key==="Escape"){e.preventDefault();e.stopPropagation();spCloseMenu();return;}
+      if(e.key==="Tab"||e.key==="ArrowLeft"||e.key==="ArrowRight"||e.key==="Home"||e.key==="End"||e.key==="PageUp"||e.key==="PageDown")spCloseMenu();
+    }
+    if(/^(Arrow|Home|End|Page)/.test(e.key))SPELL.editAt=null;
     if(e.key==="Tab"){
       e.preventDefault();
       const s=ta.selectionStart,en=ta.selectionEnd,v=ta.value;
@@ -7830,7 +8305,7 @@ async function init(){
   updateStats();
   /* automated tests only (index.html#mdn-test): a handle on the app's internals */
   if(location.hash==="#mdn-test")window.__mdn={get sfxLog(){return SFX_LOG;},get notes(){return notes;},get folders(){return folders;},get ghCfg(){return ghCfg;},get prefs(){return prefs;},ui,GH,
-    notePath,folderDir,openNote,newNote,ghSync,persist,setMode,insertImages,syncSetTab,openPop,renderList,popSettings,$,STUDY,parseDeck};
+    notePath,folderDir,openNote,newNote,ghSync,persist,setMode,insertImages,syncSetTab,openPop,renderList,popSettings,$,STUDY,parseDeck,SPELL};
   /* A fresh launch shows the link screen; returning to a running app reconnects silently */
   let warm=null;try{warm=sessionStorage.getItem(GH_SESSION);}catch(e){}
   if(warm&&ghReady()&&(warm===REPOS.active||warm==="1"))ghConnect();else showGate();

@@ -1,6 +1,8 @@
 # mdnotes
 
-**New in v4.3:** **pairs nest** — inside `(|)`, `**|**`, `==|==` or `<|>` the next bracket, quote or marker closes itself too (`**_|_**`, `==**|**==`, `("|")`). **Two backticks each side** (``` ``code`` ```) show as inline code with one pair of backticks inside it. Text with **two styles** (bold and italic, struck and highlighted, …) now shows both in the editor, and in the preview bold can hold italic and link text can be styled.
+**New in v4.4:** **spell check** in English (UK), English (Canada), English (USA) and Italiano — pick one in Settings → Editor → Spelling. A misspelt word blinks, in the theme's own colour, once you type a space after it; it stops when you type on, and blinks again if you delete back to the space. Other misspelt words keep a wavy underline. Tap a marked word, or press **⌘;** (Ctrl+; on a PC keyboard), for a menu of suggestions, **Ignore in this note** and **Add to dictionary**; ↑ ↓ and Return work in it too. Everything is kept in your notes repository, not on the device: the language and each note's ignored words in `.mdnotes.json`, your added words in `.mdnotes/dictionary.txt` (one per line, editable on GitHub), and the dictionaries themselves in `.mdnotes/dictionaries/` — fetched once from the open-source Hunspell dictionaries the first time a language is used.
+
+**v4.3:** **pairs nest** — inside `(|)`, `**|**`, `==|==` or `<|>` the next bracket, quote or marker closes itself too (`**_|_**`, `==**|**==`, `("|")`). **Two backticks each side** (``` ``code`` ```) show as inline code with one pair of backticks inside it. Text with **two styles** (bold and italic, struck and highlighted, …) now shows both in the editor, and in the preview bold can hold italic and link text can be styled.
 
 **v4.2:** **ten new themes**: five dark — **Deep Sea** (teal on blue-black), **Ember** (warm orange on charcoal), **Pine** (green on forest night), **Plum** (orchid on wine) and **Slate** (coral on cool grey) — and five light — **Peach**, **Sage**, **Glacier**, **Citrus** and **Stone**. Pick them in Settings → Look.
 
@@ -59,6 +61,9 @@ If the repository is empty, the app offers to add the **guide notes**. You can a
 | Delete a note or folder | The file is removed. It can still be recovered from the repository's history. |
 | An image you add | A file in `assets/`, linked as `![alt](/assets/…)`, so it also shows on github.com. |
 | Pins, manual order, created/edited dates | `.mdnotes.json` at the top of the master folder. |
+| Spelling language, words ignored in each note | `.mdnotes.json` too (under `spelling`). |
+| Words added to the dictionary | `.mdnotes/dictionary.txt`, one word per line. You can edit it on GitHub. |
+| The spelling dictionaries | `.mdnotes/dictionaries/` (for example `en-GB.aff` and `en-GB.dic`). They're added the first time you use a language. |
 
 Other files in the repository, such as PDFs or a `README.txt`, are left untouched and aren't shown. Folders whose names start with `.`, and the `assets/` folder, are hidden from the sidebar.
 
@@ -91,7 +96,7 @@ After an upload or a delete, the old copies are removed from the device.
 
 ## Privacy and security
 - The access key is stored only on your device, in the app's local storage. It can only reach the one repository you chose, and you can revoke it on GitHub at any time.
-- The app talks directly to `api.github.com`. There's no server in between.
+- The app talks directly to `api.github.com`. There's no server in between. The one exception is the first time you use a spelling language: its dictionary is downloaded from `raw.githubusercontent.com` (the open-source [wooorm/dictionaries](https://github.com/wooorm/dictionaries)), then stored in your repository. No note text is sent anywhere for spell checking.
 - **Removing** a repository (Settings → GitHub → **Remove**) forgets it and removes its working copy from the device. Your notes stay safe in the repository.
 
 ## Limits
@@ -119,6 +124,7 @@ See the **Markdown field guide** note, which you can add from Settings → GitHu
 - In a list, Return starts the next item, and **Tab** indents the whole item (its bullet, number or checkbox moves with it). **Shift-Tab** brings it back out. A numbered item restarts at 1 when it's indented under a new parent, and carries on the outer count when brought back out.
 - **Bullet shapes:** write `-<shape>` instead of `-` to choose the bullet, e.g. `-<star> a bullet point`. Shapes: `disc`, `circle`, `square`, `diamond`, `star`, `sparkle`, `heart`, `triangle`, `arrow`, `chevron`, `check`, `cross`, `dash`, `plus`. They're drawn in the theme's accent colour, on screen and in PDFs. A plain `-` keeps the usual bullet, an unknown name falls back to it, and Return continues with the same shape. **Export as standard .md** turns them back into plain `-` bullets.
 - Return on a list item you haven't written anything in removes its bullet and ends the list.
+- **Spell check** (Settings → Editor → Spelling: English UK, Canada or USA, or Italiano). After you finish a misspelt word with a space, it blinks in the theme's colour. Once you type on it stops blinking and keeps a wavy underline. Tap it, or press `⌘;`, for suggestions, **Ignore in this note** (stays ignored in that note, however often you retype it) and **Add to dictionary** (for every note). Use ↑ ↓ and Return, or tap. Code, links, URLs and words with digits aren't checked. *Automatic* follows the device's language until you pick one; after that the choice is stored in the repository.
 - **ⓘ** (top bar) has a one-screen guide to all the syntax mdnotes understands.
 - Checklists can mix with plain bullets. A checkbox shows as soon as you type `- [ ]`, even before its text, and a `[ ] task` line counts as a checkbox even without its own `- `. **Export as standard .md** adds the `- ` so other apps see it too.
 - **Export as standard .md** (⋯ menu) removes the syntax only mdnotes understands, so the file reads cleanly in other apps.
@@ -176,7 +182,7 @@ They play in a small, soft room so they sound natural and never harsh.
 **Playing alongside other audio** (Settings → Editor → Sound, on by default, new in v4.0): on iPhone and iPad, mdnotes' sounds mix with a picture-in-picture video or music from another app instead of stopping it. While it's on, the ring/silent switch mutes mdnotes; turn it off to have mdnotes take over the audio and ignore the switch.
 
 ## Shortcuts
-`⌘K` search · `⌘E` write ⇄ read · `⌘⇧F` full screen · `⌘S` save to GitHub · `⌘B` bold · `⌘I` italic · `⌘U` underline · `⌘⇧X` strikethrough · `⌘⇧P` PDF
+`⌘K` search · `⌘E` write ⇄ read · `⌘⇧F` full screen · `⌘S` save to GitHub · `⌘B` bold · `⌘I` italic · `⌘U` underline · `⌘⇧X` strikethrough · `⌘⇧P` PDF · `⌘;` spelling suggestions (`Ctrl+;` on a PC keyboard)
 
 ## If it won't open
 mdnotes shows a **Loading mdnotes…** screen from the very first moment instead of a blank page. If it takes longer than 5 seconds, a **Reload** link appears; if the app still hasn't started after 8 seconds, a screen explains what went wrong with **Reload** and **Start fresh** buttons.
