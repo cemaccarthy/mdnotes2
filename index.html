@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v4.6
+  mdnotes — a markdown notes console for iPad  ·  v4.7
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -1155,7 +1155,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v4.6</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v4.7</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1344,9 +1344,9 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <div class="set-row"><span class="slab">Margins</span><span class="selwrap"><select id="pdfMargin" class="libsel"><option value="narrow">Narrow</option><option value="normal">Normal</option><option value="wide">Wide</option></select></span></div>
     <div class="set-row"><span class="slab">Paper colour</span><span class="selwrap"><select id="pdfPaper" class="libsel"><option value="white">White</option><option value="cream">Warm cream</option><option value="gray">Light gray</option><option value="blue">Pale blue</option></select></span></div>
     <div class="pop-title">FONTS</div>
-    <div class="set-row"><span class="slab">Body font</span><span class="selwrap"><select id="pdfFont" class="libsel"><optgroup label="Sans serif"><option value="helv">Helvetica</option><option value="inter">Inter</option><option value="opensans">Open Sans</option><option value="lato">Lato</option><option value="roboto">Roboto</option><option value="sourcesans">Source Sans 3</option><option value="nunito">Nunito</option></optgroup><optgroup label="Serif"><option value="times">Times</option><option value="lora">Lora</option><option value="merriweather">Merriweather</option><option value="sourceserif">Source Serif 4</option><option value="garamond">EB Garamond</option><option value="baskerville">Libre Baskerville</option><option value="crimson">Crimson Pro</option></optgroup><optgroup label="Monospace"><option value="courier">Courier</option><option value="jetbrains">JetBrains Mono</option><option value="fira">Fira Code</option><option value="plex">IBM Plex Mono</option><option value="scp">Source Code Pro</option></optgroup></select></span></div>
-    <div class="set-row"><span class="slab">Heading font</span><span class="selwrap"><select id="pdfHeadFont" class="libsel"><option value="same">Same as body</option><optgroup label="Sans serif"><option value="helv">Helvetica</option><option value="inter">Inter</option><option value="opensans">Open Sans</option><option value="lato">Lato</option><option value="roboto">Roboto</option><option value="sourcesans">Source Sans 3</option><option value="nunito">Nunito</option></optgroup><optgroup label="Serif"><option value="times">Times</option><option value="lora">Lora</option><option value="merriweather">Merriweather</option><option value="sourceserif">Source Serif 4</option><option value="garamond">EB Garamond</option><option value="baskerville">Libre Baskerville</option><option value="crimson">Crimson Pro</option></optgroup><optgroup label="Monospace"><option value="courier">Courier</option><option value="jetbrains">JetBrains Mono</option><option value="fira">Fira Code</option><option value="plex">IBM Plex Mono</option><option value="scp">Source Code Pro</option></optgroup></select></span></div>
-    <div class="set-row"><span class="slab">Code font</span><span class="selwrap"><select id="pdfCodeFont" class="libsel"><optgroup label="Monospace"><option value="courier">Courier</option><option value="jetbrains">JetBrains Mono</option><option value="fira">Fira Code</option><option value="plex">IBM Plex Mono</option><option value="scp">Source Code Pro</option></optgroup></select></span></div>
+    <div class="set-row"><span class="slab">Body font</span><span class="selwrap"><select id="pdfFont" class="libsel"></select></span></div>
+    <div class="set-row"><span class="slab">Heading font</span><span class="selwrap"><select id="pdfHeadFont" class="libsel"></select></span></div>
+    <div class="set-row"><span class="slab">Code font</span><span class="selwrap"><select id="pdfCodeFont" class="libsel"></select></span></div>
     <div class="set-row"><span class="slab">Font size</span><input type="range" id="pdfFontSize" min="8" max="16" step="0.5" value="11"><span class="sval" id="pdfFontSizeVal">11pt</span></div>
     <div class="set-row"><span class="slab">Line spacing</span><span class="selwrap"><select id="pdfLine" class="libsel"><option value="tight">Tight</option><option value="normal">Normal</option><option value="relaxed">Relaxed</option></select></span></div>
     <div class="set-row"><span class="slab">Text alignment</span><span class="selwrap"><select id="pdfAlign" class="libsel"><option value="left">Left</option><option value="justify">Justified</option></select></span></div>
@@ -1414,7 +1414,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v4.6 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v4.7 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -5795,11 +5795,34 @@ const PDF_FAMS=[
   {id:"garamond",name:"EB Garamond",cat:"serif",fs:"eb-garamond"},
   {id:"baskerville",name:"Libre Baskerville",cat:"serif",fs:"libre-baskerville"},
   {id:"crimson",name:"Crimson Pro",cat:"serif",fs:"crimson-pro"},
+  /* every open-source font the editor offers, so a PDF can match the editor (the system fonts
+     — SF Mono, Menlo, Monaco, Consolas, Lucida Console — can't be embedded) */
   {id:"courier",name:"Courier",cat:"mono",base:"Courier"},
-  {id:"jetbrains",name:"JetBrains Mono",cat:"mono",fs:"jetbrains-mono"},
+  {id:"anon",name:"Anonymous Pro",cat:"mono",fs:"anonymous-pro"},
+  {id:"azeret",name:"Azeret Mono",cat:"mono",fs:"azeret-mono"},
+  {id:"chivo",name:"Chivo Mono",cat:"mono",fs:"chivo-mono"},
+  {id:"courprime",name:"Courier Prime",cat:"mono",fs:"courier-prime"},
+  {id:"cutive",name:"Cutive Mono",cat:"mono",fs:"cutive-mono",noItalic:true,noBold:true},
+  {id:"dm",name:"DM Mono",cat:"mono",fs:"dm-mono",noBold:true},
   {id:"fira",name:"Fira Code",cat:"mono",fs:"fira-code",noItalic:true},
+  {id:"fragment",name:"Fragment Mono",cat:"mono",fs:"fragment-mono",noBold:true},
+  {id:"geist",name:"Geist Mono",cat:"mono",fs:"geist-mono"},
   {id:"plex",name:"IBM Plex Mono",cat:"mono",fs:"ibm-plex-mono"},
-  {id:"scp",name:"Source Code Pro",cat:"mono",fs:"source-code-pro"}
+  {id:"inconsolata",name:"Inconsolata",cat:"mono",fs:"inconsolata",noItalic:true},
+  {id:"jetbrains",name:"JetBrains Mono",cat:"mono",fs:"jetbrains-mono"},
+  {id:"martian",name:"Martian Mono",cat:"mono",fs:"martian-mono",noItalic:true},
+  {id:"noto",name:"Noto Sans Mono",cat:"mono",fs:"noto-sans-mono",noItalic:true},
+  {id:"overpass",name:"Overpass Mono",cat:"mono",fs:"overpass-mono",noItalic:true},
+  {id:"pt",name:"PT Mono",cat:"mono",fs:"pt-mono",noItalic:true,noBold:true},
+  {id:"redhat",name:"Red Hat Mono",cat:"mono",fs:"red-hat-mono"},
+  {id:"robotomono",name:"Roboto Mono",cat:"mono",fs:"roboto-mono"},
+  {id:"share",name:"Share Tech Mono",cat:"mono",fs:"share-tech-mono",noItalic:true,noBold:true},
+  {id:"scp",name:"Source Code Pro",cat:"mono",fs:"source-code-pro"},
+  {id:"space",name:"Space Mono",cat:"mono",fs:"space-mono"},
+  {id:"spline",name:"Spline Sans Mono",cat:"mono",fs:"spline-sans-mono"},
+  {id:"ubuntu",name:"Ubuntu Mono",cat:"mono",fs:"ubuntu-mono"},
+  {id:"victor",name:"Victor Mono",cat:"mono",fs:"victor-mono"},
+  {id:"vt323",name:"VT323",cat:"mono",fs:"vt323",noItalic:true,noBold:true}
 ];
 const PDF_PAGES={letter:[612,792,"US Letter"],a4:[595.28,841.89,"A4"],a5:[419.53,595.28,"A5"],legal:[612,1008,"US Legal"]};
 const PDF_MARGINS={narrow:36,normal:54,wide:72};
@@ -5955,6 +5978,7 @@ async function resolveFamily(def,ctx){
     const mono=def.cat==="mono",variants=[[400,"normal"],[700,"normal"],[400,"italic"],[700,"italic"]];
     const got=await Promise.all(variants.map(async([w,st],k)=>{
       if(st==="italic"&&def.noItalic)return null;
+      if(w===700&&def.noBold)return null;
       try{
         const buf=await fetchFontBuf(fontUrl(def.fs,w,st));
         return await makeTTFFace(buf,def.name.replace(/\W+/g,"")+"-"+(w===700?"Bold":"Regular")+(st==="italic"?"Italic":""),w===700,st==="italic",mono);
@@ -5971,6 +5995,25 @@ async function resolveFamily(def,ctx){
   }
   ctx.fams.set(def.id,res);
   return res;
+}
+/* the PDF font that matches an editor font (system fonts have no embeddable file: null) */
+const EDITOR_TO_PDF={courier:"courier",roboto:"robotomono",source:"scp"};
+/* system fonts can't be embedded: the nearest open font stands in */
+const EDITOR_STANDIN={sf:"geist",menlo:"noto",monaco:"noto",consolas:"inconsolata",lucida:"noto",system:"courier"};
+function pdfFamForEditor(id){const m=EDITOR_TO_PDF[id]||id;return PDF_FAMS.some(f=>f.id===m&&f.cat==="mono")?m:null;}
+function pdfEditorFam(){
+  const id=prefs.font,m=pdfFamForEditor(id);
+  if(m)return{id:m,standin:false};
+  return{id:EDITOR_STANDIN[id]||"courier",standin:true};
+}
+/* the font menus in Settings → PDF are built from PDF_FAMS */
+function fillPdfFontSelects(){
+  const groups=[["sans","Sans serif"],["serif","Serif"],["mono","Monospace"]];
+  const opts=cats=>groups.filter(g=>cats.includes(g[0])).map(([c,l])=>`<optgroup label="${l}">`+PDF_FAMS.filter(f=>f.cat===c).map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join("")+`</optgroup>`).join("");
+  const ed='<option value="editor">Same as editor</option>';
+  $("pdfFont").innerHTML=ed+opts(["sans","serif","mono"]);
+  $("pdfHeadFont").innerHTML='<option value="same">Same as body</option>'+ed+opts(["sans","serif","mono"]);
+  $("pdfCodeFont").innerHTML=ed+opts(["mono"]);
 }
 const pdfFace=(kind,bold,italic)=>{
   const set=PDFX.faces[kind]||PDFX.faces.sans;
@@ -6432,9 +6475,11 @@ async function exportPDF(ids){
   try{
     const P=prefs;
     const pg=PDF_PAGES[P.pdfSize]||PDF_PAGES.letter,W=pg[0],H=pg[1],margin=PDF_MARGINS[P.pdfMargin]||54;
-    const famOf=id=>PDF_FAMS.find(f=>f.id===id)||PDF_FAMS[0];
+    let standin=false;
+    const famOf=id=>{if(id==="editor"){const e=pdfEditorFam();standin=standin||e.standin;id=e.id;}return PDF_FAMS.find(f=>f.id===id)||PDF_FAMS[0];};
     const ctx={fams:new Map(),embedded:[],nEmb:0,fallback:false};
     const bodyDef=famOf(P.pdfFont),headDef=P.pdfHeadFont==="same"?bodyDef:famOf(P.pdfHeadFont),codeDef=famOf(P.pdfCodeFont);
+    if(standin){const ef=FONTS.find(f=>f.id===prefs.font);toast(`${ef?ef.name:"The editor font"} is built into the system and can't go into a PDF — using ${(PDF_FAMS.find(f=>f.id===pdfEditorFam().id)||{}).name}, the closest open font`,{icon:IC.info,dur:4500});}
     if([bodyDef,headDef,codeDef].some(d=>d.fs))toast("Loading fonts…",{icon:IC.pdf,dur:2500});
     const [bodyF,headF,codeF]=await Promise.all([resolveFamily(bodyDef,ctx),resolveFamily(headDef,ctx),resolveFamily(codeDef,ctx)]);
     PDFX={faces:{sans:bodyF,head:headF,mono:codeF,foot:builtinFaces("Helvetica")},
@@ -6518,7 +6563,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v4.6 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v4.7 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;
@@ -7110,8 +7155,8 @@ function sanitizePdfPrefs(){
   const D=DEF_PREFS,ok=(k,list)=>{if(!list.includes(prefs[k]))prefs[k]=D[k];};
   ok("pdfSize",Object.keys(PDF_PAGES));ok("pdfMargin",Object.keys(PDF_MARGINS));ok("pdfPaper",Object.keys(PDF_PAPERS));
   ok("pdfLine",Object.keys(PDF_LINES));ok("pdfAlign",["left","justify"]);ok("pdfCode",Object.keys(PDF_CODESTYLES));
-  ok("pdfFont",PDF_FAMS.map(f=>f.id));ok("pdfCodeFont",PDF_FAMS.filter(f=>f.cat==="mono").map(f=>f.id));
-  ok("pdfHeadFont",["same",...PDF_FAMS.map(f=>f.id)]);
+  ok("pdfFont",["editor",...PDF_FAMS.map(f=>f.id)]);ok("pdfCodeFont",["editor",...PDF_FAMS.filter(f=>f.cat==="mono").map(f=>f.id)]);
+  ok("pdfHeadFont",["same","editor",...PDF_FAMS.map(f=>f.id)]);
   ok("pdfTheme",["none","custom",...PDF_THEMES.map(t=>t.id)]);
   prefs.pdfFontSize=Math.min(16,Math.max(8,+prefs.pdfFontSize||11));
   prefs.pdfCustom={...PDF_CUSTOM_DEF,...(prefs.pdfCustom&&typeof prefs.pdfCustom==="object"?prefs.pdfCustom:{})};
@@ -7125,7 +7170,9 @@ function renderPdfPreview(){
   el.style.background=st.paperHex;
   el.innerHTML=`<span class="ph" style="color:${head}">Heading</span>Body text with <b style="color:${bold}">bold</b>, <i style="color:${it}">italic</i>, <mark style="background:${mk}">highlight</mark> and a <u style="color:${lk}">link</u>.`;
 }
+let _pdfFontsFilled=false;
 function syncPdfUI(){
+  if(!_pdfFontsFilled){fillPdfFontSelects();_pdfFontsFilled=true;}
   sanitizePdfPrefs();
   PDF_SELECTS.forEach(k=>{$(k).value=prefs[k];});
   PDF_SWITCHES.forEach(k=>{$(k).checked=!!prefs[k];});

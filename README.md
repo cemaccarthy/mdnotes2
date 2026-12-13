@@ -1,6 +1,8 @@
 # mdnotes
 
-**New in v4.6:** a **show all mistakes** switch: the **AB** button in the top bar, or **⌘⇧;**. When it's on, every misspelt word in the note keeps a wavy underline, and you can tap any of them (or press ⌘; near one) for suggestions. Your choice is saved in the repository. **Arrows now appear in PDFs too**: →, ← and ↔ are drawn as lines in the text's own colour and weight, so they look the same in every PDF viewer.
+**New in v4.7:** **every editor font is now a PDF font.** Settings → PDF → Body, Heading and Code font now list all 24 open-source monospace fonts from the editor's font list: Anonymous Pro, Azeret Mono, Chivo Mono, Courier Prime, Cutive Mono, DM Mono, Fira Code, Fragment Mono, Geist Mono, IBM Plex Mono, Inconsolata, JetBrains Mono, Martian Mono, Noto Sans Mono, Overpass Mono, PT Mono, Red Hat Mono, Roboto Mono, Share Tech Mono, Source Code Pro, Space Mono, Spline Sans Mono, Ubuntu Mono, Victor Mono and VT323. Each menu also has **Same as editor**, which uses whatever font the editor is set to. A few editor fonts are built into Apple and Microsoft systems: SF Mono, Menlo, Monaco, Consolas, Lucida Console and the system default. Their files can't go into a PDF, so the closest open font stands in (for example Geist Mono for SF Mono, and Inconsolata for Consolas), and the app tells you when it does this.
+
+**v4.6:** a **show all mistakes** switch: the **AB** button in the top bar, or **⌘⇧;**. When it's on, every misspelt word in the note keeps a wavy underline, and you can tap any of them (or press ⌘; near one) for suggestions. Your choice is saved in the repository. **Arrows now appear in PDFs too**: →, ← and ↔ are drawn as lines in the text's own colour and weight, so they look the same in every PDF viewer.
 
 **v4.5:** **arrows**: type `->`, `<-` or `<->` and it shows as an arrow (→ ← ↔), drawn in place in Write mode and as a real arrow character in Read view. Put a backslash in front (`\->`, `\<-`) to keep the characters as typed; Read view then hides the backslash. Code is left alone. **Spell check is quieter now**: a misspelt word blinks only while you've just finished it (a space after it, nothing typed since). Once you type on and leave it, it isn't marked again. Tap the blinking word or press **⌘;** to fix it.
 
@@ -133,6 +135,7 @@ See the **Markdown field guide** note, which you can add from Settings → GitHu
 - **ⓘ** (top bar) has a one-screen guide to all the syntax mdnotes understands.
 - Checklists can mix with plain bullets. A checkbox shows as soon as you type `- [ ]`, even before its text, and a `[ ] task` line counts as a checkbox even without its own `- `. **Export as standard .md** adds the `- ` so other apps see it too.
 - **Export as standard .md** (⋯ menu) removes the syntax only mdnotes understands, so the file reads cleanly in other apps.
+- **PDF fonts** (Settings → PDF): Helvetica, Times and Courier are built in and work offline. The other fonts are open-source sans, serif and monospace families, including every web font the editor offers. Each is downloaded from Fontsource on jsDelivr the first time a PDF uses it, embedded in the PDF, and then kept in the browser's cache. **Same as editor** uses the editor's font, or the closest open font if the editor font is a system one. Fonts without a bold or italic style (VT323, PT Mono, Share Tech Mono, Cutive Mono) use their regular style for bold or italic text.
 
 ## Flashcards
 A note written as a set of flashcards can be studied right inside mdnotes, Anki style.
