@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v4.8
+  mdnotes — a markdown notes console for iPad  ·  v4.9
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -829,7 +829,9 @@ html[data-group="crt"] .nm{color:inherit;font-weight:inherit;font-style:inherit;
 .md .cb.nn .nn-view{padding:14px;overflow-x:auto;text-align:center;}
 .md .cb.nn .nn-view svg{display:block;margin:0 auto;}
 .md .cb.nn .nn-view:empty{display:none;}
-.md .cb.d2 .d2-wait{padding:18px;font-size:11.5px;color:var(--muted);text-align:center;}
+.md .cb.typ .nn-view{padding:12px 14px;}
+.md .cb.typ .nn-view svg{overflow:visible;}
+.md .cb.d2 .d2-wait,.md .cb.typ .d2-wait{padding:18px;font-size:11.5px;color:var(--muted);text-align:center;}
 .md .cb.nn .nn-msg{padding:8px 14px;font-size:11.5px;color:var(--red);border-bottom:1px solid var(--border);text-align:left;white-space:pre-wrap;}
 .md .cb.nn .nn-load{padding:14px;font-size:11.5px;color:var(--muted);}
 .md blockquote{margin:.9em 0;border-left:3px solid var(--muted);background:var(--raised);padding:.45em 1em;border-radius:0 8px 8px 0;color:var(--text);}
@@ -1168,7 +1170,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v4.8</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v4.9</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1304,6 +1306,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <dt>Blocks</dt>
     <dd><code>&gt; quote</code> · <code>| a | b |</code> + <code>|---|---|</code> table · <code>```lang</code> … <code>```</code> code block</dd>
     <dd><code>```nomnoml</code> or <code>```d2</code> → a diagram in Read and PDF. In Read view, a diagram's <b>size</b> button sets its size for that note.</dd>
+    <dd><code>```typst</code> → typeset with Typst in Read and PDF: maths, tables, and syntax trees with <code>#import "@preview/syntree:0.3.1": syntree</code> then <code>#syntree("[S [NP This] [VP [V is] [^NP a wug]]]")</code>. Packages from Typst Universe load when used.</dd>
     <dt>Links &amp; pictures</dt>
     <dd><code>[text](https://…)</code> link · <code>![alt](…)</code> picture — or the <b>Photo</b> and <b>Link</b> buttons above the editor.</dd>
     <dt>Typing</dt>
@@ -1343,6 +1346,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <div class="set-row"><span class="slab">Image size</span><input type="range" id="setImg" min="20" max="100" step="5" value="100"><span class="sval" id="setImgVal">100%</span></div>
     <div class="set-row"><span class="slab">nomnoml diagrams</span><input type="range" id="setNn" min="20" max="100" step="5" value="50"><span class="sval" id="setNnVal">50%</span></div>
     <div class="set-row"><span class="slab">D2 diagrams</span><input type="range" id="setD2" min="20" max="100" step="5" value="50"><span class="sval" id="setD2Val">50%</span></div>
+    <div class="set-row"><span class="slab">Typst blocks</span><input type="range" id="setTyp" min="20" max="100" step="5" value="50"><span class="sval" id="setTypVal">50%</span></div>
     <div class="set-row"><span class="slab">Page margins</span><input type="range" id="setMargin" min="0" max="30" step="1" value="12"><span class="sval" id="setMarginVal">12%</span></div>
     <div class="pop-title">DISPLAY</div>
     <div class="set-row"><span class="slab">CRT effects</span><label class="switch"><input type="checkbox" id="setCrt" checked><i></i></label></div>
@@ -1400,7 +1404,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v4.8 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v4.9 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -3449,7 +3453,7 @@ function ensureWebFonts(){
 
 /* ============================== STATE ============================== */
 const KEY="mdnotes.v1",OLD_KEY="mdterm.v1";
-const DEF_PREFS={theme:"midnight",mode:"write",fontSize:15,lineNumbers:true,crt:true,sound:true,type:false,mixAudio:true,sort:"edited",filter:"folder",font:"sf",lastFolder:null,pdfSize:"letter",pdfBody:"sans",nnSize:50,d2Size:50,pdfD2Size:50,imgSize:100,readMargin:12,pdfNnSize:50,pdfImgSize:100,
+const DEF_PREFS={theme:"midnight",mode:"write",fontSize:15,lineNumbers:true,crt:true,sound:true,type:false,mixAudio:true,sort:"edited",filter:"folder",font:"sf",lastFolder:null,pdfSize:"letter",pdfBody:"sans",nnSize:50,d2Size:50,typSize:50,pdfD2Size:50,pdfTypSize:50,imgSize:100,readMargin:12,pdfNnSize:50,pdfImgSize:100,
   pdfFont:"helv",pdfHeadFont:"same",pdfCodeFont:"courier",pdfFontSize:11,pdfAlign:"left",pdfPaper:"white",pdfCode:"shaded",pdfRule:true,pdfNomnoml:true,pdfFooter:true,pdfNums:true};
 /* every other PDF setting starts from PDF_DEFAULTS (Settings → PDF), filled in by sanitizePdfPrefs */
 let notes=[],folders=[],activeId=null,prefs={...DEF_PREFS},storageOK=true;
@@ -5135,6 +5139,29 @@ function hlCode(src,lang){
   out+=esc(src.slice(last));
   return out;
 }
+/* ---- Typst: // comments, "strings", #code (keywords and functions), $maths$ (can span lines),
+   [content] brackets and sizes like 2em ---- */
+const TY_KW=new Set(["let","set","show","import","include","if","else","for","in","while","return","break","continue","and","or","not","none","auto","true","false","context"]);
+const TY_RX=/(\/\/.*$)|("(?:\\.|[^"\\])*")|(#[A-Za-z_][\w-]*(?:\.[A-Za-z_][\w-]*)*)|(\$)|(\b\d+(?:\.\d+)?(?:pt|em|cm|mm|in|%|fr|deg)?\b)|([\[\]{}()])|(\\.)/g;
+function hlTypst(src,st){
+  let out="",last=0,m;TY_RX.lastIndex=0;
+  const put=(cls,t)=>`<span class="${cls}">${esc(t)}</span>`;
+  while(m=TY_RX.exec(src)){
+    const t=m[0];
+    const plain=src.slice(last,m.index);
+    out+=st.math&&plain?put("tk-key",plain):esc(plain);
+    if(m[1])out+=put("tk-c",t);
+    else if(m[2])out+=put("tk-str",t);
+    else if(m[3])out+=put(TY_KW.has(t.slice(1).split(".")[0])?"tk-kw":"tk-fn",t);
+    else if(m[4]){out+=put("tk-key",t);st.math=!st.math;}
+    else if(m[5])out+=put(st.math?"tk-key":"tk-num",t);
+    else if(m[6])out+=put("tk-pu",t);
+    else out+=put("tk-pu",t);
+    last=m.index+t.length;
+  }
+  const rest=src.slice(last);
+  return out+(st.math&&rest?put("tk-key",rest):esc(rest));
+}
 /* ---- nomnoml: [Class|fields|methods], [<type> Name], arrows, #directives, // comments.
    State carries across lines so multi-line classifiers keep their bracket depth. ---- */
 const NM_ARROW=/^(?:<:|<|\(o|\(|o|\+)?(?:-\/-|--|-)(?::>|>|o\)|\)|o|\+)?$/;
@@ -5218,7 +5245,7 @@ const ta=$("ta"),hl=$("hl"),linesEl=$("lines"),editorPane=$("editorPane");
 function buildHighlight(){
   const v=ta.value,ls=v.split("\n");
   editorPane.style.setProperty("--gw",Math.max(2,String(ls.length).length)+"ch");
-  let fence=null,html="",nm=null,dd=null,off=0;
+  let fence=null,html="",nm=null,dd=null,ty=null,off=0;
   SPELL.ranges=[];
   for(let li=0;li<ls.length;li++){
     const raw=ls[li];
@@ -5226,9 +5253,9 @@ function buildHighlight(){
     const fm=raw.match(/^(\s*)(`{3,}|~{3,})(.*)$/);
     if(fm){
       inCode=true;
-      if(fence===null){fence=fm[3].trim();const lg=fence.toLowerCase();nm=lg==="nomnoml"?nmNew():null;dd=lg==="d2"?{block:false}:null;body=`<span class="tk-fence">${esc(fm[1]+fm[2])}</span><span class="tk-lang">${esc(fm[3])}</span>`;}
+      if(fence===null){fence=fm[3].trim();const lg=fence.toLowerCase();nm=lg==="nomnoml"?nmNew():null;dd=lg==="d2"?{block:false}:null;ty=/^typ(st)?$/.test(lg)?{math:false}:null;body=`<span class="tk-fence">${esc(fm[1]+fm[2])}</span><span class="tk-lang">${esc(fm[3])}</span>`;}
       else{fence=null;body=`<span class="tk-fence">${esc(raw)}</span>`;}
-    }else if(fence!==null){body=nm?hlNomnoml(raw,nm):dd?hlD2(raw,dd):hlCode(raw,fence);}
+    }else if(fence!==null){body=nm?hlNomnoml(raw,nm):dd?hlD2(raw,dd):ty?hlTypst(raw,ty):hlCode(raw,fence);}
     else body=spMarkLine(arwLine(mdLine(raw)),off,li);
     off+=raw.length+1;
     html+=`<div class="ln${inCode?" cb":""}">${body||"<br>"}</div>`;
@@ -5538,7 +5565,8 @@ function nnThemeDirectives(){
 /* ---- per-diagram size in Read view: the "size" button in a diagram's header ---- */
 let DIAG_N=0;
 const diagSizeBtn=i=>`<button class="cb-size" type="button" data-di="${i}" aria-label="Size of this diagram" title="Size of this diagram (Read view only)">${IC.expand}<span>size</span></button>`;
-function diagDefault(box){return Math.min(100,Math.max(20,+(box&&box.classList.contains("d2")?prefs.d2Size:prefs.nnSize)||50));}
+function diagPref(box){return box&&box.classList.contains("typ")?prefs.typSize:box&&box.classList.contains("d2")?prefs.d2Size:prefs.nnSize;}
+function diagDefault(box){return Math.min(100,Math.max(20,+diagPref(box)||50));}
 function diagOwn(box){const n=activeNote(),i=box&&box.dataset.di;return n&&n.diag&&i!=null&&n.diag[i]!=null?Math.min(150,Math.max(10,+n.diag[i])):null;}
 function openDiagPop(btn){
   const box=btn.closest(".cb.nn"),n=activeNote();if(!box||!n)return;
@@ -5558,10 +5586,11 @@ function openDiagPop(btn){
   openPop(popDiag,btn);
 }
 function nnSizeSvg(sv){
-  const d2=!!sv.closest(".cb.d2"),own=diagOwn(sv.closest(".cb.nn"));
-  const pct=own??Math.min(100,Math.max(20,+(d2?prefs.d2Size:prefs.nnSize)||50)),w=+sv.dataset.w||0;
+  const box=sv.closest(".cb.nn"),own=diagOwn(box);
+  const pct=own??diagDefault(box),w=+sv.dataset.w||0;
   sv.style.width=pct+"%";
-  sv.style.maxWidth=w?Math.round(w*pct/25)+"px":"none";
+  /* Typst measures in points: at 50% its text is about the size of reading text */
+  sv.style.maxWidth=w?Math.round(box&&box.classList.contains("typ")?w*pct/50*1.45:w*pct/25)+"px":"none";
 }
 function imgSizeEl(im){
   const pct=Math.min(100,Math.max(20,+prefs.imgSize||100));
@@ -5677,8 +5706,117 @@ async function drawD2(doc,el,x,w,o){
     return true;
   }catch(e){return false;}
 }
+/* ---- Typst blocks. The Typst compiler (WebAssembly, about 28 MB) and its fonts are fetched the first
+   time a note needs them and kept in the browser's cache, so they then work offline. Packages from
+   Typst Universe (e.g. @preview/syntree) are fetched from packages.typst.org when a block imports one. ---- */
+const TYP_NPM="https://cdn.jsdelivr.net/npm/@myriaddreamin/";
+const TYP_JS=TYP_NPM+"typst.ts@0.7.0/dist/esm/contrib/all-in-one-lite.bundle.js";
+const TYP_CC=TYP_NPM+"typst-ts-web-compiler@0.7.0/pkg/typst_ts_web_compiler_bg.wasm";
+const TYP_RR=TYP_NPM+"typst-ts-renderer@0.7.0/pkg/typst_ts_renderer_bg.wasm";
+const TYP_FONTS=["LibertinusSerif-Regular.otf","LibertinusSerif-Bold.otf","LibertinusSerif-Italic.otf","LibertinusSerif-BoldItalic.otf","NewCMMath-Regular.otf","DejaVuSansMono.ttf","DejaVuSansMono-Bold.ttf"]
+  .map(f=>"https://cdn.jsdelivr.net/gh/typst/typst-assets@v0.13.1/files/fonts/"+f);
+/* every block starts on a page that fits its content; a block's own #set page(…) still wins */
+const TYP_PRE="#set page(width: auto, height: auto, margin: 6pt, fill: none)\n";
+let TYPP=null,TYP_Q=Promise.resolve();const TYP_CACHE=new Map();
+function typEngine(){
+  if(!TYPP)TYPP=(async()=>{
+    const m=await import(TYP_JS),$t=m.$typst,T=m.TypstSnippet;
+    const get=async u=>new Uint8Array(await fetchFontBuf(u,"mdnotes-typst"));
+    $t.setCompilerInitOptions({getModule:()=>get(TYP_CC)});
+    $t.setRendererInitOptions({getModule:()=>get(TYP_RR)});
+    const fonts=await Promise.all(TYP_FONTS.map(get));
+    $t.use(T.disableDefaultFontAssets(),T.preloadFonts(fonts),T.fetchPackageRegistry());
+    const cc=await $t.getCompiler();
+    return{$t,cc};
+  })().catch(e=>{TYPP=null;throw e;});
+  return TYPP;
+}
+function typErrText(diags){
+  const pre=TYP_PRE.split("\n").length-1;
+  return(diags||[]).filter(d=>d&&d.severity==="error").map(d=>{
+    const ln=+String(d.range||"").split(":")[0];
+    let msg=String(d.message||"error");
+    if(/package not found|failed to download|network/i.test(msg))msg+=" (packages need an internet connection the first time)";
+    if(d.package)return`in ${d.package}: ${msg}`;
+    return(Number.isFinite(ln)&&ln-pre>=0?`line ${ln-pre+1}: `:"")+msg;
+  }).join("\n")||"Typst couldn't typeset this block";
+}
+/* raw SVG (black ink); one compile at a time */
+function typSvg(code){
+  if(TYP_CACHE.has(code))return Promise.resolve(TYP_CACHE.get(code));
+  const job=TYP_Q.then(async()=>{
+    if(TYP_CACHE.has(code))return TYP_CACHE.get(code);
+    let eng;
+    try{eng=await typEngine();}catch(e){const x=new Error("Typst couldn't be loaded — it needs an internet connection the first time it's used (about 30 MB)");x.load=true;throw x;}
+    eng.cc.addSource("/main.typ",TYP_PRE+code);
+    let r;
+    try{r=await eng.cc.compile({mainFilePath:"/main.typ",format:0,diagnostics:"full"});}
+    catch(e){throw new Error(String(e&&e.message||e).replace(/SourceDiagnostic \{[^}]*message: "([^"]*)"[^}]*\}/g,"$1"));}
+    if(!r||!r.result)throw new Error(typErrText(r&&r.diagnostics));
+    /* drop the renderer's script and its HTML text-selection layer: only the drawing is kept, so it also loads as an image */
+    const svg=(await eng.$t.svg({vectorData:r.result})).replace(/<script[\s\S]*?<\/script>/gi,"").replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi,"");
+    if(TYP_CACHE.size>=40)TYP_CACHE.delete(TYP_CACHE.keys().next().value);
+    TYP_CACHE.set(code,svg);
+    return svg;
+  });
+  TYP_Q=job.catch(()=>{});
+  return job;
+}
+/* Typst draws in black: on screen that becomes the theme's text colour, in a PDF the PDF's text colour */
+const typInk=(svg,hex)=>svg.replace(/(fill|stroke)="#000(?:000)?"/g,`$1="${hex}"`);
+function putTyp(view,svg){
+  view.innerHTML=typInk(svg,getComputedStyle(document.documentElement).getPropertyValue("--text").trim()||"#000");
+  const sv=view.querySelector("svg");if(!sv)return;
+  const w=parseFloat(sv.getAttribute("width")),h=parseFloat(sv.getAttribute("height"));
+  if(w&&h){
+    if(!sv.getAttribute("viewBox"))sv.setAttribute("viewBox",`0 0 ${w} ${h}`);
+    sv.dataset.w=w;sv.removeAttribute("width");sv.removeAttribute("height");sv.style.height="auto";nnSizeSvg(sv);
+  }
+}
+function renderTypstIn(root){
+  const views=(root||document).querySelectorAll(".md .cb.typ .nn-view");
+  views.forEach(view=>{
+    const box=view.parentElement,code=CODE_STORE[+view.dataset.ci]||"";
+    box.classList.remove("nn-err");const old=box.querySelector(".nn-msg");if(old)old.remove();
+    if(!code.trim()){view.innerHTML="";return;}
+    if(TYP_CACHE.has(code)){putTyp(view,TYP_CACHE.get(code));return;}
+    view.innerHTML=`<div class="d2-wait">${TYPP?"typesetting…":"loading Typst… (about 30 MB the first time, then it works offline)"}</div>`;
+    typSvg(code).then(svg=>{if(view.isConnected)putTyp(view,svg);}).catch(e=>{
+      if(!view.isConnected)return;
+      view.innerHTML="";box.classList.add("nn-err");
+      const m=document.createElement("div");m.className="nn-msg";
+      m.textContent=(e&&e.load?"":"typst error: ")+(e&&e.message?e.message:e);
+      view.after(m);
+    });
+  });
+}
+/* PDF: a sharp image in the PDF's text colour; 50% (PDF → Typst blocks) prints it at Typst's own size */
+async function drawTypst(doc,el,x,w,o){
+  const code=((el.querySelector(".nn-src code")||{}).textContent)||"";
+  if(!code.trim())return false;
+  try{
+    const S=PDFX.sty;
+    let svg=typInk(await typSvg(code),prefs.pdfCText||"#1a1a1c");
+    const tag=(svg.match(/<svg[^>]*>/i)||[""])[0];
+    const nw=parseFloat((/\swidth="([\d.]+)/.exec(tag)||[])[1]),nh=parseFloat((/\sheight="([\d.]+)/.exec(tag)||[])[1]);
+    if(!nw||!nh)return false;
+    const im=await loadImgTimeout("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg),10000);
+    const sc=Math.min(5,3200/Math.max(nw,nh));
+    const cw=Math.max(1,Math.ceil(nw*sc)),ch=Math.max(1,Math.ceil(nh*sc));
+    const c=document.createElement("canvas");c.width=cw;c.height=ch;
+    const ctx=c.getContext("2d");ctx.fillStyle=S.paperHex;ctx.fillRect(0,0,cw,ch);ctx.drawImage(im,0,0,cw,ch);
+    const url=c.toDataURL("image/jpeg",.94);
+    const jpg={data:atob(url.split(",")[1]),w:cw,h:ch};
+    const pct=Math.min(100,Math.max(20,+prefs.pdfTypSize||50));
+    let dw=Math.min(w,nw*pct/50),dh=dw*nh/nw;
+    const maxH=doc.H-doc.margin*2-20;
+    if(dh>maxH){dh=maxH;dw=dh*nw/nh;}
+    doc.y-=2;placeJpeg(doc,jpg,x+(w-dw)/2,dw,dh,o);doc.y-=4;
+    return true;
+  }catch(e){return false;}
+}
 function renderNomnomlIn(root){
-  const views=(root||document).querySelectorAll(".md .cb.nn:not(.d2) .nn-view");
+  const views=(root||document).querySelectorAll(".md .cb.nn:not(.d2):not(.typ) .nn-view");
   if(!views.length)return;
   const dirs=nnThemeDirectives();
   views.forEach(view=>{
@@ -5721,6 +5859,10 @@ function renderMD(src,off=0){
       const code=buf.join("\n"),ci=CODE_STORE.push(code)-1;
       if(lang.toLowerCase()==="d2"){
         out.push(`<div class="cb nn d2" data-di="${DIAG_N}"><div class="cb-h"><span>d2</span>${diagSizeBtn(DIAG_N++)}<button class="cb-copy" type="button" data-ci="${ci}">${IC.copy}<span>copy</span></button></div><div class="nn-view" data-ci="${ci}"></div><pre class="nn-src"><code>${esc(code)}</code></pre></div>`);
+        continue;
+      }
+      if(/^typ(st)?$/i.test(lang)){
+        out.push(`<div class="cb nn typ" data-di="${DIAG_N}"><div class="cb-h"><span>typst</span>${diagSizeBtn(DIAG_N++)}<button class="cb-copy" type="button" data-ci="${ci}">${IC.copy}<span>copy</span></button></div><div class="nn-view" data-ci="${ci}"></div><pre class="nn-src"><code>${esc(code)}</code></pre></div>`);
         continue;
       }
       if(lang.toLowerCase()==="nomnoml"){
@@ -5958,10 +6100,11 @@ const PDF_CTL=[
   {k:"pdfTableZebra",t:"sw",l:"Stripe alternate rows",d:false},
   {k:"pdfCTable",t:"clr",l:"Shading colour",d:"#f1f2f4"},
   {s:"IMAGES & DIAGRAMS"},
-  {k:"pdfNomnoml",t:"sw",l:"Draw diagrams (nomnoml, D2)",d:true},
+  {k:"pdfNomnoml",t:"sw",l:"Draw diagrams (nomnoml, D2, Typst)",d:true},
   {k:"pdfImgSize",t:"rng",l:"Image size",d:100,min:20,max:100,step:5,u:"%"},
   {k:"pdfNnSize",t:"rng",l:"nomnoml diagrams",d:50,min:20,max:100,step:5,u:"%"},
   {k:"pdfD2Size",t:"rng",l:"D2 diagrams",d:50,min:20,max:100,step:5,u:"%"},
+  {k:"pdfTypSize",t:"rng",l:"Typst blocks",h:"50% prints at Typst's own size",d:50,min:20,max:100,step:5,u:"%"},
   {s:"PAGE FOOTER"},
   {k:"pdfFooter",t:"sw",l:"Footer text",d:true},
   {k:"pdfNums",t:"sw",l:"Page numbers",d:true},
@@ -6240,9 +6383,9 @@ async function makeTTFFace(buf,ps,bold,italic,mono){
     flags:32+(italic?64:0)+(mono?1:0)
   };
 }
-async function fetchFontBuf(url){
+async function fetchFontBuf(url,store){
   let cache=null;
-  try{cache=await caches.open("mdnotes-pdf-fonts");const hit=await cache.match(url);if(hit)return await hit.arrayBuffer();}catch(_){}
+  try{cache=await caches.open(store||"mdnotes-pdf-fonts");const hit=await cache.match(url);if(hit)return await hit.arrayBuffer();}catch(_){}
   const r=await fetch(url);
   if(!r.ok)throw new Error("font "+r.status);
   try{if(cache)await cache.put(url,r.clone());}catch(_){}
@@ -6703,7 +6846,8 @@ async function drawBlock(doc,el,x,w,o){
     return;
   }
   if(el.classList&&el.classList.contains("cb")){
-    if(el.classList.contains("d2")){if(PDFX.nomnoml&&await drawD2(doc,el,x,w,o))return;}
+    if(el.classList.contains("typ")){if(PDFX.nomnoml&&await drawTypst(doc,el,x,w,o))return;}
+    else if(el.classList.contains("d2")){if(PDFX.nomnoml&&await drawD2(doc,el,x,w,o))return;}
     else if(el.classList.contains("nn")&&PDFX.nomnoml&&await drawNomnoml(doc,el,x,w,o))return;
     drawCodeBlock(doc,el,x,w,o);return;
   }
@@ -6885,7 +7029,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v4.8 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v4.9 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;
@@ -6987,6 +7131,7 @@ function renderPreview(){
   preview.querySelectorAll(".cb.nn").forEach(b=>{const s=b.querySelector(".cb-size");if(s)s.classList.toggle("on",diagOwn(b)!=null);});
   renderNomnomlIn(preview);
   renderD2In(preview);
+  renderTypstIn(preview);
   prepImages(preview);
   ghHydrateImages(preview);
   previewPane.scrollTop=st;
@@ -7441,7 +7586,7 @@ function setTheme(id){
   $("metaTheme").content=t.dots[0];
   $("stTheme").textContent=t.name.toLowerCase();
   syncThemeRows();markDirty();
-  try{renderNomnomlIn(preview);renderD2In(preview);}catch(e){}
+  try{renderNomnomlIn(preview);renderD2In(preview);renderTypstIn(preview);}catch(e){}
 }
 function setFont(id,silent){
   const f=FONTS.find(x=>x.id===id)||FONTS[0];
@@ -7497,6 +7642,7 @@ function applyPrefs(){
   $("setSize").value=prefs.fontSize;$("setSizeVal").textContent=prefs.fontSize+"px";
   $("setNn").value=prefs.nnSize;$("setNnVal").textContent=prefs.nnSize+"%";
   $("setD2").value=prefs.d2Size;$("setD2Val").textContent=prefs.d2Size+"%";applyNnSize();
+  $("setTyp").value=prefs.typSize;$("setTypVal").textContent=prefs.typSize+"%";
   $("setImg").value=prefs.imgSize;$("setImgVal").textContent=prefs.imgSize+"%";applyImgSize();
   $("setMargin").value=prefs.readMargin;$("setMarginVal").textContent=prefs.readMargin+"%";
   document.documentElement.style.setProperty("--read-margin",prefs.readMargin);
@@ -8480,6 +8626,7 @@ function wire(){
     document.documentElement.style.setProperty("--read-margin",prefs.readMargin);markDirty();
   });
   $("setD2").addEventListener("input",e=>{prefs.d2Size=+e.target.value;$("setD2Val").textContent=prefs.d2Size+"%";applyNnSize();markDirty();});
+  $("setTyp").addEventListener("input",e=>{prefs.typSize=+e.target.value;$("setTypVal").textContent=prefs.typSize+"%";applyNnSize();markDirty();});
   $("setLn").addEventListener("change",e=>{prefs.lineNumbers=e.target.checked;editorPane.classList.toggle("no-ln",!prefs.lineNumbers);if(activeNote())buildHighlight();markDirty();sfx("toggle");});
   $("setCrt").addEventListener("change",e=>{prefs.crt=e.target.checked;document.documentElement.classList.toggle("no-crt",!prefs.crt);markDirty();sfx("toggle");});
   $("setSnd").addEventListener("change",e=>{ensureAudio();prefs.sound=e.target.checked;syncSoundUI();markDirty();sfx("toggle");});
