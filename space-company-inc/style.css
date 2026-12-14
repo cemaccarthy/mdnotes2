@@ -1,0 +1,5 @@
+/* Space Company's own small helpers (colours now come from css/app.css) */
+.pointer:hover{cursor:pointer;}
+.default,.disabled{cursor:default !important;}
+.no-select{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;}
+.theader{font-size:1.1rem;}

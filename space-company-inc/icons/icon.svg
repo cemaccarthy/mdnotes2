@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101833"/><stop offset="1" stop-color="#070a16"/></linearGradient>
+    <linearGradient id="brG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ef2ff"/><stop offset=".55" stop-color="#7c9bff"/><stop offset="1" stop-color="#c77dff"/></linearGradient>
+    <linearGradient id="flG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff7a59"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".45" r=".55"><stop offset="0" stop-color="#6b8cff" stop-opacity=".35"/><stop offset="1" stop-color="#6b8cff" stop-opacity="0"/></radialGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgG)"/>
+  <circle cx="256" cy="236" r="230" fill="url(#glow)"/>
+  <g fill="#e9f7ff" opacity=".7"><circle cx="110" cy="120" r="5"/><circle cx="402" cy="96" r="4"/><circle cx="420" cy="300" r="5"/><circle cx="96" cy="330" r="4"/><circle cx="380" cy="190" r="3"/></g>
+  <g fill="none" stroke="url(#brG)" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke-width="26" opacity=".35" filter="url(#soft)">
+      <path d="M256 62C318 112 336 196 330 330H182C176 196 194 112 256 62Z"/>
+    </g>
+    <path stroke-width="18" d="M256 62C318 112 336 196 330 330H182C176 196 194 112 256 62Z"/>
+    <path stroke-width="16" d="M186 252L132 312V372L184 336"/>
+    <path stroke-width="16" d="M326 252L380 312V372L328 336"/>
+    <path stroke-width="14" d="M256 300V372"/>
+    <path stroke-width="12" d="M212 126H300"/>
+    <circle stroke-width="16" cx="256" cy="200" r="34"/>
+    <path stroke-width="16" d="M214 330V356H298V330"/>
+  </g>
+  <path d="M226 368C232 410 244 432 256 458C268 432 280 410 286 368Z" fill="url(#flG)"/>
+  <path d="M226 368C232 410 244 432 256 458C268 432 280 410 286 368Z" fill="#ffb45e" opacity=".6" filter="url(#soft)"/>
+  <circle cx="256" cy="200" r="16" fill="#e9f7ff"/>
+  <circle cx="256" cy="200" r="22" fill="#5ef2ff" opacity=".55" filter="url(#soft)"/>
+</svg>
