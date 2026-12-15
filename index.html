@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v5.1
+  mdnotes — a markdown notes console for iPad  ·  v5.2
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -1170,7 +1170,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v5.1</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v5.2</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1404,7 +1404,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v5.1 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v5.2 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -5754,6 +5754,41 @@ function typErrText(diags){
     return(Number.isFinite(ln)&&ln-pre>=0?`line ${ln-pre+1}: `:"")+msg;
   }).join("\n")||"Typst couldn't typeset this block";
 }
+/* Things placed outside Typst's page (text overlaid with place() or dx/dy, say) are drawn past its edges.
+   Read view lets them spill over, but a PDF (and the block's box) would cut them off, so the drawing
+   is measured and its box grown to hold everything drawn, with a little room for strokes. */
+function typFit(svg){
+  const host=document.createElement("div");
+  host.style.cssText="position:absolute;left:-100000px;top:0;visibility:hidden;pointer-events:none";
+  host.innerHTML=svg;document.body.appendChild(host);
+  try{
+    const sv=host.querySelector("svg");if(!sv)return svg;
+    const w=parseFloat(sv.getAttribute("width")),h=parseFloat(sv.getAttribute("height"));if(!w||!h)return svg;
+    const vb=(sv.getAttribute("viewBox")||`0 0 ${w} ${h}`).trim().split(/[\s,]+/).map(Number);
+    if(vb.length!==4||!vb[2]||!vb[3])return svg;
+    /* measured at its own size: the app's icon rule would otherwise squeeze every svg to 18px */
+    const st0=sv.getAttribute("style");
+    sv.style.setProperty("width",w+"px","important");sv.style.setProperty("height",h+"px","important");
+    sv.style.setProperty("max-width","none","important");sv.style.setProperty("max-height","none","important");
+    const R=sv.getBoundingClientRect();if(!R.width||!R.height)return svg;
+    const kx=vb[2]/R.width,ky=vb[3]/R.height;
+    let x0=vb[0],y0=vb[1],x1=vb[0]+vb[2],y1=vb[1]+vb[3],grew=false;
+    sv.querySelectorAll("path,use,image,text,rect,circle,ellipse,line,polyline,polygon").forEach(n=>{
+      if(n.closest("defs,symbol,clipPath,mask,pattern,marker"))return;
+      const r=n.getBoundingClientRect();if(!r.width&&!r.height)return;
+      const a=vb[0]+(r.left-R.left)*kx,b=vb[1]+(r.top-R.top)*ky,c=vb[0]+(r.right-R.left)*kx,d=vb[1]+(r.bottom-R.top)*ky;
+      if(a<x0){x0=a;grew=true;}if(b<y0){y0=b;grew=true;}if(c>x1){x1=c;grew=true;}if(d>y1){y1=d;grew=true;}
+    });
+    if(st0==null)sv.removeAttribute("style");else sv.setAttribute("style",st0);
+    if(!grew)return svg;
+    const pad=2;x0-=pad;y0-=pad;x1+=pad;y1+=pad;
+    const f=v=>+v.toFixed(3),nw=f((x1-x0)*w/vb[2]),nh=f((y1-y0)*h/vb[3]);
+    sv.setAttribute("viewBox",`${f(x0)} ${f(y0)} ${f(x1-x0)} ${f(y1-y0)}`);
+    sv.setAttribute("width",nw);sv.setAttribute("height",nh);
+    return sv.outerHTML;
+  }catch(e){return svg;}
+  finally{host.remove();}
+}
 /* raw SVG (black ink); one compile at a time */
 function typSvg(code){
   if(TYP_CACHE.has(code))return Promise.resolve(TYP_CACHE.get(code));
@@ -5768,9 +5803,10 @@ function typSvg(code){
     if(!r||!r.result)throw new Error(typErrText(r&&r.diagnostics));
     /* drop the renderer's script and its HTML text-selection layer: only the drawing is kept, so it also loads as an image */
     const svg=(await eng.$t.svg({vectorData:r.result})).replace(/<script[\s\S]*?<\/script>/gi,"").replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi,"");
+    const full=typFit(svg);
     if(TYP_CACHE.size>=40)TYP_CACHE.delete(TYP_CACHE.keys().next().value);
-    TYP_CACHE.set(code,svg);
-    return svg;
+    TYP_CACHE.set(code,full);
+    return full;
   });
   TYP_Q=job.catch(()=>{});
   return job;
@@ -7079,7 +7115,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v5.1 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v5.2 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;

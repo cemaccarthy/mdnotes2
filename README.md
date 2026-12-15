@@ -1,5 +1,7 @@
 # mdnotes
 
+**New in v5.2:** **Typst overlays no longer get cut off in PDFs.** Anything a Typst block draws outside its own page (for example text placed over a music score with `place()` or `dx`/`dy`) is now kept in PDFs, just as Read view shows it, and the block's box in Read view grows to fit it.
+
 **New in v5.1:** **Syntax colours in Read view and PDFs.** Code blocks are now coloured in Read view and in exported PDFs, the same way Write mode colours them (keywords, strings, comments, numbers, functions — and Typst, nomnoml and D2 blocks too). Blocks with no language, or marked `text`, stay plain. For PDFs, choose the palette in Settings → PDF → Code → **Syntax colours**: *Print colours* (the default, made for white paper), *The app theme's colours* (best with a light theme), or *Off* for one colour.
 
 **New in v5.0:** **Typst 0.15.** Typst blocks are now typeset by Typst 0.15.1 (typst.ts 0.8.0-rc4), with the matching Typst fonts. The new engine downloads once the first time a note uses Typst after updating.
