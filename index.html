@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v5.2
+  mdnotes — a markdown notes console for iPad  ·  v5.3
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -1170,7 +1170,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v5.2</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v5.3</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1404,7 +1404,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v5.2 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v5.3 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -6149,9 +6149,12 @@ const PDF_CTL=[
   {k:"pdfTableHead",t:"sw",l:"Shade the header row",d:true},
   {k:"pdfTableZebra",t:"sw",l:"Stripe alternate rows",d:false},
   {k:"pdfCTable",t:"clr",l:"Shading colour",d:"#f1f2f4"},
-  {s:"IMAGES & DIAGRAMS"},
+  {s:"PHOTOS & IMAGES"},
+  {k:"pdfImgSize",t:"rng",l:"Width",h:"share of the text width",d:100,min:10,max:100,step:5,u:"%"},
+  {k:"pdfImgMaxH",t:"rng",l:"Height limit",h:"share of the page height, for tall photos",d:100,min:15,max:100,step:5,u:"%"},
+  {k:"pdfImgUp",t:"sw",l:"Enlarge small images to that width",d:false},
+  {s:"DIAGRAMS"},
   {k:"pdfNomnoml",t:"sw",l:"Draw diagrams (nomnoml, D2, Typst)",d:true},
-  {k:"pdfImgSize",t:"rng",l:"Image size",d:100,min:20,max:100,step:5,u:"%"},
   {k:"pdfNnSize",t:"rng",l:"nomnoml diagrams",d:50,min:20,max:100,step:5,u:"%"},
   {k:"pdfD2Size",t:"rng",l:"D2 diagrams",d:50,min:20,max:100,step:5,u:"%"},
   {k:"pdfTypSize",t:"rng",l:"Typst blocks",h:"50% prints at Typst's own size",d:50,min:20,max:100,step:5,u:"%"},
@@ -6339,6 +6342,7 @@ function renderPdfPreview(){
 <div style="margin:0 0 ${gap}px"><div style="padding-left:${P.pdfListIndent*k}px;position:relative"><span style="position:absolute;left:0;color:${c(S.bullet)}">${bch}</span>A list item</div><div style="padding-left:${P.pdfListIndent*k}px;position:relative"><span style="position:absolute;left:0;color:${c(S.bullet)}">2.</span>A numbered item</div></div>
 <div style="${qs}padding:3px 8px;margin:0 0 ${gap}px;${P.pdfQuoteItalic?"font-style:italic;":""}">A quote stands out like this.</div>
 <div style="font-family:${mono};font-size:${P.pdfCodeSize}%;${cbs}${col(S.code)};padding:3px 6px;margin:0 0 ${gap}px;line-height:1.4;white-space:pre">${P.pdfCodeNums?`<span style="color:#999">1 </span>`:""}${pcode("let x = 1;")}\n${P.pdfCodeNums?`<span style="color:#999">2 </span>`:""}${pcode("print(x) // done")}</div>
+<div title="A photo" style="width:${P.pdfImgSize}%;max-width:100%;aspect-ratio:3/2;max-height:${Math.max(18,P.pdfImgMaxH*1.6)}px;margin:0 auto ${gap}px;border-radius:2px;background:linear-gradient(#9cc3e6 0 58%,#6d9b5a 58%);position:relative;overflow:hidden"><div style="position:absolute;width:16%;aspect-ratio:1;border-radius:50%;background:#f5d76e;left:66%;top:14%"></div></div>
 <table style="border-collapse:collapse;font-size:.88em;${grid==="outer"?`border:${bd};`:""}"><tr>${td(0,0,1)}Name</th>${td(0,1,1)}Qty</th></tr><tr>${td(1,0)}Pens</td>${td(1,1)}4</td></tr><tr>${td(2,0)}Ink</td>${td(2,1)}2</td></tr></table>
 </div>${loading?'<div class="pp-load">loading font…</div>':""}`;
 }
@@ -6713,9 +6717,10 @@ async function drawImageBlock(doc,imgEl,x,w,o){
   try{
     const jpg=await toJpeg(src);
     const maxH=doc.H-doc.margin*2-20;
-    /* PDF → Image size: a share of the text width, never enlarged past the image's own size */
-    const pct=Math.min(100,Math.max(20,+prefs.pdfImgSize||100));
-    const scale=Math.min(w*pct/100/jpg.w,maxH/jpg.h,1);
+    /* PDF → Photos & images: a share of the text width and of the page height; small images keep
+       their own size unless "Enlarge small images" is on */
+    const pct=Math.min(100,Math.max(10,+prefs.pdfImgSize||100)),hpct=Math.min(100,Math.max(15,+prefs.pdfImgMaxH||100));
+    const scale=Math.min(w*pct/100/jpg.w,maxH*hpct/100/jpg.h,prefs.pdfImgUp?Infinity:1);
     const dw=jpg.w*scale,dh=jpg.h*scale;
     placeJpeg(doc,jpg,x+(w-dw)/2,dw,dh,o);
   }catch(e){
@@ -6925,10 +6930,15 @@ async function drawBlock(doc,el,x,w,o){
     return;
   }
   if(tag==="P"){
-    if(el.children.length===1&&el.children[0].tagName==="IMG"){await drawImageBlock(doc,el.children[0],x,w,o);return;}
-    const runs=runsOf(el,o,bs,false,o.color||null),ind=PDFX.indent*bs;
+    /* photos in a paragraph are drawn as pictures, after any text the paragraph also holds */
+    const imgs=[...el.querySelectorAll("img")];
+    if(imgs.length&&!el.textContent.trim()){for(const im of imgs)await drawImageBlock(doc,im,x,w,o);return;}
+    let src=el;
+    if(imgs.length){src=el.cloneNode(true);src.querySelectorAll("img").forEach(n=>n.remove());}
+    const runs=runsOf(src,o,bs,false,o.color||null),ind=PDFX.indent*bs;
     drawLines(doc,layoutRuns(runs,w,ind),x,bs*PDFX.lineMul,bs,o.color||S.ink,o.barX,PDFX.align==="justify"?w:0,{indent:ind,align:PDFX.align,w});
     doc.y-=PDFX.paraGap;
+    for(const im of imgs){await drawImageBlock(doc,im,x,w,o);doc.y-=PDFX.paraGap;}
     return;
   }
   if(el.classList&&el.classList.contains("cb")){
@@ -7115,7 +7125,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v5.2 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v5.3 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;

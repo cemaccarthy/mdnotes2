@@ -1,5 +1,7 @@
 # mdnotes
 
+**New in v5.3:** **Photo sizes in PDFs.** Settings → PDF now has its own **Photos & images** section: **Width** (a share of the text width), **Height limit** (a share of the page height, so tall phone photos don't take a whole page) and **Enlarge small images to that width**. The live preview shows a sample photo at the chosen size. Also fixed: a paragraph with both text and a photo no longer loses its text in the PDF.
+
 **New in v5.2:** **Typst overlays no longer get cut off in PDFs.** Anything a Typst block draws outside its own page (for example text placed over a music score with `place()` or `dx`/`dy`) is now kept in PDFs, just as Read view shows it, and the block's box in Read view grows to fit it.
 
 **New in v5.1:** **Syntax colours in Read view and PDFs.** Code blocks are now coloured in Read view and in exported PDFs, the same way Write mode colours them (keywords, strings, comments, numbers, functions — and Typst, nomnoml and D2 blocks too). Blocks with no language, or marked `text`, stay plain. For PDFs, choose the palette in Settings → PDF → Code → **Syntax colours**: *Print colours* (the default, made for white paper), *The app theme's colours* (best with a light theme), or *Off* for one colour.
