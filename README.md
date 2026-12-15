@@ -1,5 +1,7 @@
 # mdnotes
 
+**New in v5.1:** **Syntax colours in Read view and PDFs.** Code blocks are now coloured in Read view and in exported PDFs, the same way Write mode colours them (keywords, strings, comments, numbers, functions — and Typst, nomnoml and D2 blocks too). Blocks with no language, or marked `text`, stay plain. For PDFs, choose the palette in Settings → PDF → Code → **Syntax colours**: *Print colours* (the default, made for white paper), *The app theme's colours* (best with a light theme), or *Off* for one colour.
+
 **New in v5.0:** **Typst 0.15.** Typst blocks are now typeset by Typst 0.15.1 (typst.ts 0.8.0-rc4), with the matching Typst fonts. The new engine downloads once the first time a note uses Typst after updating.
 
 **New in v4.9:** **Typst blocks.** Write a code block that starts with ` ```typst ` (or ` ```typ `) and Read view and PDFs show it typeset by [Typst](https://typst.app): maths, tables, styled text and **syntax trees**. For a tree, import the `syntree` package from Typst Universe:

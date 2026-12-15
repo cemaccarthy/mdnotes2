@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v5.0
+  mdnotes — a markdown notes console for iPad  ·  v5.1
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -1170,7 +1170,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v5.0</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v5.1</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1404,7 +1404,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v5.0 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v5.1 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -5241,6 +5241,19 @@ function hlD2(src,st){
   }
   return out;
 }
+/* ---- the same colouring for Read view and PDFs: a whole block → highlighted HTML, line by line
+   exactly as Write mode colours it. Blocks with no language (or plain text) stay plain. ---- */
+const PLAIN_LANGS=new Set(["","text","txt","plain","plaintext","md","markdown"]);
+function hlBlock(code,lang){
+  const lg=(lang||"").toLowerCase(),ls=code.split("\n");
+  if(PLAIN_LANGS.has(lg))return esc(code);
+  const nm=lg==="nomnoml"?nmNew():null,dd=lg==="d2"?{block:false}:null,ty=/^typ(st)?$/.test(lg)?{math:false}:null;
+  return ls.map(raw=>nm?hlNomnoml(raw,nm):dd?hlD2(raw,dd):ty?hlTypst(raw,ty):hlCode(raw,lang)).join("\n");
+}
+/* each colour class → its role in a palette, and the classes drawn bold / italic (as in the CSS) */
+const SYN_ROLE={"tk-c":"com","tk-str":"str","tk-key":"key","tk-tag":"tag","tk-num":"num","tk-kw":"kw","tk-fn":"fn","tk-pu":"punc",
+  "nm-b":"punc","nm-n":"fn","nm-t":"tag","nm-p":"punc","nm-v":"kw","nm-ty":"key","nm-a":"kw","nm-l":"str","nm-num":"num","nm-c":"com","nm-dh":"punc","nm-dk":"key","nm-dv":"str"};
+const SYN_STYLE={"tk-c":"i","nm-c":"i","nm-t":"i","nm-b":"b","nm-n":"b","nm-v":"b","nm-a":"b"};
 const ta=$("ta"),hl=$("hl"),linesEl=$("lines"),editorPane=$("editorPane");
 function buildHighlight(){
   const v=ta.value,ls=v.split("\n");
@@ -5858,18 +5871,18 @@ function renderMD(src,off=0){
       i++;
       const code=buf.join("\n"),ci=CODE_STORE.push(code)-1;
       if(lang.toLowerCase()==="d2"){
-        out.push(`<div class="cb nn d2" data-di="${DIAG_N}"><div class="cb-h"><span>d2</span>${diagSizeBtn(DIAG_N++)}<button class="cb-copy" type="button" data-ci="${ci}">${IC.copy}<span>copy</span></button></div><div class="nn-view" data-ci="${ci}"></div><pre class="nn-src"><code>${esc(code)}</code></pre></div>`);
+        out.push(`<div class="cb nn d2" data-di="${DIAG_N}"><div class="cb-h"><span>d2</span>${diagSizeBtn(DIAG_N++)}<button class="cb-copy" type="button" data-ci="${ci}">${IC.copy}<span>copy</span></button></div><div class="nn-view" data-ci="${ci}"></div><pre class="nn-src"><code>${hlBlock(code,"d2")}</code></pre></div>`);
         continue;
       }
       if(/^typ(st)?$/i.test(lang)){
-        out.push(`<div class="cb nn typ" data-di="${DIAG_N}"><div class="cb-h"><span>typst</span>${diagSizeBtn(DIAG_N++)}<button class="cb-copy" type="button" data-ci="${ci}">${IC.copy}<span>copy</span></button></div><div class="nn-view" data-ci="${ci}"></div><pre class="nn-src"><code>${esc(code)}</code></pre></div>`);
+        out.push(`<div class="cb nn typ" data-di="${DIAG_N}"><div class="cb-h"><span>typst</span>${diagSizeBtn(DIAG_N++)}<button class="cb-copy" type="button" data-ci="${ci}">${IC.copy}<span>copy</span></button></div><div class="nn-view" data-ci="${ci}"></div><pre class="nn-src"><code>${hlBlock(code,"typst")}</code></pre></div>`);
         continue;
       }
       if(lang.toLowerCase()==="nomnoml"){
-        out.push(`<div class="cb nn" data-di="${DIAG_N}"><div class="cb-h"><span>nomnoml</span>${diagSizeBtn(DIAG_N++)}<button class="cb-copy" type="button" data-ci="${ci}">${IC.copy}<span>copy</span></button></div><div class="nn-view" data-ci="${ci}"></div><pre class="nn-src"><code>${esc(code)}</code></pre></div>`);
+        out.push(`<div class="cb nn" data-di="${DIAG_N}"><div class="cb-h"><span>nomnoml</span>${diagSizeBtn(DIAG_N++)}<button class="cb-copy" type="button" data-ci="${ci}">${IC.copy}<span>copy</span></button></div><div class="nn-view" data-ci="${ci}"></div><pre class="nn-src"><code>${hlBlock(code,"nomnoml")}</code></pre></div>`);
         continue;
       }
-      out.push(`<div class="cb"><div class="cb-h"><span>${esc(lang||"text")}</span><button class="cb-copy" type="button" data-ci="${ci}">${IC.copy}<span>copy</span></button></div><pre><code>${esc(code)}</code></pre></div>`);
+      out.push(`<div class="cb"><div class="cb-h"><span>${esc(lang||"text")}</span><button class="cb-copy" type="button" data-ci="${ci}">${IC.copy}<span>copy</span></button></div><pre><code>${hlBlock(code,lang)}</code></pre></div>`);
       continue;
     }
     if(m=raw.match(/^(#{1,6})\s+(.*)$/)){const n=m[1].length;out.push(`<h${n}>${inlR(m[2])}</h${n}>`);i++;continue;}
@@ -6087,6 +6100,7 @@ const PDF_CTL=[
   {k:"pdfCode",t:"sel",l:"Code blocks",d:"shaded",o:Object.entries(PDF_CODESTYLES)},
   {k:"pdfCodeNums",t:"sw",l:"Line numbers in code blocks",d:false},
   {k:"pdfCodeLang",t:"sw",l:"Show the language above code blocks",d:true},
+  {k:"pdfSyntax",t:"sel",l:"Syntax colours",h:"as in Write and Read",d:"print",o:[["print","Print colours"],["theme","The app theme's colours"],["off","Off (one colour)"]]},
   {k:"pdfCCode",t:"clr",l:"Code text",d:"",auto:"text"},
   {k:"pdfCCodeBg",t:"clr",l:"Code background",d:"#f3f3f5"},
   {s:"QUOTES"},
@@ -6203,6 +6217,26 @@ function syncPdfUI(){
   renderPdfPreview();
 }
 
+/* syntax colours for code in PDFs: GitHub-light shades that read well on paper, or the app theme's own */
+const PDF_SYN_PRINT={com:"#6e7781",str:"#0a3069",key:"#0550ae",tag:"#116329",num:"#0550ae",kw:"#cf222e",fn:"#8250df",punc:"#57606a"};
+function pdfSynHex(P){
+  if(P.pdfSyntax==="off")return null;
+  if(P.pdfSyntax!=="theme")return PDF_SYN_PRINT;
+  const cs=getComputedStyle(document.documentElement),o={};
+  for(const k in PDF_SYN_PRINT)o[k]=cs.getPropertyValue("--syn-"+k).trim()||PDF_SYN_PRINT[k];
+  return o;
+}
+/* the text of a highlighted <code> as lines of [text, colour class] */
+function codeTokens(codeEl){
+  const lines=[[]];
+  const walk=(n,cls)=>n.childNodes.forEach(ch=>{
+    if(ch.nodeType===3)ch.nodeValue.split("\n").forEach((t,k)=>{if(k)lines.push([]);if(t)lines[lines.length-1].push([t,cls]);});
+    else if(ch.nodeType===1)walk(ch,[...ch.classList].find(c=>SYN_ROLE[c])||cls);
+  });
+  walk(codeEl,"");
+  if(lines.length>1&&!lines[lines.length-1].length)lines.pop();
+  return lines;
+}
 /* ---- the colours and measures an export uses ---- */
 function pdfStyle(P){
   const H=v=>hex2pdf(v),text=P.pdfCText||"#1a1a1c";
@@ -6214,6 +6248,7 @@ function pdfStyle(P){
     code:P.pdfCCode?H(P.pdfCCode):null,codeBg:H(P.pdfCCodeBg||"#f3f3f5"),bar:H(P.pdfCQuoteBar||"#737378"),quoteBg:H(P.pdfCQuoteBg||"#f3f3f5"),
     bullet:P.pdfCBullet?H(P.pdfCBullet):GRAY,bulletSet:!!P.pdfCBullet,rule:P.pdfCRule?H(P.pdfCRule):LIGHT,table:H(P.pdfCTable||"#f1f2f4"),footer:H(P.pdfCFooter||"#737378"),
     hls:Object.fromEntries(PDF_HLS.map(([id])=>[id,H(P["pdfHl"+id])]))};
+  const syn=pdfSynHex(P);st.syn=syn?Object.fromEntries(Object.entries(syn).map(([k,v])=>[k,H(v)])):null;
   st.hl=st.hls.yellow;
   return st;
 }
@@ -6256,6 +6291,8 @@ function renderPdfPreview(){
   const al=P.pdfAlign==="justify"?"justify":P.pdfAlign;
   const ind=P.pdfIndent?`text-indent:${P.pdfIndent}em;`:"";
   const gap=P.pdfParaGap*k;
+  const syn=pdfSynHex(P);
+  const pcode=t=>syn?hlCode(t,"js").replace(/<span class="([\w-]+)">/g,(m,k)=>`<span style="color:${syn[SYN_ROLE[k]]||"inherit"}${SYN_STYLE[k]==="i"?";font-style:italic":SYN_STYLE[k]==="b"?";font-weight:700":""}">`):esc(t);
   const loading=[...PREVIEW_FONTS.values()].includes("loading");
   el.style.background=S.paperHex;
   el.innerHTML=`<div class="pp-page" style="padding:10px ${padX}%;font-family:${body};font-size:${bs}px;line-height:${P.pdfLineMul};color:${tc}">
@@ -6265,7 +6302,7 @@ function renderPdfPreview(){
 <div style="font-family:${head};font-size:${16.5*hs*bs/11}px;line-height:1.3;font-weight:${hw};${col(S.head)};text-align:${P.pdfHeadAlign};${hcase}${rule(P.pdfRule2)}margin:${P.pdfHeadSpace*k*.6}px 0 ${Math.max(3,gap*.6)}px">A section</div>
 <div style="margin:0 0 ${gap}px"><div style="padding-left:${P.pdfListIndent*k}px;position:relative"><span style="position:absolute;left:0;color:${c(S.bullet)}">${bch}</span>A list item</div><div style="padding-left:${P.pdfListIndent*k}px;position:relative"><span style="position:absolute;left:0;color:${c(S.bullet)}">2.</span>A numbered item</div></div>
 <div style="${qs}padding:3px 8px;margin:0 0 ${gap}px;${P.pdfQuoteItalic?"font-style:italic;":""}">A quote stands out like this.</div>
-<div style="font-family:${mono};font-size:${P.pdfCodeSize}%;${cbs}${col(S.code)};padding:3px 6px;margin:0 0 ${gap}px;line-height:1.4;white-space:pre">${P.pdfCodeNums?`<span style="color:#999">1 </span>`:""}let x = 1;\n${P.pdfCodeNums?`<span style="color:#999">2 </span>`:""}print(x)</div>
+<div style="font-family:${mono};font-size:${P.pdfCodeSize}%;${cbs}${col(S.code)};padding:3px 6px;margin:0 0 ${gap}px;line-height:1.4;white-space:pre">${P.pdfCodeNums?`<span style="color:#999">1 </span>`:""}${pcode("let x = 1;")}\n${P.pdfCodeNums?`<span style="color:#999">2 </span>`:""}${pcode("print(x) // done")}</div>
 <table style="border-collapse:collapse;font-size:.88em;${grid==="outer"?`border:${bd};`:""}"><tr>${td(0,0,1)}Name</th>${td(0,1,1)}Qty</th></tr><tr>${td(1,0)}Pens</td>${td(1,1)}4</td></tr><tr>${td(2,0)}Ink</td>${td(2,1)}2</td></tr></table>
 </div>${loading?'<div class="pp-load">loading font…</div>':""}`;
 }
@@ -6681,26 +6718,39 @@ async function drawNomnoml(doc,el,x,w,o){
 function drawCodeBlock(doc,el,x,w,o){
   const S=PDFX.sty,style=PDFX.codeStyle;
   const codeEl=el.querySelector("code");
-  const text=codeEl?codeEl.textContent.replace(/\n$/,""):"";
+  const src=codeEl?codeTokens(codeEl):[[]],syn=S.syn;
   const langEl=el.querySelector(".cb-h span");
   const lang=langEl?langEl.textContent:"";
   const size=Math.max(6,o.bodySize*PDFX.codeSize),lh=size*1.38,pad=style==="plain"?4:8;
   const ink=S.code||S.ink,face=pdfFontName("mono",false,false);
   if(PDFX.codeLang&&lang&&lang!=="text"){doc.ensure(12+lh);doc.text(lang.toUpperCase(),x,doc.y-8,7.5,"F1",S.gray);doc.y-=12;}
-  const src=text.split("\n"),charW=measure("M","mono",size,false,false)||size*.6;
+  const charW=measure("M","mono",size,false,false)||size*.6;
   const gut=PDFX.codeNums?(String(src.length).length+1)*charW+4:0;
   const inX=x+pad+(style==="bar"?2:0);
   const perLine=Math.max(8,Math.floor((w-pad*2-gut-(style==="bar"?2:0))/charW));
   doc.ensure(pad+lh);
   const m=doc.mark();
   doc.y-=pad;
-  src.forEach((raw,n)=>{
-    const chunks=raw.length?raw.match(new RegExp(`.{1,${perLine}}`,"g"))||[""]:[""];
-    chunks.forEach((ln,j)=>{
+  src.forEach((toks,n)=>{
+    /* long lines wrap every perLine characters; each piece keeps its colour */
+    const rows=[[]];let used=0;
+    for(const[t,c]of toks){
+      for(let k=0;k<t.length;){
+        if(used>=perLine){rows.push([]);used=0;}
+        const take=Math.min(perLine-used,t.length-k);
+        rows[rows.length-1].push([t.slice(k,k+take),c]);used+=take;k+=take;
+      }
+    }
+    rows.forEach((row,j)=>{
       doc.ensure(lh);
       const by=doc.y-size*.82-(lh-size)*.35;
       if(gut&&j===0){const t=String(n+1);doc.text(t,inX+gut-4-measure(t,"mono",size,false,false),by,size,face,S.light);}
-      doc.text(ln,inX+gut,by,size,face,ink);
+      let cx=inX+gut;
+      for(const[t,c]of row){
+        const role=syn&&SYN_ROLE[c],st=syn?SYN_STYLE[c]:"",b=st==="b",i=st==="i";
+        doc.text(t,cx,by,size,b||i?pdfFontName("mono",b,i):face,role?syn[role]:ink);
+        cx+=measure(t,"mono",size,b,i);
+      }
       doc.y-=lh;
     });
   });
@@ -7029,7 +7079,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v5.0 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v5.1 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;
