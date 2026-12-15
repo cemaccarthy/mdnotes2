@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v4.9
+  mdnotes — a markdown notes console for iPad  ·  v5.0
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -1170,7 +1170,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v4.9</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v5.0</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1404,7 +1404,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v4.9 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v5.0 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -5706,15 +5706,15 @@ async function drawD2(doc,el,x,w,o){
     return true;
   }catch(e){return false;}
 }
-/* ---- Typst blocks. The Typst compiler (WebAssembly, about 28 MB) and its fonts are fetched the first
+/* ---- Typst blocks (Typst 0.15.1, via typst.ts 0.8.0-rc4). The Typst compiler (WebAssembly, about 28 MB) and its fonts are fetched the first
    time a note needs them and kept in the browser's cache, so they then work offline. Packages from
    Typst Universe (e.g. @preview/syntree) are fetched from packages.typst.org when a block imports one. ---- */
 const TYP_NPM="https://cdn.jsdelivr.net/npm/@myriaddreamin/";
-const TYP_JS=TYP_NPM+"typst.ts@0.7.0/dist/esm/contrib/all-in-one-lite.bundle.js";
-const TYP_CC=TYP_NPM+"typst-ts-web-compiler@0.7.0/pkg/typst_ts_web_compiler_bg.wasm";
-const TYP_RR=TYP_NPM+"typst-ts-renderer@0.7.0/pkg/typst_ts_renderer_bg.wasm";
+const TYP_JS=TYP_NPM+"typst.ts@0.8.0-rc4/dist/esm/contrib/all-in-one-lite.bundle.js";
+const TYP_CC=TYP_NPM+"typst-ts-web-compiler@0.8.0-rc4/pkg/typst_ts_web_compiler_bg.wasm";
+const TYP_RR=TYP_NPM+"typst-ts-renderer@0.8.0-rc4/pkg/typst_ts_renderer_bg.wasm";
 const TYP_FONTS=["LibertinusSerif-Regular.otf","LibertinusSerif-Bold.otf","LibertinusSerif-Italic.otf","LibertinusSerif-BoldItalic.otf","NewCMMath-Regular.otf","DejaVuSansMono.ttf","DejaVuSansMono-Bold.ttf"]
-  .map(f=>"https://cdn.jsdelivr.net/gh/typst/typst-assets@v0.13.1/files/fonts/"+f);
+  .map(f=>"https://cdn.jsdelivr.net/gh/typst/typst-assets@v0.15.0/files/fonts/"+f);
 /* every block starts on a page that fits its content; a block's own #set page(…) still wins */
 const TYP_PRE="#set page(width: auto, height: auto, margin: 6pt, fill: none)\n";
 let TYPP=null,TYP_Q=Promise.resolve();const TYP_CACHE=new Map();
@@ -7029,7 +7029,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v4.9 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v5.0 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;
