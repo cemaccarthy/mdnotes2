@@ -1,5 +1,7 @@
 # mdnotes
 
+**New in v5.4:** **Space below headings in PDFs.** Settings → PDF → Headings has a new **Space below** slider (0–32 pt, default 6 pt, as before) next to **Space above**, and the live preview follows it.
+
 **New in v5.3:** **Photo sizes in PDFs.** Settings → PDF now has its own **Photos & images** section: **Width** (a share of the text width), **Height limit** (a share of the page height, so tall phone photos don't take a whole page) and **Enlarge small images to that width**. The live preview shows a sample photo at the chosen size. Also fixed: a paragraph with both text and a photo no longer loses its text in the PDF.
 
 **New in v5.2:** **Typst overlays no longer get cut off in PDFs.** Anything a Typst block draws outside its own page (for example text placed over a music score with `place()` or `dx`/`dy`) is now kept in PDFs, just as Read view shows it, and the block's box in Read view grows to fit it.
