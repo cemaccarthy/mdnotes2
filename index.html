@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v5.4
+  mdnotes — a markdown notes console for iPad  ·  v5.5
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -831,6 +831,10 @@ html[data-group="crt"] .nm{color:inherit;font-weight:inherit;font-style:inherit;
 .md .cb.nn .nn-view:empty{display:none;}
 .md .cb.typ .nn-view{padding:12px 14px;}
 .md .cb.typ .nn-view svg{overflow:visible;}
+#previewPane .cb.typ .nn-view{touch-action:pan-x pan-y;}
+.cb-zoom{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:var(--accent);padding:2px 7px;border-radius:5px;border:1px solid var(--border);margin-right:4px;font-variant-numeric:tabular-nums;}
+.cb-zoom[hidden]{display:none;}
+.cb-zoom:hover{border-color:var(--accent);}
 .md .cb.d2 .d2-wait,.md .cb.typ .d2-wait{padding:18px;font-size:11.5px;color:var(--muted);text-align:center;}
 .md .cb.nn .nn-msg{padding:8px 14px;font-size:11.5px;color:var(--red);border-bottom:1px solid var(--border);text-align:left;white-space:pre-wrap;}
 .md .cb.nn .nn-load{padding:14px;font-size:11.5px;color:var(--muted);}
@@ -1170,7 +1174,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v5.4</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v5.5</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1404,7 +1408,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v5.4 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v5.5 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -5601,9 +5605,10 @@ function openDiagPop(btn){
 function nnSizeSvg(sv){
   const box=sv.closest(".cb.nn"),own=diagOwn(box);
   const pct=own??diagDefault(box),w=+sv.dataset.w||0;
-  sv.style.width=pct+"%";
+  const typ=box&&box.classList.contains("typ"),z=typ?typZoomOf(box):1;
+  sv.style.width=pct*z+"%";
   /* Typst measures in points: at 50% its text is about the size of reading text */
-  sv.style.maxWidth=w?Math.round(box&&box.classList.contains("typ")?w*pct/50*1.45:w*pct/25)+"px":"none";
+  sv.style.maxWidth=w?Math.round(typ?w*pct/50*1.45*z:w*pct/25)+"px":"none";
 }
 function imgSizeEl(im){
   const pct=Math.min(100,Math.max(20,+prefs.imgSize||100));
@@ -5821,6 +5826,7 @@ function putTyp(view,svg){
     if(!sv.getAttribute("viewBox"))sv.setAttribute("viewBox",`0 0 ${w} ${h}`);
     sv.dataset.w=w;sv.removeAttribute("width");sv.removeAttribute("height");sv.style.height="auto";nnSizeSvg(sv);
   }
+  const box=view.closest(".cb.typ");if(box)typZoomBadge(box);
 }
 function renderTypstIn(root){
   const views=(root||document).querySelectorAll(".md .cb.typ .nn-view");
@@ -5837,6 +5843,82 @@ function renderTypstIn(root){
       m.textContent=(e&&e.load?"":"typst error: ")+(e&&e.message?e.message:e);
       view.after(m);
     });
+  });
+}
+/* ---- Zooming a Typst block in Read view: pinch on a trackpad or touch screen, or shift + scroll.
+   The drawing is vector, so it is re-laid out at the new size and stays sharp; a zoomed block scrolls
+   sideways inside its box. The zoom is kept per block (by its code) until the app is reloaded. ---- */
+const TYP_ZOOM=new Map(),TYP_ZMIN=.5,TYP_ZMAX=6;
+const typZoomKey=box=>{const v=box&&box.querySelector(".nn-view");return v?CODE_STORE[+v.dataset.ci]||"":"";};
+const typZoomOf=box=>TYP_ZOOM.get(typZoomKey(box))||1;
+function typZoomBadge(box){
+  const b=box.querySelector(".cb-zoom");if(!b)return;
+  const z=typZoomOf(box);b.hidden=Math.abs(z-1)<.005;
+  b.innerHTML=`${Math.round(z*100)}%<span aria-hidden="true">×</span>`;
+}
+/* zoom so the point (cx,cy) on screen stays under the finger / pointer */
+function typSetZoom(view,z,cx,cy){
+  const box=view.closest(".cb.typ"),sv=view.querySelector("svg");if(!box||!sv)return;
+  z=Math.min(TYP_ZMAX,Math.max(TYP_ZMIN,z));
+  if(Math.abs(z-1)<.02)z=1;
+  const R=sv.getBoundingClientRect();
+  const fx=R.width?(cx-R.left)/R.width:.5,fy=R.height?(cy-R.top)/R.height:.5;
+  const key=typZoomKey(box);if(z===1)TYP_ZOOM.delete(key);else TYP_ZOOM.set(key,z);
+  nnSizeSvg(sv);typZoomBadge(box);
+  const R2=sv.getBoundingClientRect();
+  view.scrollLeft+=R2.left+fx*R2.width-cx;
+  previewPane.scrollTop+=R2.top+fy*R2.height-cy;
+}
+function initTypZoom(){
+  const viewAt=t=>{const v=t&&t.closest&&t.closest(".cb.typ .nn-view");return v&&v.querySelector("svg")?v:null;};
+  /* trackpad pinch arrives as ctrl + wheel (Chrome, Edge, Firefox); shift + wheel is the mouse way */
+  previewPane.addEventListener("wheel",e=>{
+    if(!e.ctrlKey&&!e.shiftKey)return;
+    const v=viewAt(e.target);if(!v)return;
+    e.preventDefault();
+    let d=e.deltaY||e.deltaX;if(e.deltaMode===1)d*=16;else if(e.deltaMode===2)d*=400;
+    const k=e.ctrlKey?.01:.0025;d=Math.max(-120,Math.min(120,d));
+    typSetZoom(v,typZoomOf(v.closest(".cb.typ"))*Math.exp(-d*k),e.clientX,e.clientY);
+  },{passive:false});
+  /* touch screens: two fingers on a block */
+  let tp=null;
+  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  previewPane.addEventListener("touchstart",e=>{
+    if(e.touches.length!==2){if(e.touches.length>2)tp=null;return;}
+    const v=viewAt(e.touches[0].target);
+    if(!v||viewAt(e.touches[1].target)!==v)return;
+    const d=dist(e.touches);if(d<8)return;
+    tp={v,d0:d,z0:typZoomOf(v.closest(".cb.typ"))};
+  },{passive:true});
+  previewPane.addEventListener("touchmove",e=>{
+    if(!tp||e.touches.length!==2)return;
+    if(!tp.v.isConnected){tp=null;return;}
+    e.preventDefault();
+    const t=e.touches;
+    typSetZoom(tp.v,tp.z0*dist(t)/tp.d0,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2);
+  },{passive:false});
+  const endTouch=e=>{if(e.touches.length<2)tp=null;};
+  previewPane.addEventListener("touchend",endTouch);
+  previewPane.addEventListener("touchcancel",endTouch);
+  /* Safari (Mac trackpad) sends gesture events instead; on iPad they come with the touches above, which win */
+  let gp=null;
+  previewPane.addEventListener("gesturestart",e=>{
+    const v=viewAt(e.target);if(!v)return;
+    e.preventDefault();gp={v,z0:typZoomOf(v.closest(".cb.typ"))};
+  },{passive:false});
+  previewPane.addEventListener("gesturechange",e=>{
+    if(!gp)return;e.preventDefault();
+    if(tp||!gp.v.isConnected||!e.scale)return;
+    typSetZoom(gp.v,gp.z0*e.scale,e.clientX,e.clientY);
+  },{passive:false});
+  previewPane.addEventListener("gestureend",e=>{if(gp){e.preventDefault();gp=null;}},{passive:false});
+  previewPane.addEventListener("click",e=>{
+    const b=e.target.closest(".cb-zoom");if(!b)return;
+    e.stopPropagation();
+    const box=b.closest(".cb.typ"),v=box&&box.querySelector(".nn-view");
+    TYP_ZOOM.delete(typZoomKey(box));
+    const sv=v&&v.querySelector("svg");if(sv)nnSizeSvg(sv);
+    if(v)v.scrollLeft=0;typZoomBadge(box);
   });
 }
 /* PDF: a sharp image in the PDF's text colour; 50% (PDF → Typst blocks) prints it at Typst's own size */
@@ -5911,7 +5993,7 @@ function renderMD(src,off=0){
         continue;
       }
       if(/^typ(st)?$/i.test(lang)){
-        out.push(`<div class="cb nn typ" data-di="${DIAG_N}"><div class="cb-h"><span>typst</span>${diagSizeBtn(DIAG_N++)}<button class="cb-copy" type="button" data-ci="${ci}">${IC.copy}<span>copy</span></button></div><div class="nn-view" data-ci="${ci}"></div><pre class="nn-src"><code>${hlBlock(code,"typst")}</code></pre></div>`);
+        out.push(`<div class="cb nn typ" data-di="${DIAG_N}"><div class="cb-h"><span>typst</span><button class="cb-zoom" type="button" hidden aria-label="Reset zoom" title="Zoom (pinch or shift + scroll) · click to reset"></button>${diagSizeBtn(DIAG_N++)}<button class="cb-copy" type="button" data-ci="${ci}">${IC.copy}<span>copy</span></button></div><div class="nn-view" data-ci="${ci}"></div><pre class="nn-src"><code>${hlBlock(code,"typst")}</code></pre></div>`);
         continue;
       }
       if(lang.toLowerCase()==="nomnoml"){
@@ -7125,7 +7207,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v5.4 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v5.5 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;
@@ -8830,6 +8912,7 @@ bindPdfUI();
   ta.addEventListener("click",()=>{markCurLine();updatePos();});
 
   /* preview interactions */
+  initTypZoom();
   previewPane.addEventListener("click",e=>{const sb=e.target.closest(".cb-size");if(sb){e.stopPropagation();openDiagPop(sb);}});
   previewPane.addEventListener("click",async e=>{
     const cp=e.target.closest(".cb-copy");

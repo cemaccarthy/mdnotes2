@@ -1,6 +1,8 @@
 # mdnotes
 
-**New in v5.4:** **More space after code blocks in PDFs.** Text that follows a code block no longer sits right up against it: the gap below a code block is now your paragraph spacing (Settings → PDF → Space between paragraphs) plus a little extra, and the live preview shows it.
+**New in v5.5:** **Zoom into Typst blocks in Read view.** Pinch on a trackpad or touch screen, or hold **Shift** and scroll up (zoom in) or down (zoom out), over a Typst block. The drawing stays sharp at any size (50%–600%), zooms around your fingers or pointer, and scrolls sideways inside its box when it's wider than the page. While a block is zoomed, its header shows the zoom level; click or tap it to go back to 100%. Zoom only changes what you see: notes and PDFs are not affected.
+
+**v5.4:** **More space after code blocks in PDFs.** Text that follows a code block no longer sits right up against it: the gap below a code block is now your paragraph spacing (Settings → PDF → Space between paragraphs) plus a little extra, and the live preview shows it.
 
 **New in v5.3:** **Photo sizes in PDFs.** Settings → PDF now has its own **Photos & images** section: **Width** (a share of the text width), **Height limit** (a share of the page height, so tall phone photos don't take a whole page) and **Enlarge small images to that width**. The live preview shows a sample photo at the chosen size. Also fixed: a paragraph with both text and a photo no longer loses its text in the PDF.
 
