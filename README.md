@@ -1,5 +1,7 @@
 # mdnotes
 
+**New in v5.5:** **Greek, Cyrillic, maths and other characters in PDFs.** Letters and symbols outside Western European Latin — Δ, π, Ж, ā, ő, ≤, ∑, √, ✓ and the like — used to go missing (or turn into stand-ins like `<=`) in exported PDFs. They now appear just as Read view shows them. They come from the chosen font's own Greek / Cyrillic / Latin Extended / Vietnamese files where it has them, otherwise from a matching Noto font (Noto Sans Math and Symbols for maths and symbols). The text stays selectable and searchable. Like the other PDF fonts, these download the first time a note needs them and then work offline.
+
 **New in v5.4:** **More space after code blocks in PDFs.** Text that follows a code block no longer sits right up against it: the gap below a code block is now your paragraph spacing (Settings → PDF → Space between paragraphs) plus a little extra, and the live preview shows it.
 
 **New in v5.3:** **Photo sizes in PDFs.** Settings → PDF now has its own **Photos & images** section: **Width** (a share of the text width), **Height limit** (a share of the page height, so tall phone photos don't take a whole page) and **Enlarge small images to that width**. The live preview shows a sample photo at the chosen size. Also fixed: a paragraph with both text and a photo no longer loses its text in the PDF.

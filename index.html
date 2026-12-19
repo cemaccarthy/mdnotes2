@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v5.4
+  mdnotes — a markdown notes console for iPad  ·  v5.5
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -1170,7 +1170,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v5.4</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v5.5</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1404,7 +1404,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v5.4 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v5.5 · notes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -6494,7 +6494,7 @@ async function resolveFamily(def,ctx){
     }else{
       /* a missing bold / italic variant falls back to the nearest face we do have */
       res=[got[0],got[1]||got[0],got[2]||got[0],got[3]||got[2]||got[1]||got[0]];
-      new Set(res).forEach(f=>{if(!f.name){f.name="E"+(++ctx.nEmb);ctx.embedded.push(f);}});
+      new Set(res).forEach(f=>{if(!f.name){f.name="E"+(++ctx.nEmb);f.fs=def.fs;ctx.embedded.push(f);}});
     }
   }
   ctx.fams.set(def.id,res);
@@ -6526,12 +6526,203 @@ function faceByName(name){
 }
 function measureFace(str,f,size){
   if(PDF_ARW_RX.test(str))return str.split(PDF_ARW_RX).reduce((t,p)=>t+(PDF_ARW[p]?PDF_ARW[p][1]*size/1000:p?measureFace(p,f,size):0),0);
+  if(f.fbFor&&f.fbFor.size){
+    const segs=pdfSegs(str,f);
+    if(segs.some(s=>s.fb))return segs.reduce((t,s)=>t+(s.fb?fbWidth(s.t,s.fb)*size/1000:measurePrimary(s.t,f,size)),0);
+  }
+  return measurePrimary(str,f,size);
+}
+function measurePrimary(str,f,size){
   const s=toWinAnsi(str);
   if(f.cw){let t=0;for(let k=0;k<s.length;k++)t+=f.cw[s.charCodeAt(k)]||0;return t*size/1000;}
   if(f.mono)return s.length*.6*size;
   const ctx=mctx();
   ctx.font=`${f.italic?"italic ":""}${f.bold?"700":"400"} ${size}px ${f.fam}`;
   return ctx.measureText(s).width;
+}
+
+/* ---------- Unicode fallback fonts ----------
+   The PDF's main fonts are single-byte (WinAnsi), so letters outside Western European Latin — Greek (Δ),
+   Cyrillic, Latin Extended, Vietnamese, maths and symbols — had nowhere to go. Every such character is
+   now drawn from a fallback face: the same family's matching @fontsource subset where it has one, else
+   Noto Sans / Serif / Sans Mono, else Noto maths and symbol fonts. Fallbacks are embedded as composite
+   (Type0, Identity-H) fonts with a ToUnicode map, so the text stays selectable and searchable. They are
+   fetched only when a note needs them and cached like the other fonts; offline with nothing cached,
+   characters fall back to the old ASCII stand-ins. */
+const FB_SUBSETS=[ /* [subset, ranges] — fontsource's unicode-range for each subset */
+  ["greek",[[0x370,0x3FF]]],
+  ["greek-ext",[[0x1F00,0x1FFF]]],
+  ["cyrillic",[[0x400,0x45F],[0x490,0x491],[0x4B0,0x4B1],[0x2116,0x2116]]],
+  ["cyrillic-ext",[[0x460,0x52F],[0x1C80,0x1C8A],[0x20B4,0x20B4],[0x2DE0,0x2DFF],[0xA640,0xA69F],[0xFE2E,0xFE2F]]],
+  ["vietnamese",[[0x102,0x103],[0x110,0x111],[0x128,0x129],[0x168,0x169],[0x1A0,0x1A1],[0x1AF,0x1B0],[0x1EA0,0x1EF9],[0x20AB,0x20AB]]],
+  ["latin-ext",[[0x100,0x2FF],[0x1D00,0x1DBF],[0x1E00,0x1EFF],[0x20A0,0x20C0],[0x2113,0x2113],[0x2C60,0x2C7F],[0xA720,0xA7FF]]],
+  ["latin",[[0x131,0x131],[0x152,0x153],[0x2BB,0x2DC],[0x2000,0x206F],[0x2074,0x2074],[0x20AC,0x20AC],[0x2122,0x2122],[0x2191,0x2193],[0x2212,0x2215]]]
+];
+const fbSubsetOf=c=>{for(const[s,rs]of FB_SUBSETS)for(const r of rs)if(c>=r[0]&&c<=r[1])return s;return null;};
+const FB_NOTO={sans:"noto-sans",serif:"noto-serif",mono:"noto-sans-mono"};
+const fbUrl=(fs,sub,w,st)=>`https://cdn.jsdelivr.net/npm/@fontsource/${fs}@5/files/${fs}-${sub}-${w}-${st}.woff`;
+const FB_MISSING=new Set(); /* URLs that 404'd this session (a family without that subset/weight) */
+/* can the face's own single-byte encoding draw this character? */
+function pdfPrimaryHas(c,f){
+  let b=-1;
+  if(c===9||c===10||c===13||(c>=32&&c<=126))return true;
+  if(c>=0xA0&&c<=0xFF)b=c;else if(WA[c])b=WA[c];
+  if(b<0)return false;
+  return !f.cw||!!f.cw[b];
+}
+function fbGlyph(fb,c){
+  let g=fb.cache.get(c);
+  if(g===undefined){g=fb.gid(c)||0;fb.cache.set(c,g);}
+  return g;
+}
+function fbWidth(str,fb){let t=0;for(const ch of str){const g=fbGlyph(fb,ch.codePointAt(0));t+=fb.w(g);}return t;}
+/* split text into runs for the face itself (fb null) and for each fallback face */
+function pdfSegs(str,f){
+  const out=[];let cur="",cf;
+  for(const ch of String(str).normalize("NFC")){
+    const fb=(f.fbFor&&f.fbFor.get(ch.codePointAt(0)))||null;
+    if(cur&&fb!==cf){out.push({t:cur,fb:cf});cur="";}
+    cf=fb;cur+=ch;
+  }
+  if(cur)out.push({t:cur,fb:cf});
+  return out;
+}
+async function loadFbFace(url,ctx){
+  if(ctx.fbUrls.has(url))return ctx.fbUrls.get(url);
+  const p=(async()=>{
+    if(FB_MISSING.has(url))return null;
+    try{
+      const buf=await fetchFontBuf(url);
+      const u8=await toSfnt(buf),f=parseSfnt(u8),k=1000/f.upm;
+      const file=url.split("/").pop().replace(/\.woff$/,"");
+      return {
+        name:null,ps:file.split("-").map(s=>s[0].toUpperCase()+s.slice(1)).join(""),
+        gid:f.gid,w:g=>Math.round(f.adv(g)*k),cache:new Map(),used:new Map(),sfnt:u8,
+        bbox:f.bbox.map(v=>Math.round(v*k)),asc:Math.round(f.asc*k),desc:Math.round(f.desc*k),
+        cap:Math.round((f.cap||f.asc*.7)*k),ia:+f.ia.toFixed(2),stem:/-700-/.test(file)?130:80,
+        flags:4+(/italic$/.test(file)?64:0)
+      };
+    }catch(e){if(/font 404/.test(e&&e.message))FB_MISSING.add(url);return null;}
+  })();
+  ctx.fbUrls.set(url,p);
+  const fb=await p;
+  if(fb&&!fb.name){ctx.cid.push(fb);fb.name="U"+ctx.cid.length;}
+  return fb;
+}
+/* where to look for a character, best match first */
+function fbCandidates(c,f,cat){
+  const w=f.bold?700:400,st=f.italic?"italic":"normal",sub=fbSubsetOf(c),out=[];
+  if(sub){
+    if(f.fs)out.push(fbUrl(f.fs,sub,w,st));
+    const noto=FB_NOTO[cat]||FB_NOTO.sans;
+    if(noto!==f.fs){out.push(fbUrl(noto,sub,w,st));if(w!==400||st!=="normal")out.push(fbUrl(noto,sub,400,"normal"));}
+  }
+  /* fontsource's "latin" file of Noto Sans Math is the whole font (maths, arrows, Greek, ✓ …) */
+  out.push(fbUrl("noto-sans-math","latin",400,"normal"),fbUrl("noto-sans-symbols-2","symbols",400,"normal"));
+  return out;
+}
+/* decide, for every face of the export, which fallback draws each character it can't */
+async function prepFallbacks(text,ctx){
+  const cps=new Set();
+  for(const ch of String(text).normalize("NFC")){const c=ch.codePointAt(0);if(c>126)cps.add(c);}
+  if(!cps.size)return;
+  const faces=new Set();
+  for(const k in PDFX.faces)(PDFX.faces[k]||[]).forEach(f=>{if(f)faces.add({f,cat:PDFX.cats[k]||"sans"});});
+  const seen=new Set();
+  for(const{f,cat}of faces){
+    if(seen.has(f))continue;seen.add(f);
+    f.fbFor=new Map();
+    for(const c of cps){
+      if(pdfPrimaryHas(c,f)||PDF_ARW[String.fromCodePoint(c)])continue;
+      if(c>=0xFE00&&c<=0xFE0F)continue; /* variation selectors */
+      for(const url of fbCandidates(c,f,cat)){
+        const fb=await loadFbFace(url,ctx);
+        if(fb&&fbGlyph(fb,c)){f.fbFor.set(c,fb);break;}
+      }
+    }
+  }
+}
+/* keep only the glyphs a fallback font actually draws (and the parts of composite glyphs), with the
+   glyph ids unchanged, and drop the tables a PDF doesn't use: a 300 KB symbol font becomes a few KB */
+function subsetTTF(u8,keep){
+  const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),n=dv.getUint16(4),T={};
+  for(let i=0;i<n;i++){const o=12+i*16;T[String.fromCharCode(u8[o],u8[o+1],u8[o+2],u8[o+3])]={off:dv.getUint32(o+8),len:dv.getUint32(o+12)};}
+  const ng=dv.getUint16(T.maxp.off+4),longLoca=dv.getInt16(T.head.off+50)===1;
+  const loca=i=>longLoca?dv.getUint32(T.loca.off+i*4):dv.getUint16(T.loca.off+i*2)*2;
+  const gl=T.glyf.off,want=new Set(),todo=[0,...keep];
+  while(todo.length){
+    const g=todo.pop();if(g>=ng||want.has(g))continue;want.add(g);
+    const a=loca(g),b=loca(g+1);
+    if(b>a&&dv.getInt16(gl+a)<0){   /* composite: follow its components */
+      let p=gl+a+10,fl;
+      do{fl=dv.getUint16(p);todo.push(dv.getUint16(p+2));p+=4+(fl&1?4:2)+(fl&8?2:fl&0x40?4:fl&0x80?8:0);}while(fl&0x20);
+    }
+  }
+  const parts=[],offs=new Uint32Array(ng+1);let size=0;
+  for(let g=0;g<ng;g++){
+    offs[g]=size;
+    if(want.has(g)){const a=loca(g),b=loca(g+1),len=b-a;if(len>0){parts.push([a,len]);size+=(len+3)&~3;}}
+  }
+  offs[ng]=size;
+  const glyf=new Uint8Array(size);let q=0;
+  for(const[a,len]of parts){glyf.set(u8.subarray(gl+a,gl+a+len),q);q+=(len+3)&~3;}
+  const locaB=new Uint8Array((ng+1)*4),lv=new DataView(locaB.buffer);offs.forEach((v,i)=>lv.setUint32(i*4,v));
+  const tabs={glyf,loca:locaB};
+  for(const tg of["head","hhea","hmtx","maxp","cvt ","fpgm","prep","OS/2"])if(T[tg])tabs[tg]=u8.slice(T[tg].off,T[tg].off+T[tg].len);
+  const hv=new DataView(tabs.head.buffer);hv.setInt16(50,1);hv.setUint32(8,0);
+  const post=new Uint8Array(32),pv=new DataView(post.buffer);pv.setUint32(0,0x00030000);tabs.post=post;
+  const tags=Object.keys(tabs).sort(),nt=tags.length;
+  let total=12+16*nt;tags.forEach(t=>{total+=(tabs[t].length+3)&~3;});
+  const out=new Uint8Array(total),ov=new DataView(out.buffer);
+  let p2=1,es=0;while(p2*2<=nt){p2*=2;es++;}
+  ov.setUint32(0,0x00010000);ov.setUint16(4,nt);ov.setUint16(6,p2*16);ov.setUint16(8,es);ov.setUint16(10,nt*16-p2*16);
+  let pos=12+16*nt;
+  tags.forEach((t,i)=>{
+    const d=tabs[t],o=12+i*16;let cs=0;
+    for(let k=0;k<d.length;k+=4)cs=(cs+((d[k]<<24)|((d[k+1]||0)<<16)|((d[k+2]||0)<<8)|(d[k+3]||0)))>>>0;
+    for(let k=0;k<4;k++)out[o+k]=t.charCodeAt(k);
+    ov.setUint32(o+4,cs);ov.setUint32(o+8,pos);ov.setUint32(o+12,d.length);out.set(d,pos);pos+=(d.length+3)&~3;
+  });
+  return out;
+}
+/* before the PDF is written: subset and compress each fallback font that was used */
+async function finishFallbacks(ctx){
+  for(const f of ctx.cid){
+    if(!f.used.size)continue;
+    let u8=f.sfnt;
+    try{u8=subsetTTF(f.sfnt,f.used.keys());}catch(e){console.warn("font subset failed",e);}
+    const z=await deflateZ(u8);
+    f.fileStr=binStr(z||u8);f.rawLen=u8.length;f.flate=!!z;
+  }
+}
+const hex4=n=>n.toString(16).toUpperCase().padStart(4,"0");
+/* PDF operators that draw one line of text in face/font, routing characters to fallbacks */
+function textOps(str,x,yy,size,font,color,tw){
+  const f=faceByName(font),segs=f&&f.fbFor&&f.fbFor.size?pdfSegs(str,f):null;
+  const plain=(s,xx)=>`BT /${font} ${size} Tf ${color} rg ${tw?tw.toFixed(3)+" Tw ":""}1 0 0 1 ${xx.toFixed(2)} ${yy.toFixed(2)} Tm (${pdfEsc(s)}) Tj${tw?" 0 Tw":""} ET`;
+  if(!segs||!segs.some(s=>s.fb))return[plain(str,x)];
+  const ops=[];let cx=x;
+  for(const s of segs){
+    if(!s.fb){ops.push(plain(s.t,cx));cx+=measurePrimary(s.t,f,size)+(tw?spaceCount(s.t)*tw:0);continue;}
+    let hex="";
+    for(const ch of s.t){const c=ch.codePointAt(0),g=fbGlyph(s.fb,c);s.fb.used.set(g,c);hex+=hex4(g);}
+    ops.push(`BT /${s.fb.name} ${size} Tf ${color} rg 1 0 0 1 ${cx.toFixed(2)} ${yy.toFixed(2)} Tm <${hex}> Tj ET`);
+    cx+=fbWidth(s.t,s.fb)*size/1000;
+  }
+  return ops;
+}
+/* PDF objects for one fallback face: Type0 → CIDFontType2 (CID = glyph id) + ToUnicode */
+function cidFontObjs(f,add){
+  const gids=[...f.used.keys()].sort((a,b)=>a-b);
+  const ff=add(`<< /Length ${f.fileStr.length} /Length1 ${f.rawLen}${f.flate?" /Filter /FlateDecode":""} >>\nstream\n${f.fileStr}\nendstream`);
+  const fd=add(`<< /Type /FontDescriptor /FontName /${f.ps} /Flags ${f.flags} /FontBBox [${f.bbox.join(" ")}] /ItalicAngle ${f.ia} /Ascent ${f.asc} /Descent ${f.desc} /CapHeight ${f.cap} /StemV ${f.stem} /FontFile2 ${ff} 0 R >>`);
+  const cf=add(`<< /Type /Font /Subtype /CIDFontType2 /BaseFont /${f.ps} /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor ${fd} 0 R /DW 1000 /W [${gids.map(g=>`${g} [${f.w(g)}]`).join(" ")}] /CIDToGIDMap /Identity >>`);
+  const u16=c=>c<0x10000?hex4(c):hex4(0xD800+((c-0x10000)>>10))+hex4(0xDC00+((c-0x10000)&0x3FF));
+  let bf="";
+  for(let i=0;i<gids.length;i+=100){const ch=gids.slice(i,i+100);bf+=`${ch.length} beginbfchar\n${ch.map(g=>`<${hex4(g)}> <${u16(f.used.get(g))}>`).join("\n")}\nendbfchar\n`;}
+  const cmap=`/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n${bf}endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend`;
+  const tu=add(`<< /Length ${cmap.length} >>\nstream\n${cmap}\nendstream`);
+  return `/${f.name} ${add(`<< /Type /Font /Subtype /Type0 /BaseFont /${f.ps} /Encoding /Identity-H /DescendantFonts [${cf} 0 R] /ToUnicode ${tu} 0 R >>`)} 0 R`;
 }
 
 /* ---------- colours ---------- */
@@ -6577,7 +6768,7 @@ function makeDoc(W,H,margin){
         }
         return;
       }
-      ops.push(`BT /${font} ${size} Tf ${color} rg ${tw?tw.toFixed(3)+" Tw ":""}1 0 0 1 ${x.toFixed(2)} ${yy.toFixed(2)} Tm (${pdfEsc(str)}) Tj${tw?" 0 Tw":""} ET`);},
+      ops.push(...textOps(str,x,yy,size,font,color,tw));},
     rect(x,yy,w,h,color){ops.push(`${color} rg ${x.toFixed(2)} ${yy.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`);},
     strokeRect(x,yy,w,h,color,lw){ops.push(`${color} RG ${lw} w ${x.toFixed(2)} ${yy.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S`);},
     line(x1,y1,x2,y2,color,w,dash){ops.push(`${color} RG ${w} w ${dash?`[${dash}] 0 d `:""}${x1.toFixed(2)} ${y1.toFixed(2)} m ${x2.toFixed(2)} ${y2.toFixed(2)} l S${dash?" [] 0 d":""}`);},
@@ -6987,7 +7178,7 @@ function drawRule(doc,x,w){
 async function drawBlocks(doc,container,x,w,o){
   for(const el of container.children)await drawBlock(doc,el,x,w,o);
 }
-function buildPDF(pages,images,W,H,embedded){
+function buildPDF(pages,images,W,H,embedded,cid){
   const objs=[null,null,null];
   const add=b=>{objs.push(b);return objs.length;};
   const fontRefs=[];
@@ -6997,6 +7188,7 @@ function buildPDF(pages,images,W,H,embedded){
     const fd=add(`<< /Type /FontDescriptor /FontName /${f.ps} /Flags ${f.flags} /FontBBox [${f.bbox.join(" ")}] /ItalicAngle ${f.ia} /Ascent ${f.asc} /Descent ${f.desc} /CapHeight ${f.cap} /StemV ${f.stem} /FontFile2 ${ff} 0 R >>`);
     fontRefs.push(`/${f.name} ${add(`<< /Type /Font /Subtype /TrueType /BaseFont /${f.ps} /FirstChar 32 /LastChar 255 /Widths [${f.cw.slice(32).join(" ")}] /Encoding /WinAnsiEncoding /FontDescriptor ${fd} 0 R >>`)} 0 R`);
   }
+  for(const f of cid||[])if(f.used.size)fontRefs.push(cidFontObjs(f,add));
   const imgRefs=images.map(im=>`/${im.name} ${add(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.data.length} >>\nstream\n${im.data}\nendstream`)} 0 R`);
   const pageIds=[];
   pages.forEach(content=>{
@@ -7032,12 +7224,12 @@ async function exportPDF(ids){
     const W=land?pg[1]:pg[0],H=land?pg[0]:pg[1],margin=Math.round(P.pdfMarginMm*72/25.4*10)/10;
     let standin=false;
     const famOf=id=>{if(id==="editor"){const e=pdfEditorFam();standin=standin||e.standin;id=e.id;}return PDF_FAMS.find(f=>f.id===id)||PDF_FAMS[0];};
-    const ctx={fams:new Map(),embedded:[],nEmb:0,fallback:false};
+    const ctx={fams:new Map(),embedded:[],nEmb:0,fallback:false,cid:[],fbUrls:new Map()};
     const bodyDef=famOf(P.pdfFont),headDef=P.pdfHeadFont==="same"?bodyDef:famOf(P.pdfHeadFont),codeDef=famOf(P.pdfCodeFont);
     if(standin){const ef=FONTS.find(f=>f.id===prefs.font);toast(`${ef?ef.name:"The editor font"} is built into the system and can't go into a PDF — using ${(PDF_FAMS.find(f=>f.id===pdfEditorFam().id)||{}).name}, the closest open font`,{icon:IC.info,dur:4500});}
     if([bodyDef,headDef,codeDef].some(d=>d.fs))toast("Loading fonts…",{icon:IC.pdf,dur:2500});
     const [bodyF,headF,codeF]=await Promise.all([resolveFamily(bodyDef,ctx),resolveFamily(headDef,ctx),resolveFamily(codeDef,ctx)]);
-    PDFX={faces:{sans:bodyF,head:headF,mono:codeF,foot:builtinFaces("Helvetica")},
+    PDFX={faces:{sans:bodyF,head:headF,mono:codeF,foot:builtinFaces("Helvetica")},cats:{sans:bodyDef.cat,head:headDef.cat,mono:codeDef.cat,foot:"sans"},
       sty:pdfStyle(P),bodySize:P.pdfFontSize,lineMul:P.pdfLineMul,paraGap:P.pdfParaGap,indent:P.pdfIndent,align:P.pdfAlign,
       headScale:P.pdfHeadScale,headBold:P.pdfHeadWeight==="bold",headUpper:P.pdfHeadCase==="upper",headAlign:P.pdfHeadAlign,headSpace:P.pdfHeadSpace,
       h1Rule:!!P.pdfRule,h2Rule:!!P.pdfRule2,ruleStyle:P.pdfRuleStyle,nomnoml:!!P.pdfNomnoml,codeStyle:P.pdfCode,codeSize:P.pdfCodeSize/100,
@@ -7048,16 +7240,21 @@ async function exportPDF(ids){
     const images=[];
     const o={bodySize:PDFX.bodySize,images,color:null,barX:null};
     await ghPrefetchFor(list);
-    for(let i=0;i<list.length;i++){
-      if(i>0)doc.newPage();
-      const n=list[i];
+    const holders=list.map(n=>{
       RENDER_DIR=noteRepoDir(n);
       const holder=document.createElement("div");
       holder.innerHTML=renderMD(n.content,0);
       if(!holder.firstElementChild||holder.firstElementChild.tagName!=="H1"){
         const h=document.createElement("h1");h.textContent=titleOf(n);holder.prepend(h);
       }
-      await drawBlocks(doc,holder,margin,W-margin*2,o);
+      return holder;
+    });
+    /* characters the PDF's main fonts can't draw (Δ, Ж, ā, ≤ …) get fallback fonts first */
+    await prepFallbacks(list.map((n,i)=>titleOf(n)+"\n"+n.content+"\n"+holders[i].textContent).join("\n"),ctx);
+    for(let i=0;i<list.length;i++){
+      if(i>0)doc.newPage();
+      RENDER_DIR=noteRepoDir(list[i]);
+      await drawBlocks(doc,holders[i],margin,W-margin*2,o);
     }
     const pages=doc.finish();
     const footerLeft=list.length===1?"mdnotes · "+titleOf(list[0]):`mdnotes · ${list.length} notes`;
@@ -7073,13 +7270,14 @@ async function exportPDF(ids){
       if(wantFooter||wantNums){
         post+=`\n${S.light} RG 0.6 w ${margin} ${(fy+10).toFixed(1)} m ${W-margin} ${(fy+10).toFixed(1)} l S\n`;
         const fx=wantNums&&pos==="left"?W-margin-measure(left,"foot",8,false,false):margin;
-        if(wantFooter)post+=`BT /F1 8 Tf ${S.footer} rg 1 0 0 1 ${fx.toFixed(1)} ${fy.toFixed(1)} Tm (${pdfEsc(left)}) Tj ET\n`;
+        if(wantFooter)post+=textOps(left,fx,fy,8,"F1",S.footer).join("\n")+"\n";
         if(wantNums){const t=numText(i),tw=measure(t,"foot",8,false,false),nx=pos==="left"?margin:pos==="center"?(W-tw)/2:W-margin-tw;
-          post+=`BT /F1 8 Tf ${S.footer} rg 1 0 0 1 ${nx.toFixed(1)} ${fy.toFixed(1)} Tm (${pdfEsc(t)}) Tj ET`;}
+          post+=textOps(t,nx,fy,8,"F1",S.footer).join("\n");}
       }
       pages[i]=pre+content+post;
     });
-    const blob=buildPDF(pages,images,W,H,ctx.embedded);
+    await finishFallbacks(ctx);
+    const blob=buildPDF(pages,images,W,H,ctx.embedded,ctx.cid);
     const d=new Date().toISOString().slice(0,10);
     const name=list.length===1?slug(titleOf(list[0]))+".pdf":`mdnotes-${list.length}-notes-${d}.pdf`;
     downloadBlob(name,blob);
@@ -7125,7 +7323,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v5.4 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v5.5 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;
