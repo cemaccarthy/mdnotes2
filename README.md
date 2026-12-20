@@ -1,5 +1,14 @@
 # mdnotes
 
+**New in v6.0:** **A PDF export page, and a faster Icons tab.**
+- **The PDF button now opens a PDF export page** instead of downloading straight away. It also opens from ⋯ → Export as PDF, the selection bar, **Export all notes as PDF** (Settings → Library) and `⌘⇧P`.
+  - All the PDF settings are on the left: page, text, headings, colours, code, quotes, lists, tables, photos, diagrams and the footer. The **PDF** tab has gone from Settings.
+  - On the right is a **preview of the real PDF**, every page as it will be exported. It is rebuilt a moment after each change. Your choices are kept for the next PDF, as before.
+  - **Each photo, nomnoml, D2 and star diagram can have its own size in the PDF.** Tap it in the preview and set its **Width**, as a share of the text width. **Use the PDF settings size** puts it back. Typst blocks keep the Typst size from the settings. These sizes are remembered for the note, in `.mdnotes.json` under `pdfSizes`, so they follow you to other devices. They only affect PDFs; Read view has its own **size** buttons. **Photo & diagram sizes → Reset** clears them for the notes being exported.
+  - **Export PDF** (top right) downloads the PDF. **✕** or **Esc** closes the page without exporting. On a phone-sized screen, **Settings** and **Preview** buttons switch between the two halves.
+  - The preview is drawn with [pdf.js](https://mozilla.github.io/pdf.js/) (Apache 2.0), fetched from jsDelivr the first time and then kept by the browser. Without a connection that first time, a sample page shows the look instead, and exporting works as usual.
+- **Scrolling through the icons is smooth now.** Each group's icons are only drawn as you scroll near them, browsers that can skip painting groups that are off screen, and search shows a single list of matches. Names that start with what you typed come first.
+
 **New in v5.9:** **1,058 icons, favourites, star diagrams and per-photo sizes.**
 - **553 more icons**, including an espresso machine (`[!espresso-machine]`), an espresso cup (`[!espresso]`), a coffee bean (`[!coffee-bean]`), a start button (`[!start]`) and an iPod (`[!ipod]`), plus a new **Computers & hardware** group: `[!computer]`, `[!pc-case]`, `[!gpu]`, `[!ram]`, `[!microchip]`, `[!circuit-board]`, `[!fan]`, `[!psu]`, `[!ssd]`, `[!sd-card]`, `[!router]`, `[!ethernet]`, `[!hdmi]`, `[!usb-c]`, `[!webcam]`, `[!joystick]`, `[!cassette]` and more. Every other group grew too: food, home and tools, sport (chess pieces, balls), travel, people, money, charts, the zodiac and more. `[!floppy]` also works for `[!save]`.
 - **The Icons button stands on its own** in the top bar, apart from the Write / Read switch. Tap it again to go back to the note.
@@ -158,13 +167,13 @@ See the **Markdown field guide** note, which you can add from Settings → GitHu
 - `[!name]` shows an icon, in the colour of the text around it, in Read view and in PDFs — e.g. `[!warning]` for a warning triangle. The **Icons** button beside Write and Read shows them all, with a search bar and favourites; see also [Icons](#icons).
 - `x<sup>2</sup>` for superscript and `H<sub>2</sub>O` for subscript, as in HTML. They're coloured in Write mode, and raised or lowered in Read view and in PDFs.
 - `==highlight==` in yellow, or `==<red>…==`, `<orange>`, `<green>`, `<blue>`, `<purple>`. The colours follow the current theme.
-- Quotes (`> …`) export to PDF as a shaded block with a bar down the left, like in Read view, even across page breaks (Settings → PDF → Quotes offers a bar only, an outline or plain indenting).
+- Quotes (`> …`) export to PDF as a shaded block with a bar down the left, like in Read view, even across page breaks (the PDF export page's Quotes setting offers a bar only, an outline or plain indenting).
 - ` ```nomnoml ` and ` ```d2 ` blocks are drawn as diagrams in Read view and in PDFs, in the current theme's colours.
-- ` ```star ` blocks draw a star (radar) chart, one spoke per line (`Speed: 7`; `Speed: 7, 4` for two series), with optional `title:`, `series:`, `max:`, `min:`, `rings:` and `grid: circle` lines. Settings → Editor → Reading and Settings → PDF each have a **Star diagrams** size.
+- ` ```star ` blocks draw a star (radar) chart, one spoke per line (`Speed: 7`; `Speed: 7, 4` for two series), with optional `title:`, `series:`, `max:`, `min:`, `rings:` and `grid: circle` lines. Settings → Editor → Reading and the PDF export page each have a **Star diagrams** size, and on the PDF export page each one can also be tapped for its own size.
 - In Read view, each photo on its own line has a **size** button in its corner that sets that photo's size for the note (Read view only).
   - D2 ([d2lang.com](https://d2lang.com)) is loaded the first time a note uses it (about 8 MB from jsDelivr), so that first time needs an internet connection.
   - D2 mistakes show under the block, with the line number inside the block.
-  - Each kind has its own size: **nomnoml diagrams** and **D2 diagrams** sliders in Settings → Editor → Reading (on screen) and in Settings → PDF → Images & diagrams (in exported PDFs), so all four can be set independently.
+  - Each kind has its own size: **nomnoml diagrams** and **D2 diagrams** sliders in Settings → Editor → Reading (on screen) and on the PDF export page under Diagrams (in exported PDFs), so they all can be set independently.
   - In Read view, each diagram has a **size** button in its header. It sets that one diagram's size, is remembered for the note (saved with the note's pins and order in `.mdnotes.json`, so it follows you to other devices), and doesn't affect PDFs. **Use the default** returns it to the Settings size.
 - In Write mode, every line of a code block, from its opening ` ``` ` to its closing one, is tinted with the theme's code colour, and nomnoml and D2 code are highlighted.
 - Brackets, quotes and Markdown markers close themselves, and ` ``` ` creates a code block for you.
@@ -175,8 +184,8 @@ See the **Markdown field guide** note, which you can add from Settings → GitHu
 - **ⓘ** (top bar) has a one-screen guide to all the syntax mdnotes understands.
 - Checklists can mix with plain bullets. A checkbox shows as soon as you type `- [ ]`, even before its text, and a `[ ] task` line counts as a checkbox even without its own `- `. **Export as standard .md** adds the `- ` so other apps see it too.
 - **Export as standard .md** (⋯ menu) removes the syntax only mdnotes understands, so the file reads cleanly in other apps.
-- **PDF fonts** (Settings → PDF): Helvetica, Times and Courier are built in and work offline. The other 100 or so fonts are open-source sans, serif and monospace families, including every web font the editor offers. For Hiragino Sans, which can't be embedded, choose M PLUS 1p or Zen Kaku Gothic New. Each is downloaded from Fontsource on jsDelivr the first time a PDF uses it, embedded in the PDF, and then kept in the browser's cache. **Same as editor** uses the editor's font, or the closest open font if the editor font is a system one. Fonts without a bold or italic style (VT323, PT Mono, Share Tech Mono, Cutive Mono, Quicksand, Comfortaa and a few others) use their regular style for bold or italic text.
-- **PDF look** (Settings → PDF): the preview at the top shows each change as you make it. Every option is saved with your other settings.
+- **PDF fonts** (on the PDF export page): Helvetica, Times and Courier are built in and work offline. The other 100 or so fonts are open-source sans, serif and monospace families, including every web font the editor offers. For Hiragino Sans, which can't be embedded, choose M PLUS 1p or Zen Kaku Gothic New. Each is downloaded from Fontsource on jsDelivr the first time a PDF uses it, embedded in the PDF, and then kept in the browser's cache. **Same as editor** uses the editor's font, or the closest open font if the editor font is a system one. Fonts without a bold or italic style (VT323, PT Mono, Share Tech Mono, Cutive Mono, Quicksand, Comfortaa and a few others) use their regular style for bold or italic text.
+- **PDF look** (the PDF export page, opened by the PDF button): the preview of your actual PDF updates after each change, and you can tap a photo or a nomnoml, D2 or star diagram to set its own size. Every option is saved with your other settings.
 
 ## Icons
 

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  mdnotes — a markdown notes console for iPad  ·  v5.9
+  mdnotes — a markdown notes console for iPad  ·  v6.0
   ─────────────────────────────────────────────────────────────
   INSTALL (GitHub Pages + iPad Home Screen):
   1. Save this file as `index.html` in a GitHub repository.
@@ -494,6 +494,48 @@ html[data-theme="oled"]{
 #pdfCtl .set-row input[type=range]{flex:1;min-width:70px;max-width:120px;}
 #pdfCtl .libsel{max-width:150px;}
 html.no-crt{--scan:0 !important;--glow:0 0 0 transparent !important;}
+/* ---------- the PDF export page ---------- */
+#pdfEd{position:fixed;inset:0;z-index:130;display:flex;flex-direction:column;background:var(--bg);animation:fadeIn .18s;padding-top:env(safe-area-inset-top);}
+html.pe-on #app{visibility:hidden;}
+.pe-top{flex:none;display:flex;align-items:center;gap:10px;height:var(--topbar-h,54px);padding:0 12px;border-bottom:1px solid var(--border);background:var(--panel);}
+.pe-tblock{flex:1;min-width:0;}
+#peTitle{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);}
+#peSub{font-size:9.5px;color:var(--muted);margin-top:1px;}
+#peExport{display:flex;align-items:center;gap:7px;flex:none;}
+#peExport svg{width:15px;height:15px;}
+#peExport:disabled{opacity:.6;}
+.pe-tabs{display:none;background:var(--raised);border:1px solid var(--border);border-radius:9px;padding:3px;flex:none;}
+.pe-tabs button{font-size:11.5px;color:var(--muted);padding:5px 10px;border-radius:6px;}
+.pe-tabs button.active{color:var(--accent);background:var(--sel);font-weight:700;}
+.pe-body{flex:1;min-height:0;display:flex;}
+.pe-side{width:360px;flex:none;overflow-y:auto;overscroll-behavior:contain;border-right:1px solid var(--border);background:var(--raised);padding:6px 6px 120px;}
+.pe-hint{font-size:11px;line-height:1.55;color:var(--muted);padding:8px 10px 4px;}
+.pe-side #pdfCtl .set-row input[type=range]{max-width:140px;}
+.pe-view{flex:1;min-width:0;overflow-y:auto;overscroll-behavior:contain;position:relative;padding:18px 16px 120px;background:var(--bg);}
+#pePages{display:flex;flex-direction:column;align-items:center;gap:22px;}
+.pe-page{position:relative;width:100%;max-width:900px;background:#fff;box-shadow:0 4px 22px rgba(0,0,0,.35);border-radius:2px;}
+.pe-page canvas{display:block;width:100%;height:100%;border-radius:2px;}
+.pe-pno{position:absolute;right:0;bottom:-17px;font-size:9.5px;color:var(--muted);}
+.pe-hit{position:absolute;border:1.5px dashed transparent;border-radius:3px;cursor:pointer;transition:border-color .12s,background .12s;}
+.pe-hit:hover,.pe-hit:focus-visible{border-color:var(--accent);background:rgba(127,127,127,.08);outline:none;}
+.pe-hit.on{border-color:var(--accent);border-style:solid;}
+.pe-badge{position:absolute;top:6px;right:6px;display:inline-flex;align-items:center;gap:4px;font:10.5px/1.3 var(--mono);color:#fff;background:rgba(0,0,0,.6);padding:3px 7px;border-radius:6px;opacity:.85;}
+.pe-badge svg{width:11px;height:11px;}
+.pe-hit:hover .pe-badge,.pe-hit.on .pe-badge{opacity:1;background:var(--accent);color:var(--on-accent);}
+.pe-status{position:sticky;top:-6px;z-index:2;margin:-6px auto 12px;width:max-content;max-width:100%;font-size:11px;color:var(--text);background:var(--raised);border:1px solid var(--border);border-radius:99px;padding:4px 12px;box-shadow:0 4px 14px rgba(0,0,0,.25);}
+.pe-status.err{color:var(--red);}
+.pe-status.warn{color:var(--muted);}
+#peFallback{max-width:560px;margin:0 auto;}
+.pe-fb-msg{font-size:12px;line-height:1.55;color:var(--muted);margin:0 0 12px;}
+#peFallback .pdf-prev{max-height:none;margin:0;}
+@media (max-width:759.98px){
+  .pe-tabs{display:flex;}
+  .pe-side{width:100%;border-right:0;}
+  .pe-body[data-show="view"] .pe-side{display:none;}
+  .pe-body[data-show="set"] .pe-view{display:none;}
+  #peExport span:not(#peExportIco){display:none;}
+}
+
 
 /* ============================== BASE ============================== */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
@@ -806,19 +848,19 @@ html[data-group="crt"] .nm{color:inherit;font-weight:inherit;font-style:inherit;
 .ip-group h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:22px 0 8px;font-weight:700;display:flex;align-items:baseline;gap:8px;}
 .ip-group h3 .ip-n{color:var(--muted);font-weight:400;letter-spacing:0;}
 .ip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:4px;}
-.ip-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 8px;border-radius:8px;border:1px solid transparent;color:var(--text);min-width:0;}
+#iconGroups .ip-group{content-visibility:auto;contain-intrinsic-size:auto 600px;}
+#iconsPane{-webkit-overflow-scrolling:touch;contain:layout paint;}
+.ip-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 8px;border-radius:8px;border:1px solid transparent;color:var(--text);min-width:0;contain:layout paint;}
 .ip-item:hover,.ip-item:focus-visible{background:var(--raised);border-color:var(--border);outline:none;}
 .ip-item:active{background:var(--sel);border-color:var(--accent);}
 .ip-item .mdi{width:24px;height:24px;margin:0;}
 .ip-item code{font-family:var(--mono);font-size:10.5px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .ip-cell{position:relative;min-width:0;display:flex;flex-direction:column;}
 .ip-cell .ip-item{flex:1;}
-.ip-fav{position:absolute;top:3px;right:3px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:6px;color:var(--muted);opacity:0;transition:opacity .12s,color .12s;}
-.ip-fav svg{width:13px;height:13px;}
+.ip-fav{position:absolute;top:3px;right:3px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:6px;color:var(--muted);opacity:0;font-size:14px;line-height:1;font-family:system-ui,-apple-system,sans-serif;}
 .ip-cell:hover .ip-fav,.ip-fav:focus-visible{opacity:.8;}
 .ip-fav:hover{opacity:1;color:var(--accent);}
 .ip-fav.on{opacity:1;color:var(--accent);}
-.ip-fav.on svg path{fill:currentColor;}
 @media (hover:none){.ip-fav{opacity:.45;}.ip-fav.on{opacity:1;}}
 .ip-group.ip-favs h3{color:var(--accent);}
 .ip-favs-empty{font-size:12px;color:var(--muted);margin:0 0 4px;}
@@ -1031,7 +1073,6 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
 .gh-help ol{padding-left:18px;margin:6px 0;}.gh-help li{margin:3px 0;}
 .gh-help b{color:var(--text);}.gh-help code{font-size:11px;}
 #popSettings.over-gate{z-index:160;}
-#popSettings.pdf-wide{width:380px;}
 #dlgInput{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:9px 11px;font-size:13px;transition:border-color .15s;}
 #dlgInput:focus{border-color:var(--accent);}
 #dlgInput.shake{animation:shake .3s;}
@@ -1222,7 +1263,7 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
 <div id="app" data-mode="write" class="sb-closed">
   <aside id="sidebar" aria-label="Notes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v5.9</span></div>
+      <div class="brand"><span class="pr">❯</span>mdnotes<span class="cursor">▍</span><span class="ver">v6.0</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1309,6 +1350,8 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
           <div class="ip-search"><span class="ip-sico" id="iconSearchIco"></span><input id="iconSearch" type="search" placeholder="Search icons — name or group…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Search icons"></div>
         </div>
         <p class="ip-hint">Write <code>[!name]</code> in a note and Read view and PDFs show the icon, in the colour of the text around it. Tap an icon to put it in the open note; tap its ☆ to make it a favourite, and it is shown at the top as well as in its own group. <span id="iconCount"></span></p>
+        <div id="iconFavsBox"></div>
+        <div id="iconResults" hidden></div>
         <div id="iconGroups"></div>
         <p id="iconNone" class="ip-hint" hidden></p>
       </div>
@@ -1375,6 +1418,8 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <dd><code>```nomnoml</code> or <code>```d2</code> → a diagram in Read and PDF. In Read view, a diagram's <b>size</b> button sets its size for that note.</dd>
     <dd><code>```star</code> → a star (radar) diagram: one line per spoke, <code>Speed: 7</code>; more numbers for more series (<code>Speed: 7, 4</code>), plus optional <code>title:</code>, <code>series: Me, Coach</code>, <code>max: 10</code>, <code>grid: circle</code>.</dd>
     <dd><code>```typst</code> → typeset with Typst in Read and PDF: maths, tables, and syntax trees with <code>#import "@preview/syntree:0.3.1": syntree</code> then <code>#syntree("[S [NP This] [VP [V is] [^NP a wug]]]")</code>. Packages from Typst Universe load when used.</dd>
+    <dt>PDF</dt>
+    <dd>The PDF button (or <b>⌘⇧P</b>) opens the PDF export page: every PDF setting, with a preview of the real PDF that updates as you change them. Tap a photo or a nomnoml, D2 or star diagram in the preview to give it its own size, then <b>Export PDF</b>.</dd>
     <dt>Links &amp; pictures</dt>
     <dd><code>[text](https://…)</code> link · <code>![alt](…)</code> picture — or the <b>Photo</b> and <b>Link</b> buttons above the editor.</dd>
     <dt>Typing</dt>
@@ -1393,7 +1438,6 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
   <div class="set-tabs">
     <button class="set-tab active" type="button" data-stab="appearance">Appearance</button>
     <button class="set-tab" type="button" data-stab="editor">Editor</button>
-    <button class="set-tab" type="button" data-stab="pdf">PDF</button>
     <button class="set-tab" type="button" data-stab="library">Library</button>
     <button class="set-tab" type="button" data-stab="github">GitHub</button>
   </div>
@@ -1423,12 +1467,6 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <div class="set-row"><span class="slab">Interface sounds</span><label class="switch"><input type="checkbox" id="setSnd" checked><i></i></label></div>
     <div class="set-row"><span class="slab">Typewriter keys</span><label class="switch"><input type="checkbox" id="setType"><i></i></label></div>
     <div class="set-row"><span class="slab">Play alongside other audio<small>keeps sounding with a picture-in-picture video or music. The ring/silent switch then mutes mdnotes</small></span><label class="switch"><input type="checkbox" id="setMixAudio" checked><i></i></label></div>
-  </div>
-  <div id="setPdf" hidden>
-    <div class="pdf-prev-wrap"><div class="pop-title">PREVIEW<span>how your PDF will look</span></div><div id="pdfPrev" class="pdf-prev"></div></div>
-    <div id="pdfCtl"></div>
-    <div class="set-row"><span class="slab">Reset PDF settings<small>back to the standard look</small></span><button type="button" class="pdf-reset" id="pdfReset">Reset</button></div>
-    <div class="pop-foot">Extra fonts are embedded when you export (first use needs a connection, then they work offline). Hiragino Sans belongs to Apple and can't be put in a PDF, so M PLUS 1p and Zen Kaku Gothic New, which look much like it, are offered. Image and diagram sizes here only affect PDFs; Editor → Reading sets them on screen. "auto" colours follow the text colour.</div>
   </div>
   <div id="setGithub" hidden>
     <div class="pop-title">REPOSITORIES · <span id="ghCount">0 / 3</span></div>
@@ -1473,7 +1511,32 @@ html[data-group="light"] #sCard{box-shadow:0 10px 30px rgba(0,0,0,.07);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all notes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">mdnotes v5.9 · notes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">mdnotes v6.0 · notes stored in GitHub</div>
+  </div>
+</div>
+<div id="pdfEd" hidden role="dialog" aria-modal="true" aria-labelledby="peTitle">
+  <header class="pe-top">
+    <button id="peClose" class="ib" type="button" aria-label="Close without exporting" title="Close (Esc)"></button>
+    <div class="pe-tblock"><div id="peTitle">Export PDF</div><div id="peSub"></div></div>
+    <div class="pe-tabs" role="tablist"><button type="button" data-pet="set" role="tab">Settings</button><button type="button" data-pet="view" role="tab" class="active">Preview</button></div>
+    <button id="peExport" class="primary" type="button"><span id="peExportIco"></span><span>Export PDF</span></button>
+  </header>
+  <div class="pe-body" data-show="view">
+    <aside class="pe-side" aria-label="PDF settings">
+      <div class="pe-hint">Changes show in the preview as you make them, and are kept for your next PDF. Tap a photo or a nomnoml, D2 or star diagram in the preview to set its own size.</div>
+      <div id="pdfCtl"></div>
+      <div class="set-row"><span class="slab">Reset PDF settings<small>back to the standard look</small></span><button type="button" class="pdf-reset" id="pdfReset">Reset</button></div>
+      <div class="set-row" id="peSizesRow" hidden><span class="slab">Photo &amp; diagram sizes<small id="peSizesTxt"></small></span><button type="button" class="pdf-reset" id="peSizesReset">Reset</button></div>
+      <div class="pop-foot">Extra fonts are embedded when you export (first use needs a connection, then they work offline). Hiragino Sans belongs to Apple and can't be put in a PDF, so M PLUS 1p and Zen Kaku Gothic New, which look much like it, are offered. Image and diagram sizes here only affect PDFs; Editor → Reading sets them on screen. "auto" colours follow the text colour.</div>
+    </aside>
+    <section class="pe-view" id="peView" aria-label="Preview">
+      <div id="peStatus" class="pe-status" hidden></div>
+      <div id="pePages"></div>
+      <div id="peFallback" hidden>
+        <p class="pe-fb-msg" id="peFbMsg"></p>
+        <div id="pdfPrev" class="pdf-prev"></div>
+      </div>
+    </section>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -3524,7 +3587,7 @@ function ensureWebFonts(){
 const KEY="mdnotes.v1",OLD_KEY="mdterm.v1";
 const DEF_PREFS={theme:"midnight",mode:"write",fontSize:15,lineNumbers:true,crt:true,sound:true,type:false,mixAudio:true,sort:"edited",filter:"folder",font:"sf",lastFolder:null,pdfSize:"letter",pdfBody:"sans",nnSize:50,d2Size:50,typSize:50,starSize:70,pdfD2Size:50,pdfTypSize:50,imgSize:100,readMargin:12,pdfNnSize:50,pdfImgSize:100,
   pdfFont:"helv",pdfHeadFont:"same",pdfCodeFont:"courier",pdfFontSize:11,pdfAlign:"left",pdfPaper:"white",pdfCode:"shaded",pdfRule:true,pdfNomnoml:true,pdfFooter:true,pdfNums:true};
-/* every other PDF setting starts from PDF_DEFAULTS (Settings → PDF), filled in by sanitizePdfPrefs */
+/* every other PDF setting starts from PDF_DEFAULTS (the PDF export page), filled in by sanitizePdfPrefs */
 let notes=[],folders=[],activeId=null,prefs={...DEF_PREFS},storageOK=true;
 const ui={query:"",folderId:null,selectMode:false,selection:new Set(),sbOpen:window.innerWidth>=900,mode:"write",icons:false,focus:false,setTab:"appearance"};
 let dragging=null,saveT=null,prevCur=-1,dlgSubmit=null,inlineImgWarned=false,pdfBusy=false;
@@ -3672,7 +3735,7 @@ function seedData(){
   ]};
 }
 function normalizeNote(n){
-  return {id:String(n.id||uid()),file:String(n.file||""),content:String(n.content||""),created:+n.created||now(),updated:+n.updated||now(),pinned:!!n.pinned,order:Number.isFinite(+n.order)?+n.order:0,folderId:n.folderId||null,diag:n.diag&&typeof n.diag==="object"?{...n.diag}:{},imgs:n.imgs&&typeof n.imgs==="object"?{...n.imgs}:{},spIgnore:Array.isArray(n.spIgnore)?n.spIgnore.map(String):[]};
+  return {id:String(n.id||uid()),file:String(n.file||""),content:String(n.content||""),created:+n.created||now(),updated:+n.updated||now(),pinned:!!n.pinned,order:Number.isFinite(+n.order)?+n.order:0,folderId:n.folderId||null,diag:n.diag&&typeof n.diag==="object"?{...n.diag}:{},imgs:n.imgs&&typeof n.imgs==="object"?{...n.imgs}:{},pdfSz:n.pdfSz&&typeof n.pdfSz==="object"?{...n.pdfSz}:{},spIgnore:Array.isArray(n.spIgnore)?n.spIgnore.map(String):[]};
 }
 function load(){
   /* Only preferences live on the device now. Notes from earlier versions are moved aside
@@ -3928,12 +3991,13 @@ function subtreeIds(fid){const ids=new Set([fid]);let grew=true,g=0;while(grew&&
 
 /* ---- the files the repository should contain right now ---- */
 function ghMetaText(){
-  const pinned=[],order={},times={},diagrams={},images={},ignore={};
+  const pinned=[],order={},times={},diagrams={},images={},pdfSizes={},ignore={};
   for(const n of notes){
     const rel=ghRel(notePath(n));
     if(n.pinned)pinned.push(rel);
     if(n.spIgnore&&n.spIgnore.length)ignore[rel]=[...n.spIgnore].sort();
     if(n.diag&&Object.keys(n.diag).length)diagrams[rel]=Object.fromEntries(Object.keys(n.diag).sort((a,b)=>a-b).map(k=>[k,n.diag[k]]));
+    if(n.pdfSz&&Object.keys(n.pdfSz).length)pdfSizes[rel]=Object.fromEntries(Object.keys(n.pdfSz).sort((a,b)=>a[0].localeCompare(b[0])||a.slice(1)-b.slice(1)).map(k=>[k,n.pdfSz[k]]));
     if(n.imgs&&Object.keys(n.imgs).length)images[rel]=Object.fromEntries(Object.keys(n.imgs).sort((a,b)=>a-b).map(k=>[k,n.imgs[k]]));
     order[rel]=n.order||0;
     times[rel]=[Math.round((n.created||0)/1000),Math.round((n.updated||0)/1000)];
@@ -3942,6 +4006,7 @@ function ghMetaText(){
   const meta={app:"mdnotes",version:1,pinned:pinned.sort(),order:so(order),times:so(times)};
   if(Object.keys(diagrams).length)meta.diagrams=so(diagrams);   /* Read-view sizes of individual diagrams */
   if(Object.keys(images).length)meta.images=so(images);   /* …and of individual photos */
+  if(Object.keys(pdfSizes).length)meta.pdfSizes=so(pdfSizes);   /* sizes of single photos and diagrams in PDFs: "i0" photo, "d0" diagram */
   /* spelling: the language, and the words each note ignores */
   const sl=spLangSetting(),spl={};
   if(sl)spl.lang=sl;
@@ -4225,7 +4290,7 @@ function dedupeConflicts(){
 }
 function ghApplyMeta(text){
   let m;try{m=JSON.parse(text);}catch(e){return;}
-  const pinned=new Set(Array.isArray(m.pinned)?m.pinned:[]),order=m.order||{},times=m.times||{},diagrams=m.diagrams||{},images=m.images||{};
+  const pinned=new Set(Array.isArray(m.pinned)?m.pinned:[]),order=m.order||{},times=m.times||{},diagrams=m.diagrams||{},images=m.images||{},pdfSizes=m.pdfSizes||{};
   const spl=m.spelling&&typeof m.spelling==="object"?m.spelling:{},ign=spl.ignore&&typeof spl.ignore==="object"?spl.ignore:{};
   SPELL.lang=typeof spl.lang==="string"?spl.lang:"";SPELL.showAll=spl.showAll===true;SPELL.langKey=ghRepoKey();
   for(const n of notes){
@@ -4234,6 +4299,7 @@ function ghApplyMeta(text){
     n.spIgnore=Array.isArray(ign[rel])?ign[rel].map(String):[];
     n.diag=diagrams[rel]&&typeof diagrams[rel]==="object"?{...diagrams[rel]}:{};
     n.imgs=images[rel]&&typeof images[rel]==="object"?{...images[rel]}:{};
+    n.pdfSz=pdfSizes[rel]&&typeof pdfSizes[rel]==="object"?{...pdfSizes[rel]}:{};
     if(Number.isFinite(+order[rel]))n.order=+order[rel];
     const t=times[rel];if(Array.isArray(t)){if(t[0])n.created=t[0]*1000;if(t[1])n.updated=t[1]*1000;}
   }
@@ -6812,7 +6878,7 @@ function openDiagPop(btn){
   popDiag.innerHTML=`<div class="pop-title">THIS DIAGRAM</div>
     <div class="set-row"><span class="slab">Size</span><input type="range" id="diagSize" min="10" max="150" step="5" value="${cur}"><span class="sval" id="diagSizeVal">${cur}%</span></div>
     <button class="menu-row" id="diagReset" type="button"${own==null?" disabled":""}>${IC.undo}<span class="mlab">Use the default (${def}%)</span></button>
-    <div class="pop-foot">Remembered for this note, in Read view only. PDFs use Settings → PDF.</div>`;
+    <div class="pop-foot">Remembered for this note, in Read view only. For PDFs, tap it on the PDF export page.</div>`;
   const apply=()=>{box.querySelectorAll(".nn-view svg").forEach(nnSizeSvg);};
   $("diagSize").addEventListener("input",e=>{
     n.diag={...(n.diag||{}),[di]:+e.target.value};$("diagSizeVal").textContent=e.target.value+"%";
@@ -6871,7 +6937,7 @@ function openImgPop(btn){
   popDiag.innerHTML=`<div class="pop-title">THIS PHOTO</div>
     <div class="set-row"><span class="slab">Size</span><input type="range" id="imgOwnSize" min="10" max="100" step="5" value="${cur}"><span class="sval" id="imgOwnSizeVal">${cur}%</span></div>
     <button class="menu-row" id="imgOwnReset" type="button"${own==null?" disabled":""}>${IC.undo}<span class="mlab">Use the default (${def}%)</span></button>
-    <div class="pop-foot">A share of the page width. Remembered for this note, in Read view only. PDFs use Settings → PDF.</div>`;
+    <div class="pop-foot">A share of the page width. Remembered for this note, in Read view only. For PDFs, tap it on the PDF export page.</div>`;
   $("imgOwnSize").addEventListener("input",e=>{
     n.imgs={...(n.imgs||{}),[ii]:+e.target.value};$("imgOwnSizeVal").textContent=e.target.value+"%";
     $("imgOwnReset").disabled=false;btn.classList.add("on");imgSizeEl(im);persist();
@@ -6970,10 +7036,10 @@ async function drawD2(doc,el,x,w,o){
     const url=c.toDataURL("image/jpeg",.93);
     const jpg={data:atob(url.split(",")[1]),w:cw,h:ch};
     const pct=Math.min(100,Math.max(20,+prefs.pdfD2Size||50));
-    let dw=Math.min(w*pct/100,nw*(pct/25)*.75),dh=dw*nh/nw;
+    let dw=pdfDiagW(el,w,nw,pct),dh=dw*nh/nw;
     const maxH=doc.H-doc.margin*2-20;
     if(dh>maxH){dh=maxH;dw=dh*nw/nh;}
-    doc.y-=2;placeJpeg(doc,jpg,x+(w-dw)/2,dw,dh,o);doc.y-=4;
+    doc.y-=2;placeJpeg(doc,jpg,x+(w-dw)/2,dw,dh,o,pdfTag(el,"D2 diagram",w));doc.y-=4;
     return true;
   }catch(e){return false;}
 }
@@ -7273,7 +7339,7 @@ function renderStarIn(root){
     }
   });
 }
-/* PDF: the same diagram in the PDF's colours, as a sharp image, sized by Settings → PDF → Star diagrams */
+/* PDF: the same diagram in the PDF's colours, as a sharp image, sized by the PDF settings → Star diagrams */
 async function drawStar(doc,el,x,w,o){
   const code=((el.querySelector(".nn-src code")||{}).textContent)||"";
   if(!code.trim())return false;
@@ -7290,10 +7356,10 @@ async function drawStar(doc,el,x,w,o){
     const url=c.toDataURL("image/jpeg",.93);
     const jpg={data:atob(url.split(",")[1]),w:cw,h:ch};
     const pct=Math.min(100,Math.max(20,+prefs.pdfStarSize||70));
-    let dw=Math.min(w*pct/100,nw*(pct/25)*.75),dh=dw*nh/nw;
+    let dw=pdfDiagW(el,w,nw,pct),dh=dw*nh/nw;
     const maxH=doc.H-doc.margin*2-20;
     if(dh>maxH){dh=maxH;dw=dh*nw/nh;}
-    doc.y-=2;placeJpeg(doc,jpg,x+(w-dw)/2,dw,dh,o);doc.y-=4;
+    doc.y-=2;placeJpeg(doc,jpg,x+(w-dw)/2,dw,dh,o,pdfTag(el,"star diagram",w));doc.y-=4;
     return true;
   }catch(e){return false;}
 }
@@ -7486,7 +7552,7 @@ const PDF_OLD_THEMES=[
   {id:"marker",name:"Highlighter",head:"#111111",bold:"#111111",italic:"#444444",mark:"#fff176",link:"#1a56db",bar:"#bdbdbd",code:"#f4f4f5"}
 ];
 /* ============================== PDF SETTINGS ==============================
-   Every control in Settings → PDF is described once here; the panel, its defaults, checks
+   Every control on the PDF export page is described once here; the panel, its defaults, checks
    and the live preview at the top are all built from this list. */
 const PDF_PAGES={letter:[612,792,"US Letter"],legal:[612,1008,"US Legal"],tabloid:[792,1224,"Tabloid"],executive:[522,756,"Executive"],statement:[396,612,"Statement (half letter)"],
   a3:[841.89,1190.55,"A3"],a4:[595.28,841.89,"A4"],a5:[419.53,595.28,"A5"],a6:[297.64,419.53,"A6"],b5:[498.9,708.66,"B5"],square:[612,612,"Square"]};
@@ -7712,11 +7778,17 @@ function pdfPreviewFamily(id){
     const vs=[[400,"normal"],[700,"normal"],[400,"italic"],[700,"italic"]].filter(([w,s])=>!(s==="italic"&&def.noItalic)&&!(w===700&&def.noBold));
     Promise.all(vs.map(async([w,s])=>{
       try{const f=new FontFace(fam,await fetchFontBuf(fontUrl(def.fs,w,s)),{weight:String(w),style:s});await f.load();document.fonts.add(f);return true;}catch(e){return false;}
-    })).then(r=>{PREVIEW_FONTS.set(def.id,r.some(Boolean)?"ready":"failed");renderPdfPreview();});
+    })).then(r=>{PREVIEW_FONTS.set(def.id,r.some(Boolean)?"ready":"failed");if(!PE.open||PE.fallback)renderPdfSample();});
   }
   return def.cat==="serif"?"Georgia,serif":def.cat==="mono"?"monospace":"Helvetica,sans-serif";
 }
+/* any change to a PDF setting: the export page rebuilds its preview (and redraws the sample, if that's showing) */
 function renderPdfPreview(){
+  if(PE.open){PE.ver++;peSchedule();}
+  if(!PE.open||PE.fallback)renderPdfSample();
+}
+/* a sample page drawn in HTML: shown on the export page when the real preview can't load (offline, first time) */
+function renderPdfSample(){
   const el=$("pdfPrev");if(!el)return;
   const P=prefs,S=pdfStyle(P),c=v=>"rgb("+v.split(" ").map(x=>Math.round(+x*255)).join(",")+")";
   const qf=f=>f.replace(/"/g,"'");   /* the families go inside style="…" */
@@ -8321,10 +8393,23 @@ async function toJpeg(src){
   const url=c.toDataURL("image/jpeg",.88);
   return {data:atob(url.split(",")[1]),w,h};
 }
-function placeJpeg(doc,jpg,x,dw,dh,o){
+/* a photo's or diagram's own PDF size (set on the export page): a share of the text width */
+function pdfOwnSize(el){
+  const hd=el&&el.closest&&el.closest("[data-nid]"),k=el&&el.dataset&&el.dataset.pk;
+  const n=hd&&byId(hd.dataset.nid);
+  return n&&k&&n.pdfSz&&n.pdfSz[k]!=null?Math.min(100,Math.max(5,+n.pdfSz[k])):null;
+}
+function pdfTag(el,kind,colW){
+  const hd=el&&el.closest&&el.closest("[data-nid]");
+  return hd&&el.dataset.pk?{nid:hd.dataset.nid,key:el.dataset.pk,kind,colW}:null;
+}
+/* a diagram's width: its own size if it has one, otherwise the Settings rule */
+function pdfDiagW(el,w,nw,pct){const own=pdfOwnSize(el);return own!=null?w*own/100:Math.min(w*pct/100,nw*(pct/25)*.75);}
+function placeJpeg(doc,jpg,x,dw,dh,o,tag){
   const name="Im"+(o.images.length+1);
   o.images.push({name,data:jpg.data,w:jpg.w,h:jpg.h});
   doc.ensure(dh+6);
+  if(tag&&o.place)o.place.push({...tag,page:doc.pages.length,x,y:doc.y-dh,w:dw,h:dh});
   doc.image(name,x,doc.y-dh,dw,dh);
   doc.y-=dh+8;
 }
@@ -8337,9 +8422,11 @@ async function drawImageBlock(doc,imgEl,x,w,o){
     /* PDF → Photos & images: a share of the text width and of the page height; small images keep
        their own size unless "Enlarge small images" is on */
     const pct=Math.min(100,Math.max(10,+prefs.pdfImgSize||100)),hpct=Math.min(100,Math.max(15,+prefs.pdfImgMaxH||100));
-    const scale=Math.min(w*pct/100/jpg.w,maxH*hpct/100/jpg.h,prefs.pdfImgUp?Infinity:1);
+    /* a photo with its own size is that share of the text width, enlarged if need be, and never taller than the page */
+    const own=pdfOwnSize(imgEl);
+    const scale=own!=null?Math.min(w*own/100/jpg.w,maxH/jpg.h):Math.min(w*pct/100/jpg.w,maxH*hpct/100/jpg.h,prefs.pdfImgUp?Infinity:1);
     const dw=jpg.w*scale,dh=jpg.h*scale;
-    placeJpeg(doc,jpg,x+(w-dw)/2,dw,dh,o);
+    placeJpeg(doc,jpg,x+(w-dw)/2,dw,dh,o,pdfTag(imgEl,"photo",w));
   }catch(e){
     doc.ensure(18);doc.text("[image unavailable]",x,doc.y-10,9,"F3",PDFX.sty.gray);doc.y-=18;
   }
@@ -8364,11 +8451,11 @@ async function drawNomnoml(doc,el,x,w,o){
     const url=c.toDataURL("image/jpeg",.93);
     const jpg={data:atob(url.split(",")[1]),w:cw,h:ch};
     const pct=Math.min(100,Math.max(20,+prefs.pdfNnSize||50));
-    let dw=Math.min(w*pct/100,nw*(pct/25)*.75),dh=dw*nh/nw;
+    let dw=pdfDiagW(el,w,nw,pct),dh=dw*nh/nw;
     const maxH=doc.H-doc.margin*2-20;
     if(dh>maxH){dh=maxH;dw=dh*nw/nh;}
     doc.y-=2;
-    placeJpeg(doc,jpg,x+(w-dw)/2,dw,dh,o);
+    placeJpeg(doc,jpg,x+(w-dw)/2,dw,dh,o,pdfTag(el,"nomnoml diagram",w));
     doc.y-=4;
     return true;
   }catch(e){return false;}
@@ -8424,7 +8511,7 @@ function drawCodeBlock(doc,el,x,w,o){
   });
   doc.y-=PDFX.paraGap+6;   /* a clear gap before the text that follows the block */
 }
-/* Settings → PDF → Bullet: a character, or a small shape drawn as lines */
+/* PDF settings → Bullet: a character, or a small shape drawn as lines */
 function drawBullet(doc,x,base,size){
   const S=PDFX.sty,b=(PDF_BULLETS[PDFX.bullet]||PDF_BULLETS.dot)[0],c=S.bullet,my=base+size*.3,r=size*.17;
   if(b==="shape:circle"){const R=size*.21;doc.poly([[...Array(17)].map((_,i)=>[x+R+.5+R*Math.cos(i*Math.PI/8),my+R*Math.sin(i*Math.PI/8)])],c,"S",size*.065);}
@@ -8591,7 +8678,7 @@ async function drawBlock(doc,el,x,w,o){
   drawLines(doc,layoutRuns(runs,w),x,bs*PDFX.lineMul,bs,o.color||S.ink,o.barX,0);
   doc.y-=PDFX.paraGap;
 }
-/* the line under a heading: Settings → PDF → Headings → Line style */
+/* the line under a heading: PDF settings → Headings → Line style */
 function drawRule(doc,x,w){
   const S=PDFX.sty,c=S.rule,F=v=>v.toFixed(2),y=doc.y;
   switch(PDFX.ruleStyle){
@@ -8637,14 +8724,9 @@ function buildPDF(pages,images,W,H,embedded,cid){
   for(const s of parts){for(let i=0;i<s.length;i++)bytes[p++]=s.charCodeAt(i)&0xff;}
   return new Blob([bytes],{type:"application/pdf"});
 }
-async function exportPDF(ids){
-  if(pdfBusy)return;
-  const list=ids.map(byId).filter(Boolean);
-  if(!list.length){toast("No notes to export",{kind:"danger",icon:IC.warn});return;}
-  if(list.every(n=>!n.content.trim())){toast("Nothing to export yet",{kind:"danger",icon:IC.warn});return;}
-  pdfBusy=true;
-  toast("Preparing PDF…",{icon:IC.pdf,dur:2500});
-  try{
+/* builds the PDF for these notes; returns it with where each photo and diagram landed (for the export page) */
+async function pdfBuild(list){
+  {
     const P=prefs;
     sanitizePdfPrefs();
     const pg=PDF_PAGES[P.pdfSize]||PDF_PAGES.letter,land=P.pdfOrient==="landscape";
@@ -8653,8 +8735,8 @@ async function exportPDF(ids){
     const famOf=id=>{if(id==="editor"){const e=pdfEditorFam();standin=standin||e.standin;id=e.id;}return PDF_FAMS.find(f=>f.id===id)||PDF_FAMS[0];};
     const ctx={fams:new Map(),embedded:[],nEmb:0,fallback:false,cid:[],fbUrls:new Map()};
     const bodyDef=famOf(P.pdfFont),headDef=P.pdfHeadFont==="same"?bodyDef:famOf(P.pdfHeadFont),codeDef=famOf(P.pdfCodeFont);
-    if(standin){const ef=FONTS.find(f=>f.id===prefs.font);toast(`${ef?ef.name:"The editor font"} is built into the system and can't go into a PDF — using ${(PDF_FAMS.find(f=>f.id===pdfEditorFam().id)||{}).name}, the closest open font`,{icon:IC.info,dur:4500});}
-    if([bodyDef,headDef,codeDef].some(d=>d.fs))toast("Loading fonts…",{icon:IC.pdf,dur:2500});
+    if(standin&&!PE.standinTold){PE.standinTold=true;const ef=FONTS.find(f=>f.id===prefs.font);toast(`${ef?ef.name:"The editor font"} is built into the system and can't go into a PDF — using ${(PDF_FAMS.find(f=>f.id===pdfEditorFam().id)||{}).name}, the closest open font`,{icon:IC.info,dur:4500});}
+    if([bodyDef,headDef,codeDef].some(d=>d.fs))peStatus("Loading fonts…");
     const [bodyF,headF,codeF]=await Promise.all([resolveFamily(bodyDef,ctx),resolveFamily(headDef,ctx),resolveFamily(codeDef,ctx)]);
     PDFX={faces:{sans:bodyF,head:headF,mono:codeF,foot:builtinFaces("Helvetica")},cats:{sans:bodyDef.cat,head:headDef.cat,mono:codeDef.cat,foot:"sans"},
       sty:pdfStyle(P),bodySize:P.pdfFontSize,lineMul:P.pdfLineMul,paraGap:P.pdfParaGap,indent:P.pdfIndent,align:P.pdfAlign,
@@ -8665,12 +8747,18 @@ async function exportPDF(ids){
     const S=PDFX.sty;
     const doc=makeDoc(W,H,margin);
     const images=[];
-    const o={bodySize:PDFX.bodySize,images,color:null,barX:null};
+    const place=[];
+    const o={bodySize:PDFX.bodySize,images,color:null,barX:null,place};
     await ghPrefetchFor(list);
     const holders=list.map(n=>{
       RENDER_DIR=noteRepoDir(n);
       const holder=document.createElement("div");
+      DIAG_N=0;
       holder.innerHTML=renderMD(n.content,0);
+      /* each photo and diagram gets a key, so its own size can be found again: i0, i1… and d0, d1… */
+      holder.dataset.nid=n.id;
+      holder.querySelectorAll("img").forEach((im,i)=>{im.dataset.pk="i"+i;});
+      holder.querySelectorAll(".cb.nn[data-di]").forEach(b=>{b.dataset.pk="d"+b.dataset.di;});
       if(!holder.firstElementChild||holder.firstElementChild.tagName!=="H1"){
         const h=document.createElement("h1");h.textContent=titleOf(n);holder.prepend(h);
       }
@@ -8707,13 +8795,197 @@ async function exportPDF(ids){
     const blob=buildPDF(pages,images,W,H,ctx.embedded,ctx.cid);
     const d=new Date().toISOString().slice(0,10);
     const name=list.length===1?slug(titleOf(list[0]))+".pdf":`mdnotes-${list.length}-notes-${d}.pdf`;
-    downloadBlob(name,blob);
-    toast(`PDF exported · ${pages.length} page${pages.length===1?"":"s"}${ctx.fallback?" · built-in font used (couldn’t load font)":""}`,{kind:"ok",icon:IC.pdf,dur:ctx.fallback?4200:2600});
-    sfx("create");
+    return{blob,name,pageCount:pages.length,place,W,H,margin,fallback:ctx.fallback};
+  }
+}
+/* one PDF build at a time (they share the export context) */
+let pdfChain=Promise.resolve();
+function pdfBuildQueued(list){
+  const run=pdfChain.then(async()=>{try{return await pdfBuild(list);}finally{PDFX=null;}});
+  pdfChain=run.catch(()=>{});
+  return run;
+}
+
+/* ============================== PDF EXPORT PAGE ==============================
+   The PDF button opens this page: every PDF setting on the left, and on the right the real PDF,
+   rebuilt a moment after each change and drawn with pdf.js (fetched from jsDelivr the first time,
+   then kept by the browser). Tap a photo or a nomnoml / D2 / star diagram in it to give it its own
+   size in PDFs. Without pdf.js (offline, first time) a sample page shows the look instead. */
+const PDFJS_VER="4.10.38",PDFJS_BASE=`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VER}/`;
+let PJ=null;
+function loadPdfjs(){
+  if(!PJ)PJ=import(PDFJS_BASE+"legacy/build/pdf.min.mjs").then(m=>{
+    m.GlobalWorkerOptions.workerSrc=PDFJS_BASE+"legacy/build/pdf.worker.min.mjs";return m;
+  }).catch(e=>{PJ=null;throw e;});
+  return PJ;
+}
+const PE={open:false,ids:[],ver:0,built:null,builtVer:-1,timer:0,running:false,fallback:false,doc:null,io:null,standinTold:false,show:"view"};
+function peList(){return PE.ids.map(byId).filter(Boolean);}
+function peStatus(msg,kind){
+  if(!PE.open)return;
+  const el=$("peStatus");el.hidden=!msg;el.textContent=msg||"";el.className="pe-status"+(kind?" "+kind:"");
+}
+async function exportPDF(ids){
+  const list=ids.map(byId).filter(Boolean);
+  if(!list.length){toast("No notes to export",{kind:"danger",icon:IC.warn});return;}
+  if(list.every(n=>!n.content.trim())){toast("Nothing to export yet",{kind:"danger",icon:IC.warn});return;}
+  openPdfEditor(list.map(n=>n.id));
+}
+function openPdfEditor(ids){
+  closePop();flushSave();
+  PE.open=true;PE.ids=ids;PE.ver++;PE.built=null;PE.builtVer=-1;PE.fallback=false;PE.standinTold=false;PE.doc=null;
+  const list=peList();
+  $("peTitle").textContent=list.length===1?titleOf(list[0]):`${list.length} notes`;
+  $("peSub").textContent="Export PDF";
+  $("pePages").innerHTML="";$("peFallback").hidden=true;
+  $("pdfEd").hidden=false;document.documentElement.classList.add("pe-on");
+  peTab(window.innerWidth<760?"view":PE.show);
+  syncPdfUI();peSizesRow();
+  peSchedule(0);
+  sfx("open");
+}
+function closePdfEditor(){
+  if(!PE.open)return;
+  closePop();
+  PE.open=false;clearTimeout(PE.timer);
+  if(PE.io){PE.io.disconnect();PE.io=null;}
+  if(PE.doc){try{PE.doc.destroy();}catch(_){}PE.doc=null;}
+  $("pdfEd").hidden=true;document.documentElement.classList.remove("pe-on");
+  $("pePages").innerHTML="";PE.built=null;
+}
+function peTab(t){
+  PE.show=t;
+  $("pdfEd").querySelector(".pe-body").dataset.show=t;
+  $("pdfEd").querySelectorAll("[data-pet]").forEach(b=>b.classList.toggle("active",b.dataset.pet===t));
+}
+function peSchedule(ms=450){
+  if(!PE.open)return;
+  clearTimeout(PE.timer);
+  PE.timer=setTimeout(peRefresh,ms);
+}
+async function peRefresh(){
+  if(!PE.open)return;
+  if(PE.running){PE.again=true;return;}
+  PE.running=true;PE.again=false;
+  const ver=PE.ver;
+  peStatus(PE.built?"Updating…":"Preparing the preview…");
+  try{
+    const r=await pdfBuildQueued(peList());
+    if(!PE.open)return;
+    PE.built=r;PE.builtVer=ver;
+    $("peSub").textContent=`Export PDF · ${r.pageCount} page${r.pageCount===1?"":"s"}`;
+    await peShow(r);
+    if(PE.ver===ver)peStatus(r.fallback?"A font couldn't load, so a built-in one is used":"",r.fallback?"warn":"");
   }catch(e){
     console.error(e);
+    peStatus("Couldn't build the PDF: "+(e&&e.message?e.message:e),"err");
+  }finally{
+    PE.running=false;
+    if(PE.open&&(PE.again||PE.ver!==ver))peSchedule(60);
+  }
+}
+/* draw the built PDF's pages; until pdf.js is here (or if it can't load) show the sample page */
+async function peShow(r){
+  let lib;
+  try{lib=await loadPdfjs();}
+  catch(e){
+    PE.fallback=true;$("pePages").innerHTML="";$("peFallback").hidden=false;
+    $("peFbMsg").textContent="The full preview needs an internet connection the first time (to fetch the PDF viewer). Until then, this sample page shows your settings. Export works as usual.";
+    renderPdfSample();return;
+  }
+  PE.fallback=false;$("peFallback").hidden=true;
+  const data=new Uint8Array(await r.blob.arrayBuffer());
+  const doc=await lib.getDocument({data,isEvalSupported:false,standardFontDataUrl:PDFJS_BASE+"standard_fonts/",cMapUrl:PDFJS_BASE+"cmaps/",cMapPacked:true}).promise;
+  if(!PE.open||PE.built!==r){doc.destroy();return;}
+  const box=$("pePages"),view=$("peView"),keep=view.scrollTop;
+  const frag=document.createDocumentFragment(),pages=[];
+  for(let i=0;i<doc.numPages;i++){
+    const pg=document.createElement("div");pg.className="pe-page";pg.dataset.p=i;
+    pg.style.aspectRatio=`${r.W} / ${r.H}`;
+    pg.innerHTML=`<canvas></canvas><span class="pe-pno">${i+1}</span>`;
+    /* tap targets over each photo and diagram on this page */
+    r.place.filter(p=>p.page===i).forEach(p=>{
+      const n=byId(p.nid),own=n&&n.pdfSz&&n.pdfSz[p.key]!=null;
+      const hit=document.createElement("button");hit.type="button";hit.className="pe-hit"+(own?" on":"");
+      Object.assign(hit.dataset,{nid:p.nid,key:p.key,kind:p.kind,pct:Math.round(p.w/p.colW*100)});
+      hit.style.cssText=`left:${p.x/r.W*100}%;top:${(r.H-p.y-p.h)/r.H*100}%;width:${p.w/r.W*100}%;height:${p.h/r.H*100}%`;
+      hit.setAttribute("aria-label",`Size of this ${p.kind}`);
+      hit.innerHTML=`<span class="pe-badge">${IC.expand}<span>${own?n.pdfSz[p.key]+"%":"size"}</span></span>`;
+      pg.appendChild(hit);
+    });
+    frag.appendChild(pg);pages.push(pg);
+  }
+  /* the first pages are drawn before the swap, so the preview doesn't flash */
+  const draw=async(pg)=>{
+    if(pg.dataset.drawn)return;pg.dataset.drawn="1";
+    const page=await doc.getPage(+pg.dataset.p+1);
+    const cssW=Math.max(200,Math.min(view.clientWidth-32,900)),dpr=Math.min(2.5,window.devicePixelRatio||1);
+    const vp=page.getViewport({scale:cssW*dpr/r.W});
+    const c=pg.querySelector("canvas");c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);
+    await page.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+  };
+  for(const pg of pages.slice(0,2))await draw(pg).catch(()=>{});
+  if(!PE.open||PE.built!==r){doc.destroy();return;}
+  if(PE.io)PE.io.disconnect();
+  if(PE.doc){try{PE.doc.destroy();}catch(_){}}
+  PE.doc=doc;
+  box.replaceChildren(frag);view.scrollTop=keep;
+  PE.io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)draw(en.target).catch(()=>{});}),{root:view,rootMargin:"600px 0px"});
+  pages.forEach(pg=>PE.io.observe(pg));
+}
+/* a photo's or diagram's own size in PDFs */
+function openPdfSizePop(hit){
+  const n=byId(hit.dataset.nid),key=hit.dataset.key;if(!n)return;
+  const own=n.pdfSz&&n.pdfSz[key]!=null?+n.pdfSz[key]:null,cur=own??Math.min(100,Math.max(5,+hit.dataset.pct||50));
+  popDiag.innerHTML=`<div class="pop-title">THIS ${esc(hit.dataset.kind.toUpperCase())} IN PDFS</div>
+    <div class="set-row"><span class="slab">Width</span><input type="range" id="peOwn" min="5" max="100" step="1" value="${cur}"><span class="sval" id="peOwnVal">${cur}%</span></div>
+    <button class="menu-row" id="peOwnReset" type="button"${own==null?" disabled":""}>${IC.undo}<span class="mlab">Use the PDF settings size</span></button>
+    <div class="pop-foot">A share of the text width. Remembered for this note, in PDFs only.</div>`;
+  const badge=()=>{const b=hit.querySelector(".pe-badge span");const v=n.pdfSz&&n.pdfSz[key];if(b)b.textContent=v!=null?v+"%":"size";hit.classList.toggle("on",v!=null);};
+  $("peOwn").addEventListener("input",e=>{
+    n.pdfSz={...(n.pdfSz||{}),[key]:+e.target.value};$("peOwnVal").textContent=e.target.value+"%";
+    $("peOwnReset").disabled=false;badge();persist();peSizesRow();PE.ver++;peSchedule(250);
+  });
+  $("peOwnReset").addEventListener("click",()=>{
+    const d={...(n.pdfSz||{})};delete d[key];n.pdfSz=d;badge();persist();peSizesRow();PE.ver++;peSchedule(0);closePop();
+  });
+  openPop(popDiag,hit.querySelector(".pe-badge")||hit);
+}
+function peSizesRow(){
+  const list=peList(),c=list.reduce((a,n)=>a+Object.keys(n.pdfSz||{}).length,0);
+  $("peSizesRow").hidden=!c;
+  $("peSizesTxt").textContent=`${c} photo${c===1?" or diagram has its":"s or diagrams have their"} own size in ${list.length===1?"this note":"these notes"}`;
+}
+async function peExport(){
+  if(!PE.open)return;
+  const btn=$("peExport");if(btn.disabled)return;btn.disabled=true;
+  try{
+    let r=PE.built;
+    if(!r||PE.builtVer!==PE.ver){peStatus("Preparing PDF…");const ver=PE.ver;r=await pdfBuildQueued(peList());PE.built=r;PE.builtVer=ver;}
+    downloadBlob(r.name,r.blob);
+    toast(`PDF exported · ${r.pageCount} page${r.pageCount===1?"":"s"}${r.fallback?" · built-in font used (couldn’t load font)":""}`,{kind:"ok",icon:IC.pdf,dur:r.fallback?4200:2600});
+    sfx("create");
+    closePdfEditor();
+  }catch(e){
+    console.error(e);
+    peStatus("PDF export failed","err");
     toast("PDF export failed",{kind:"danger",icon:IC.warn});sfx("error");
-  }finally{pdfBusy=false;PDFX=null;}
+  }finally{btn.disabled=false;}
+}
+function bindPdfEditor(){
+  $("peClose").innerHTML=IC.x||IC.close||"×";
+  $("peExportIco").innerHTML=IC.pdf;
+  $("peClose").addEventListener("click",()=>{closePdfEditor();sfx("close");});
+  $("peExport").addEventListener("click",peExport);
+  $("pdfEd").querySelectorAll("[data-pet]").forEach(b=>b.addEventListener("click",()=>{peTab(b.dataset.pet);sfx("tap");}));
+  $("pePages").addEventListener("click",e=>{const hit=e.target.closest(".pe-hit");if(hit){e.stopPropagation();openPdfSizePop(hit);}});
+  $("peSizesReset").addEventListener("click",()=>{
+    for(const n of peList())n.pdfSz={};
+    persist();peSizesRow();PE.ver++;peSchedule(0);sfx("tap");
+    toast("Photos and diagrams back to the PDF settings size",{icon:IC.pdf,dur:2200});
+  });
+  /* a wider or narrower window redraws the pages sharp */
+  let rt=0;window.addEventListener("resize",()=>{if(!PE.open||!PE.built||PE.fallback)return;clearTimeout(rt);rt=setTimeout(()=>{if(PE.open&&PE.built)peShow(PE.built);},300);});
 }
 
 /* ============================== DOM REFS ============================== */
@@ -8750,7 +9022,7 @@ function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} notes · ${folders.length} folders · ${kb} KB`;
   const mb=(imgBytes()/1048576).toFixed(1);
-  $("setStats").textContent=`mdnotes v5.9 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
+  $("setStats").textContent=`mdnotes v6.0 · ${notes.length} notes · ${folders.length} folders · ${kb} KB text · ${IMG.size} images (${mb} MB)`;
 }
 function updateCounts(){
   const v=ta.value,w=(v.match(/\S+/g)||[]).length;
@@ -8920,52 +9192,69 @@ const segActive=()=>{
 /* ---- the Icons tab: every [!name] icon, in groups; tap one to put it in the open note.
    Favourites (the ☆ on each icon, kept with your preferences on this device) are listed first,
    and still appear in their own group too. ---- */
-let iconsBuilt=false,iconCaret=null;
+let iconsBuilt=false,iconCaret=null,iconIO=null;
 const iconFavs=()=>Array.isArray(prefs.iconFavs)?prefs.iconFavs.filter(n=>ICONS[n]):[];
-const iconCell=n=>{const on=iconFavs().includes(n);
+/* the ☆ is a text character rather than a second drawing: half as much for the page to paint while scrolling */
+const iconCell=(n,favs)=>{const on=favs.has(n);
   return `<div class="ip-cell" data-icon="${n}"><button type="button" class="ip-item" data-icon="${n}" title="[!${n}]">${iconSvg(n)}<code>${n}</code></button>`+
-    `<button type="button" class="ip-fav${on?" on":""}" data-fav="${n}" aria-pressed="${on}" aria-label="${on?"Remove":"Add"} ${n} ${on?"from":"to"} favourites" title="${on?"Remove from favourites":"Add to favourites"}">${iconSvg("star")}</button></div>`;};
+    `<button type="button" class="ip-fav${on?" on":""}" data-fav="${n}" aria-pressed="${on}" aria-label="${on?"Remove":"Add"} ${n} ${on?"from":"to"} favourites" title="${on?"Remove from favourites":"Add to favourites"}">${on?"★":"☆"}</button></div>`;};
+const iconCells=ns=>{const f=new Set(iconFavs());return ns.map(n=>iconCell(n,f)).join("");};
 function iconFavsHTML(){
   const f=iconFavs();
-  return `<section class="ip-group ip-favs" data-group="favourites favorites"><h3>Favourites<span class="ip-n">${f.length}</span></h3>`+
-    (f.length?`<div class="ip-grid">${f.map(iconCell).join("")}</div>`:`<p class="ip-favs-empty">Tap the ☆ on any icon to keep it here.</p>`)+`</section>`;
+  return `<section class="ip-group ip-favs"><h3>Favourites<span class="ip-n">${f.length}</span></h3>`+
+    (f.length?`<div class="ip-grid">${iconCells(f)}</div>`:`<p class="ip-favs-empty">Tap the ☆ on any icon to keep it here.</p>`)+`</section>`;
+}
+/* Each group's icons are only drawn when the group comes near the screen (and browsers that can
+   also skip painting groups that are off screen), so scrolling through 1,000+ icons stays smooth. */
+function fillIconGroup(sec){
+  if(sec.dataset.filled)return;sec.dataset.filled="1";
+  const g=ICON_GROUPS[+sec.dataset.gi];
+  const grid=sec.querySelector(".ip-grid");grid.innerHTML=iconCells(g[1]);grid.style.minHeight="";
+  if(iconIO)iconIO.unobserve(sec);
 }
 function buildIconsPane(){
   if(iconsBuilt)return;iconsBuilt=true;
   $("iconSearchIco").innerHTML=IC.search||iconSvg("search");
   $("iconCount").textContent=`${ICON_NAMES.length} icons in ${ICON_GROUPS.length} groups.`;
-  $("iconGroups").innerHTML=iconFavsHTML()+ICON_GROUPS.map(([g,ns])=>`<section class="ip-group" data-group="${esc(g.toLowerCase())}"><h3>${esc(g)}<span class="ip-n">${ns.length}</span></h3><div class="ip-grid">`+
-    ns.map(iconCell).join("")+`</div></section>`).join("");
+  /* an empty grid holds each group's place at about its final height until it is filled */
+  const pane=$("iconsPane"),cols=Math.max(1,Math.floor((pane.clientWidth-40)/112)||6);
+  $("iconFavsBox").innerHTML=iconFavsHTML();
+  $("iconGroups").innerHTML=ICON_GROUPS.map(([g,ns],gi)=>`<section class="ip-group" data-gi="${gi}"><h3>${esc(g)}<span class="ip-n">${ns.length}</span></h3><div class="ip-grid" style="min-height:${Math.ceil(ns.length/cols)*70}px"></div></section>`).join("");
+  const secs=[...document.querySelectorAll("#iconGroups .ip-group")];
+  if("IntersectionObserver" in window){
+    iconIO=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)fillIconGroup(en.target);}),{root:pane,rootMargin:"900px 0px"});
+    secs.forEach(s=>iconIO.observe(s));
+  }else secs.forEach(fillIconGroup);
 }
 function toggleIconFav(name){
   const f=iconFavs(),i=f.indexOf(name);
   if(i>=0)f.splice(i,1);else f.push(name);
   prefs.iconFavs=f;persist();
   const on=i<0;
-  document.querySelectorAll(`#iconGroups .ip-fav[data-fav="${name}"]`).forEach(b=>{
-    b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);
+  document.querySelectorAll(`#iconsPane .ip-fav[data-fav="${name}"]`).forEach(b=>{
+    b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.textContent=on?"★":"☆";
     b.title=on?"Remove from favourites":"Add to favourites";
     b.setAttribute("aria-label",`${on?"Remove":"Add"} ${name} ${on?"from":"to"} favourites`);
   });
-  const old=document.querySelector("#iconGroups .ip-favs");
-  if(old){const t=document.createElement("div");t.innerHTML=iconFavsHTML();old.replaceWith(t.firstElementChild);}
-  filterIcons($("iconSearch").value);
+  $("iconFavsBox").innerHTML=iconFavsHTML();
   sfx("toggle");
 }
+/* searching shows one list of matches, built from the names (no need to draw every group first) */
 function filterIcons(q){
   q=q.trim().toLowerCase().replace(/^\[?!?|\]$/g,"");
-  const words=q.split(/\s+/).filter(Boolean);
-  const hit=(n,g)=>{const hay=n+" "+g+" "+(ICON_TAGS[n]||"");return words.every(w=>hay.includes(w));};
-  let shown=0;
-  document.querySelectorAll("#iconGroups .ip-group").forEach(sec=>{
-    let n=0;
-    sec.querySelectorAll(".ip-cell").forEach(c=>{const ok=!words.length||hit(c.dataset.icon,sec.dataset.group);c.hidden=!ok;if(ok)n++;});
-    const favs=sec.classList.contains("ip-favs");
-    sec.hidden=favs?(!!words.length&&!n):!n;
-    if(!favs)shown+=n;
-  });
-  const none=$("iconNone");none.hidden=!!shown;
-  if(!shown)none.textContent=`No icon matches “${q}”.`;
+  const words=q.split(/\s+/).filter(Boolean),res=$("iconResults"),none=$("iconNone");
+  const searching=!!words.length;
+  $("iconGroups").hidden=searching;$("iconFavsBox").hidden=searching;res.hidden=!searching;
+  if(!searching){res.innerHTML="";none.hidden=true;return;}
+  const seen=new Set(),hits=[];
+  for(const [g,ns] of ICON_GROUPS){const gl=g.toLowerCase();
+    for(const n of ns){if(seen.has(n))continue;const hay=n+" "+gl+" "+(ICON_TAGS[n]||"");if(words.every(w=>hay.includes(w))){seen.add(n);hits.push(n);}}}
+  /* names that start with what you typed come first */
+  hits.sort((a,b)=>(a.startsWith(words[0])?0:a.includes(words[0])?1:2)-(b.startsWith(words[0])?0:b.includes(words[0])?1:2));
+  res.innerHTML=hits.length?`<section class="ip-group"><h3>Matches<span class="ip-n">${hits.length}</span></h3><div class="ip-grid">${iconCells(hits)}</div></section>`:"";
+  none.hidden=!!hits.length;
+  if(!hits.length)none.textContent=`No icon matches “${q}”.`;
+  $("iconsPane").scrollTop=0;
 }
 function openIcons(){
   if(ui.icons)return;
@@ -9318,18 +9607,11 @@ function buildSettingsRows(){
 function syncThemeRows(){popSettings.querySelectorAll(".theme-card").forEach(r=>r.classList.toggle("active",r.dataset.themeId===prefs.theme));}
 function syncFontRows(){popSettings.querySelectorAll(".font-row").forEach(r=>r.classList.toggle("active",r.dataset.fontId===prefs.font));}
 function syncSetTab(){
+  if(ui.setTab==="pdf")ui.setTab="appearance";
   document.querySelectorAll(".set-tab").forEach(b=>b.classList.toggle("active",b.dataset.stab===ui.setTab));
   $("setAppearance").hidden=ui.setTab!=="appearance";
   $("setEditor").hidden=ui.setTab!=="editor";
-  $("setPdf").hidden=ui.setTab!=="pdf";
-  /* the PDF tab is wider, for its preview; it keeps its right edge where it was */
-  const wide=ui.setTab==="pdf";
-  if(wide!==popSettings.classList.contains("pdf-wide")){
-    const r=popSettings.getBoundingClientRect();
-    popSettings.classList.toggle("pdf-wide",wide);
-    if(!popSettings.hidden&&popSettings.style.left){const nw=popSettings.offsetWidth;popSettings.style.left=Math.max(8,Math.min(r.right-nw,window.innerWidth-nw-8))+"px";}
-  }
-  if(wide){const t=popSettings.querySelector(".set-tabs");if(t)popSettings.style.setProperty("--stabs-h",(t.offsetHeight-6)+"px");syncPdfUI();}
+  if(ui.setTab==="pdf")ui.setTab="appearance";   /* PDF settings now live on the PDF export page */
   $("setLibrary").hidden=ui.setTab!=="library";
   $("setGithub").hidden=ui.setTab!=="github";
   if(ui.setTab==="github"){fillGhFields();syncGhSettings();}
@@ -10372,12 +10654,12 @@ function wire(){
     setMode(b.dataset.mode);
   }));
   $("btnIcons").addEventListener("click",()=>{ensureAudio();if(ui.icons)closeIcons();else openIcons();sfx("toggle");});
-  $("iconGroups").addEventListener("click",e=>{
+  $("iconsPane").addEventListener("click",e=>{
     const f=e.target.closest(".ip-fav");if(f){toggleIconFav(f.dataset.fav);return;}
     const b=e.target.closest(".ip-item");if(b)pickIcon(b.dataset.icon);
   });
   $("iconSearch").addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();if(e.target.value){e.target.value="";filterIcons("");}else e.target.blur();}});
-  $("iconSearch").addEventListener("input",e=>filterIcons(e.target.value));
+  {let ft=0;$("iconSearch").addEventListener("input",e=>{clearTimeout(ft);const v=e.target.value;ft=setTimeout(()=>filterIcons(v),90);});}
   $("btnFocus").addEventListener("click",()=>{ensureAudio();toggleFocus();});
   focusExit.addEventListener("click",()=>setFocus(false));
   $("btnPdf").addEventListener("click",()=>{if(activeId)exportPDF([activeId]);});
@@ -10444,6 +10726,7 @@ function wire(){
   $("setType").addEventListener("change",e=>{ensureAudio();prefs.type=e.target.checked;markDirty();});
   $("setMixAudio").addEventListener("change",e=>{prefs.mixAudio=e.target.checked;setAudioSession();markDirty();sfx("toggle");});
 bindPdfUI();
+bindPdfEditor();
   $("setUpload").addEventListener("click",()=>{closePop();$("fileInput").click();});
   $("setExport").addEventListener("click",()=>{closePop();backupAll();});
   $("setExportPDF").addEventListener("click",()=>{closePop();exportPDF(notes.slice().sort((a,b)=>b.updated-a.updated).map(n=>n.id));});
@@ -10581,6 +10864,7 @@ bindPdfUI();
       if(!$("askWrap").hidden){closeAsk();return;}
       if(!dlgWrap.hidden){closeDlg();return;}
       if(curPop){closePop();return;}
+      if(PE.open){closePdfEditor();return;}
       if(STUDY.open)return;
       if(ui.focus){setFocus(false);return;}
       if(ui.selectMode){setSelectMode(false);return;}
