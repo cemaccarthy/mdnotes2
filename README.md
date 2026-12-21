@@ -1,5 +1,7 @@
 # mdnotes
 
+**New in v6.2:** Fixed a crash when opening a note whose nomnoml diagram has a stray `]` ("null is not an object … hlNomnoml"), which stopped the app from loading notes from GitHub.
+
 **New in v6.1:** **Twice as many icons (2,116), in categories you open one at a time.**
 - **1,058 more icons**, in 34 groups. New groups: **Pharmacy & medicines** (`[!mortar-pestle]`, `[!blister-pack]`, `[!inhaler]`, `[!eye-drops]`, `[!capsule]`, `[!prescription]`, `[!vaccine]`, `[!medicine-syrup]` and the old `[!pill]`, `[!tablet]`, `[!syringe]`…), **Science: biology** (`[!petri-dish]`, `[!bacteria]`, `[!cell]`, `[!dna]`, `[!virus]`…), **Electronics & circuits**, **Vehicles & transport**, **Tools & DIY**, **Design & drawing** and **Letters, numbers & symbols**. The lab group gained `[!bunsen-burner]`, `[!molecule]`, `[!benzene]`, `[!periodic-element]`, `[!graduated-cylinder]`, `[!radioactive]`, `[!prism]` and more, and every other group grew as well.
 - **Categories are collapsed** in the Icons tab. Tap a category to show its icons; tapping another one closes the first, so only one is open at a time. Favourites stay at the top, and search still looks through every icon.
